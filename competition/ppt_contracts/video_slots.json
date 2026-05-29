@@ -1,0 +1,659 @@
+{
+  "deck": "未语 WeiYu — AI出海新势力黑客松路演",
+  "total_slides": 12,
+  "rendering_target": "HTML PPT (single-file, horizontal scroll or slide-based navigation)",
+  "animation_framework": "Framer Motion (recommended) or CSS animations (fallback)",
+  "global_animation_principles": {
+    "philosophy": "慢反馈、非瞬时 — 复刻产品自身的交互哲学",
+    "easing": "spring / cubic-bezier(0.4, 0, 0.2, 1) — 柔和弹性，拒绝线性",
+    "stagger_delay": "80-120ms between children elements",
+    "transition_duration": "400-600ms for page transitions"
+  },
+
+  "slots": [
+    {
+      "slide_id": "slide-01",
+      "page": 1,
+      "slot_type": "brand_intro",
+      "animations": [
+        {
+          "id": "logo-reveal",
+          "target": "断裂声波 Logo",
+          "description": "音波线条从中心向外逐条亮起（stagger），中间光晕脉动呼吸循环",
+          "duration_ms": 2000,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "slogan-typewriter",
+          "target": "中英双语 Slogan",
+          "description": "中文逐字浮现（80ms/字），英文延迟 600ms 后跟随",
+          "duration_ms": 3000,
+          "easing": "ease-out",
+          "trigger": "logo-reveal-end",
+          "priority": "high"
+        },
+        {
+          "id": "bg-particle-drift",
+          "target": "背景微粒子",
+          "description": "随机分布的微小光点缓慢漂移上升，模拟深夜星空感",
+          "duration_ms": "continuous",
+          "easing": "linear",
+          "trigger": "slide-enter",
+          "priority": "low"
+        },
+        {
+          "id": "logo-breathe",
+          "target": "Logo 光晕",
+          "description": "光晕 scale 1.0 ↔ 1.05 缓慢脉动，3s 循环",
+          "duration_ms": "infinite-loop",
+          "easing": "ease-in-out",
+          "trigger": "logo-reveal-end",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "logo-shrink-to-watermark",
+        "description": "Logo 光晕缩小并位移至左上角作为水印",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-02",
+      "page": 2,
+      "slot_type": "team_intro",
+      "animations": [
+        {
+          "id": "card-expand",
+          "target": "Iris 简介卡片",
+          "description": "毛玻璃卡片从左上水印位展开至完整尺寸",
+          "duration_ms": 500,
+          "easing": "spring(0.8, 0.8)",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "stats-counter",
+          "target": "四个统计数字",
+          "description": "数字从小到大跳动至最终值（counter animation），依次 stagger 100ms",
+          "duration_ms": 1200,
+          "easing": "ease-out",
+          "trigger": "card-expand-end",
+          "priority": "high"
+        },
+        {
+          "id": "agent-icons-appear",
+          "target": "Vibe Coding 四角色图标",
+          "description": "四个图标依次从透明浮现 + 轻微上移",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "stats-counter-end",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "fade-to-number",
+        "description": "数字收拢并变形为'33%'，其余元素淡出",
+        "duration_ms": 500
+      }
+    },
+    {
+      "slide_id": "slide-03",
+      "page": 3,
+      "slot_type": "data_impact",
+      "animations": [
+        {
+          "id": "big-number-33",
+          "target": "33% 大字报",
+          "description": "从上一页变形而来，放大至 hero size，带轻微弹跳",
+          "duration_ms": 800,
+          "easing": "spring(0.6, 0.9)",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "number-arrow",
+          "target": "42亿→196亿",
+          "description": "数字从左侧滑入，箭头脉冲动画",
+          "duration_ms": 600,
+          "easing": "ease-out",
+          "trigger": "big-number-33-end +200ms",
+          "priority": "high"
+        },
+        {
+          "id": "number-glow",
+          "target": "+47%",
+          "description": "数字从底部弹入，带暖金光晕",
+          "duration_ms": 600,
+          "easing": "spring",
+          "trigger": "number-arrow-end +200ms",
+          "priority": "high"
+        },
+        {
+          "id": "map-dots-fade",
+          "target": "世界地图光点",
+          "description": "全球主要城市光点依次亮起",
+          "duration_ms": 1500,
+          "easing": "ease-out",
+          "trigger": "slide-enter +500ms",
+          "priority": "low"
+        }
+      ],
+      "transition_out": {
+        "type": "darken-to-question",
+        "description": "画面暗下，留一个问题文字后淡出",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-04",
+      "page": 4,
+      "slot_type": "product_showcase",
+      "animations": [
+        {
+          "id": "character-cards-enter",
+          "target": "三角色卡片",
+          "description": "三张卡片依次从底部滑入 + 轻微上浮（stagger 150ms），hover 时卡片上浮 8px + 边框光晕增强",
+          "duration_ms": 1200,
+          "easing": "spring(0.7, 0.8)",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "state-machine-reveal",
+          "target": "关系状态机 S0→S3 流程图",
+          "description": "S0 节点先出现 → 箭头延长至 S1 → S1 出现 → 延长至 S2 → S2 出现 → 延长至 S3 → S3 出现。每个节点出现时带脉冲光晕。转换条件文字跟随出现。",
+          "duration_ms": 3500,
+          "easing": "ease-in-out",
+          "trigger": "character-cards-end +500ms",
+          "priority": "critical"
+        },
+        {
+          "id": "state-pulse",
+          "target": "S3 节点",
+          "description": "S3 节点持续呼吸光晕，强调'轻依赖'是最终状态",
+          "duration_ms": "infinite-loop",
+          "easing": "ease-in-out",
+          "trigger": "state-machine-reveal-end",
+          "priority": "medium"
+        },
+        {
+          "id": "irreversible-badge",
+          "target": "不可回退标识",
+          "description": "在 S3 节点旁浮现'不可回退'徽章，带轻微弹入动画",
+          "duration_ms": 400,
+          "easing": "spring",
+          "trigger": "state-machine-reveal-end +300ms",
+          "priority": "high"
+        }
+      ],
+      "transition_out": {
+        "type": "node-to-map",
+        "description": "S3 节点缩小为光点飞向世界地图的日本位置",
+        "duration_ms": 800
+      }
+    },
+    {
+      "slide_id": "slide-05",
+      "page": 5,
+      "slot_type": "market_data",
+      "animations": [
+        {
+          "id": "map-japan-glow",
+          "target": "世界地图 — 日本区域",
+          "description": "日本区域以品牌紫光晕高亮脉冲，光点承接上一页过渡",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "map-korea-glow",
+          "target": "世界地图 — 韩国区域",
+          "description": "韩国区域以淡紫蓝光晕高亮",
+          "duration_ms": 600,
+          "easing": "ease-out",
+          "trigger": "map-japan-glow-end +300ms",
+          "priority": "high"
+        },
+        {
+          "id": "data-cards-enter",
+          "target": "日本/韩国数据卡片",
+          "description": "两张卡片从左右两侧滑入并排",
+          "duration_ms": 600,
+          "easing": "spring",
+          "trigger": "map-korea-glow-end",
+          "priority": "high"
+        },
+        {
+          "id": "expansion-dots",
+          "target": "扩张路径时间线",
+          "description": "四个市场节点从左到右依次点亮",
+          "duration_ms": 1200,
+          "easing": "ease-out",
+          "trigger": "data-cards-enter-end +300ms",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "fade-to-table",
+        "description": "地图暗下，竞品对比表格从暗场浮现",
+        "duration_ms": 500
+      }
+    },
+    {
+      "slide_id": "slide-06",
+      "page": 6,
+      "slot_type": "competitive_matrix",
+      "animations": [
+        {
+          "id": "table-rows-enter",
+          "target": "竞品对比表格",
+          "description": "六行从顶部依次滑入（stagger 80ms），未语列预先高亮",
+          "duration_ms": 1000,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "star-blink",
+          "target": "星标 ⭐ 图标",
+          "description": "未语列每行星标依次闪烁一次",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "table-rows-enter-end +200ms",
+          "priority": "medium"
+        },
+        {
+          "id": "insight-banner",
+          "target": "底部洞察横幅",
+          "description": "横幅从底部滑入，带轻微光晕",
+          "duration_ms": 500,
+          "easing": "ease-out",
+          "trigger": "star-blink-end",
+          "priority": "high"
+        }
+      ],
+      "transition_out": {
+        "type": "table-to-cards",
+        "description": "表格缩小 → 六张亮点卡片扇形展开",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-07",
+      "page": 7,
+      "slot_type": "feature_showcase",
+      "animations": [
+        {
+          "id": "feature-cards-grid",
+          "target": "六张亮点卡片",
+          "description": "卡片从扇形收缩为 3×2 网格，每张卡片依次翻转 revealing 正面（stagger 100ms）",
+          "duration_ms": 1500,
+          "easing": "spring(0.7, 0.9)",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "vibe-coding-numbers",
+          "target": "效率对比表格",
+          "description": "表格行从底部滑入，'3天'和'0传统代码'数字带跳动计数动画",
+          "duration_ms": 1000,
+          "easing": "ease-out",
+          "trigger": "feature-cards-grid-end",
+          "priority": "high"
+        },
+        {
+          "id": "card-hover-glow",
+          "target": "每张亮点卡片",
+          "description": "鼠标悬停时卡片上浮 4px + 边框光晕增强至品牌紫",
+          "duration_ms": 300,
+          "easing": "ease-out",
+          "trigger": "user-hover (interactive)",
+          "priority": "low"
+        }
+      ],
+      "transition_out": {
+        "type": "cards-fade",
+        "description": "卡片暗下 → 文化映射表从暗场浮现",
+        "duration_ms": 500
+      }
+    },
+    {
+      "slide_id": "slide-08",
+      "page": 8,
+      "slot_type": "culture_showcase",
+      "animations": [
+        {
+          "id": "culture-table-enter",
+          "target": "文化映射表",
+          "description": "三行从左到右滑入，日本列优先 → 韩国列跟随（stagger 150ms）",
+          "duration_ms": 1200,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "prompt-code-reveal",
+          "target": "Prompt 架构代码块",
+          "description": "代码块逐行打字机效果出现",
+          "duration_ms": 1500,
+          "easing": "linear",
+          "trigger": "culture-table-enter-end +300ms",
+          "priority": "medium"
+        },
+        {
+          "id": "compliance-hex-enter",
+          "target": "合规六边形网格",
+          "description": "六个六边形从中心向外依次旋转浮现（stagger 100ms）",
+          "duration_ms": 1200,
+          "easing": "spring",
+          "trigger": "prompt-code-reveal-end",
+          "priority": "high"
+        },
+        {
+          "id": "compliance-check",
+          "target": "合规 ✅ 图标",
+          "description": "每个六边形出现后 ✅ 图标弹入",
+          "duration_ms": 600,
+          "easing": "spring",
+          "trigger": "per-hexagon-enter",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "hex-to-pyramid",
+        "description": "合规六边形缩小 → 三层订阅金字塔从底部升起",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-09",
+      "page": 9,
+      "slot_type": "business_model",
+      "animations": [
+        {
+          "id": "pyramid-build",
+          "target": "三层订阅金字塔",
+          "description": "从底部 Free 层开始，逐层向上堆叠（stagger 300ms），每层到位时数字弹入",
+          "duration_ms": 2000,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "addon-tags",
+          "target": "增值服务标签行",
+          "description": "四个标签依次从右侧滑入",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "pyramid-build-end",
+          "priority": "medium"
+        },
+        {
+          "id": "ltv-highlight",
+          "target": "LTV:CAC 40:1 大字报",
+          "description": "数字从 0 跳动到 40:1，暖金色光晕脉冲",
+          "duration_ms": 1200,
+          "easing": "ease-out",
+          "trigger": "addon-tags-end +300ms",
+          "priority": "critical"
+        },
+        {
+          "id": "metrics-row",
+          "target": "CAC / ARPU / LTV 三列",
+          "description": "三列从左到右依次浮现",
+          "duration_ms": 600,
+          "easing": "ease-out",
+          "trigger": "ltv-highlight-end",
+          "priority": "high"
+        }
+      ],
+      "transition_out": {
+        "type": "pyramid-to-chart",
+        "description": "金字塔暗下 → 三年柱状图从底部升起",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-10",
+      "page": 10,
+      "slot_type": "financial_projection",
+      "animations": [
+        {
+          "id": "bar-year1",
+          "target": "Year 1 柱状图",
+          "description": "Year 1 柱从底部生长至 $720万 高度，数字跟随显示",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "bar-year2",
+          "target": "Year 2 柱状图",
+          "description": "Year 2 柱从底部生长至 $2880万 高度",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "bar-year1-end +200ms",
+          "priority": "high"
+        },
+        {
+          "id": "bar-year3",
+          "target": "Year 3 柱状图",
+          "description": "Year 3 柱以暖金色从底部生长至 $1.48亿，带光晕脉冲",
+          "duration_ms": 1000,
+          "easing": "ease-out",
+          "trigger": "bar-year2-end +200ms",
+          "priority": "critical"
+        },
+        {
+          "id": "dashboard-metrics",
+          "target": "关键指标仪表盘",
+          "description": "四个指标卡片以 2×2 网格依次翻转出现",
+          "duration_ms": 1000,
+          "easing": "spring",
+          "trigger": "bar-year3-end",
+          "priority": "high"
+        },
+        {
+          "id": "growth-drivers",
+          "target": "增长引擎图标行",
+          "description": "四个引擎图标从左到右滑入",
+          "duration_ms": 800,
+          "easing": "ease-out",
+          "trigger": "dashboard-metrics-end",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "chart-to-donut",
+        "description": "柱状图缩小 → 资金用途环形图从中心展开",
+        "duration_ms": 600
+      }
+    },
+    {
+      "slide_id": "slide-11",
+      "page": 11,
+      "slot_type": "fundraising",
+      "animations": [
+        {
+          "id": "donut-draw",
+          "target": "资金用途环形图",
+          "description": "环形图从 0 度开始绘制，四段依次填充（stagger 200ms），百分比数字跟随显示",
+          "duration_ms": 1500,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "high"
+        },
+        {
+          "id": "milestone-dots",
+          "target": "里程碑时间线",
+          "description": "三个里程碑节点从左到右依次点亮 + 连线延长",
+          "duration_ms": 1200,
+          "easing": "ease-out",
+          "trigger": "donut-draw-end +200ms",
+          "priority": "high"
+        },
+        {
+          "id": "cta-pulse",
+          "target": "CTA 横幅",
+          "description": "CTA 横幅从底部滑入，暖金边框呼吸脉冲",
+          "duration_ms": 800,
+          "easing": "spring",
+          "trigger": "milestone-dots-end +200ms",
+          "priority": "high"
+        },
+        {
+          "id": "cta-breathe-loop",
+          "target": "CTA 边框光晕",
+          "description": "CTA 边框光晕持续呼吸循环",
+          "duration_ms": "infinite-loop",
+          "easing": "ease-in-out",
+          "trigger": "cta-pulse-end",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "fade-to-black",
+        "description": "画面暗下 → Logo 从暗场中央缓缓浮现",
+        "duration_ms": 800
+      }
+    },
+    {
+      "slide_id": "slide-12",
+      "page": 12,
+      "slot_type": "brand_closing",
+      "animations": [
+        {
+          "id": "logo-final-reveal",
+          "target": "断裂声波 Logo",
+          "description": "Logo 从暗场中央缓慢浮现，音波线条逐条亮起（同 Page 01 但更慢）",
+          "duration_ms": 2500,
+          "easing": "ease-out",
+          "trigger": "slide-enter",
+          "priority": "critical"
+        },
+        {
+          "id": "slogan-final",
+          "target": "中英双语 Slogan",
+          "description": "中文先浮现，英文延迟 800ms 跟随，均为淡入",
+          "duration_ms": 2000,
+          "easing": "ease-out",
+          "trigger": "logo-final-reveal-end",
+          "priority": "high"
+        },
+        {
+          "id": "contact-fade",
+          "target": "联系方式行",
+          "description": "联系方式从底部缓慢淡入",
+          "duration_ms": 1000,
+          "easing": "ease-out",
+          "trigger": "slogan-final-end +500ms",
+          "priority": "low"
+        },
+        {
+          "id": "logo-final-breathe",
+          "target": "Logo 光晕",
+          "description": "Logo 持续呼吸动画直到讲者说'谢谢'后静帧 3 秒",
+          "duration_ms": "infinite-loop",
+          "easing": "ease-in-out",
+          "trigger": "logo-final-reveal-end",
+          "priority": "medium"
+        }
+      ],
+      "transition_out": {
+        "type": "hold-frame",
+        "description": "静帧 3 秒后画面暗下，进入 Q&A",
+        "duration_ms": 3000
+      }
+    }
+  ],
+
+  "inter_page_transitions": {
+    "default": {
+      "type": "crossfade",
+      "duration_ms": 500,
+      "easing": "ease-in-out"
+    },
+    "special": [
+      {
+        "from": "slide-03",
+        "to": "slide-04",
+        "type": "darken-then-reveal",
+        "description": "暗场 300ms → 三角色卡片从暗场浮现",
+        "duration_ms": 800
+      },
+      {
+        "from": "slide-04",
+        "to": "slide-05",
+        "type": "node-to-map",
+        "description": "S3 节点缩小为光点飞向日本地图位置",
+        "duration_ms": 800
+      },
+      {
+        "from": "slide-06",
+        "to": "slide-07",
+        "type": "expand-to-grid",
+        "description": "表格缩小 → 卡片扇形展开 → 收缩为网格",
+        "duration_ms": 600
+      },
+      {
+        "from": "slide-10",
+        "to": "slide-11",
+        "type": "chart-to-donut",
+        "description": "柱状图缩小 → 环形图展开",
+        "duration_ms": 600
+      },
+      {
+        "from": "slide-11",
+        "to": "slide-12",
+        "type": "fade-to-black-then-logo",
+        "description": "画面暗下 500ms → Logo 从暗场浮现（与开场呼应）",
+        "duration_ms": 1200
+      }
+    ]
+  },
+
+  "data_animation_specs": {
+    "counter_animation": {
+      "description": "数字从小到大跳动至最终值",
+      "duration_ms": 800,
+      "easing": "ease-out",
+      "apply_to": ["33%", "42亿", "196亿", "+47%", "8.2亿", "3.1亿", "3天", "1512", "720万", "2880万", "1.48亿", "40:1", "50万"]
+    },
+    "chart_grow": {
+      "description": "柱状图/环形图从 0 生长至最终值",
+      "duration_ms": 800,
+      "easing": "ease-out"
+    }
+  },
+
+  "fallback_notes": {
+    "if_no_js": "All content renders statically with CSS-only fade-in on scroll. Counter animations replaced with static numbers. Charts rendered as static SVG.",
+    "if_low_performance": "Disable particle effects, reduce stagger delays, use opacity-only transitions instead of transform animations.",
+    "if_projection_light": "Increase purple glow opacity by 30%, increase glass border width to 1.5px, ensure text contrast ratio ≥ 4.5:1"
+  },
+
+  "interactive_elements": [
+    {
+      "slide_id": "slide-04",
+      "element": "角色卡片 hover",
+      "behavior": "卡片上浮 8px + 边框光晕增强 + 描述文字从半透明变为不透明",
+      "fallback": "静态展示，无 hover 效果"
+    },
+    {
+      "slide_id": "slide-07",
+      "element": "亮点卡片 hover",
+      "behavior": "卡片上浮 4px + 边框光晕增强至品牌紫",
+      "fallback": "静态展示"
+    },
+    {
+      "slide_id": "slide-11",
+      "element": "CTA 按钮 hover",
+      "behavior": "暖金边框亮度增强 + 轻微 scale(1.02)",
+      "fallback": "静态展示"
+    }
+  ]
+}

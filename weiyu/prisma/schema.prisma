@@ -1,0 +1,237 @@
+// prisma/schema.prisma
+// 「未语」数据库模型 — PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════════
+// NextAuth.js 模型
+// ═══════════════════════════════════════════
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String?
+  nickname     String?
+  avatar       String?
+  emailVerified DateTime?
+  image        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  conversations   Conversation[]
+  userCharacters  UserCharacter[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ═══════════════════════════════════════════
+// 核心业务模型
+// ═══════════════════════════════════════════
+
+model Character {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  emoji            String   @default("🌙")
+  color            String   @default("#7C6CFF")
+  description      String?
+  persona          Json
+  speechStyle      Json
+  relationshipStyle Json
+  greeting         String
+  placeholders     String[]
+  ttsRules         Json     @default("{}")
+  imageRules       Json     @default("{}")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  userCharacters UserCharacter[]
+  conversations  Conversation[]
+
+  @@map("characters")
+}
+
+model UserCharacter {
+  id            String        @id @default(cuid())
+  userId        String
+  characterId   String
+  stage         RelationStage @default(S0)
+  intimacyLevel Int           @default(0)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  conversationCount Int       @default(0)
+  lateNightCount    Int       @default(0)
+  consecutiveDays   Int       @default(0)
+  lastInteractionAt DateTime?
+  keyEvents         Json      @default("[]")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id])
+
+  @@unique([userId, characterId])
+  @@index([userId, characterId])
+  @@map("user_characters")
+}
+
+model Conversation {
+  id            String        @id @default(cuid())
+  userId        String
+  characterId   String
+  relationStage RelationStage @default(S0)
+  emotionState  String?
+  uiState       String        @default("silent")
+  messageCount  Int           @default(0)
+  emotionalCount Int          @default(0)
+  lateNightCount Int          @default(0)
+  lastActiveAt  DateTime      @default(now())
+  title         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character         Character          @relation(fields: [characterId], references: [id])
+  messages          Message[]
+  memories          Memory[]
+  proactiveMessages ProactiveMessage[]
+
+  @@index([userId, characterId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("conversations")
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  type           MessageType @default(TEXT)
+  content        String
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Memory {
+  id             String     @id @default(cuid())
+  conversationId String
+  userId         String
+  type           MemoryType
+  key            String
+  value          Json
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, type])
+  @@index([userId, type])
+  @@map("memories")
+}
+
+model ProactiveMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  content        String
+  type           ProactiveType
+  isTriggered    Boolean        @default(false)
+  isDelivered    Boolean        @default(false)
+  scheduledAt    DateTime?
+  createdAt      DateTime       @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, isDelivered])
+  @@index([scheduledAt])
+  @@index([isTriggered, isDelivered])
+  @@map("proactive_messages")
+}
+
+// ═══════════════════════════════════════════
+// 枚举类型
+// ═══════════════════════════════════════════
+
+enum RelationStage {
+  S0
+  S1
+  S2
+  S3
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum MessageType {
+  TEXT
+  VOICE
+  IMAGE
+}
+
+enum MemoryType {
+  SESSION
+  EMOTION
+  RELATIONSHIP
+}
+
+enum ProactiveType {
+  LATE_NIGHT
+  LIFE_SHARE
+  EMOTION_CHECK
+}

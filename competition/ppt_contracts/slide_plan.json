@@ -1,0 +1,489 @@
+{
+  "deck": {
+    "title": "未语 WeiYu — AI出海新势力黑客松路演",
+    "total_slides": 12,
+    "duration": "8min",
+    "design_system": "暗色毛玻璃 + 品牌紫 #7C6CFF + 深夜美学",
+    "brand": {
+      "name_cn": "未语",
+      "name_en": "WeiYu",
+      "slogan_cn": "未说出口的，会被轻轻回应。",
+      "slogan_en": "Where unspoken feelings find responses.",
+      "primary_color": "#7C6CFF",
+      "bg_color": "#0B0F1A",
+      "accent_color": "#A6B1FF",
+      "warm_accent": "#FFD700"
+    }
+  },
+
+  "slides": [
+    {
+      "id": "slide-01",
+      "page": 1,
+      "type": "cover",
+      "title": "未语 / WeiYu",
+      "subtitle": "Where unspoken feelings find responses.",
+      "layout": "brand-hero",
+      "content_blocks": [
+        {
+          "type": "brand_logo",
+          "description": "断裂声波 Logo，紫色渐变光晕，呼吸脉动动画",
+          "position": "center"
+        },
+        {
+          "type": "headline",
+          "text": "未语 / WeiYu",
+          "style": "serif-display-large"
+        },
+        {
+          "type": "tagline",
+          "text_cn": "未说出口的，会被轻轻回应。",
+          "text_en": "Where unspoken feelings find responses.",
+          "style": "bilingual-fade-in"
+        }
+      ],
+      "visual_anchor": "深黑背景 + 紫色光晕呼吸 + 断裂声波 Logo",
+      "speaker_intent": "静默 2 秒开场 — 让视觉冲击先于声音。第一句话'未语' — 语气轻而笃定。",
+      "transition_in": "暗场 fade-in",
+      "transition_out": "Logo 光晕缩小并位移至左上角作为水印"
+    },
+    {
+      "id": "slide-02",
+      "page": 2,
+      "type": "team-intro",
+      "title": "未语 OPC — 一人公司的全球化叙事",
+      "subtitle": "AI 情感陪伴赛道 · 赛道 2：海外消费级 AI 应用",
+      "layout": "split-card",
+      "content_blocks": [
+        {
+          "type": "profile_card",
+          "name": "Iris（王欣茹）",
+          "roles": ["全栈工程师", "产品负责人", "出海策略"],
+          "tagline": "一个人 + AI 多智能体 = 从零到全球化产品",
+          "style": "glassmorphism-card"
+        },
+        {
+          "type": "stat_badge",
+          "stats": [
+            {"value": "1", "unit": "人", "label": "团队规模"},
+            {"value": "3", "unit": "天", "label": "概念→Demo"},
+            {"value": "0", "unit": "", "label": "传统代码行"},
+            {"value": "1512", "unit": "行", "label": "AI 生成原型"}
+          ],
+          "style": "stat-row"
+        }
+      ],
+      "visual_anchor": "Iris 个人卡片 + Vibe Coding 四角色图标阵列",
+      "speaker_intent": "自信但不傲慢。'一个人'不是弱点，是 AI 时代的新常态。",
+      "transition_in": "Logo 水印位 → 展开卡片",
+      "transition_out": "统计数据收拢为一个'33%'数字"
+    },
+    {
+      "id": "slide-03",
+      "page": 3,
+      "type": "pain-point",
+      "title": "全球 33% 成年人正在经历持续性孤独",
+      "subtitle": "而深夜 22:00-02:00 — 是陪伴需求最高、也是最被忽视的窗口",
+      "layout": "big-number-grid",
+      "content_blocks": [
+        {
+          "type": "big_number",
+          "value": "33%",
+          "label": "WHO：全球成年人持续性孤独比例",
+          "style": "hero-number"
+        },
+        {
+          "type": "big_number",
+          "value": "42亿→196亿",
+          "label": "全球 AI 陪伴市场规模（2024→2030，CAGR 29.3%）",
+          "style": "primary-number"
+        },
+        {
+          "type": "big_number",
+          "value": "+47%",
+          "label": "全球深夜 APP 使用量同比增长",
+          "style": "accent-number"
+        },
+        {
+          "type": "callout",
+          "text": "日本"8050问题" · 韩国"三抛世代" · 欧美"Loneliness Epidemic"",
+          "style": "quote-strip"
+        }
+      ],
+      "visual_anchor": "三个大字报数字依次浮现 + 渐隐的世界地图光点分布",
+      "speaker_intent": "数据说话，语气从冷静到渐带紧迫感。暂停在+47%之后 — 让评委自己完成联想。",
+      "transition_in": "'33%'从上一页数字收拢处放大弹出",
+      "transition_out": "画面暗下，留一个问题：'谁来解决？'"
+    },
+    {
+      "id": "slide-04",
+      "page": 4,
+      "type": "product-showcase",
+      "title": "三种人格，一段关系 — 从未语开始",
+      "subtitle": "独创关系状态机 S0→S3：模拟真实恋爱的情感升温路径",
+      "layout": "character-row + state-machine-diagram",
+      "content_blocks": [
+        {
+          "type": "character_cards",
+          "cards": [
+            {"name": "温语", "tag": "温柔成熟型", "color": "#FFD700", "style": "温润长句，像深夜里一直亮着的灯"},
+            {"name": "默言", "tag": "高冷慢热型", "color": "#7C6CFF", "style": "极简留白，话不多，但每一句都算数"},
+            {"name": "小野", "tag": "少年感陪伴型", "color": "#A6B1FF", "style": "跳跃轻松，永远让你笑出声的朋友"}
+          ],
+          "style": "glassmorphism-card-row"
+        },
+        {
+          "type": "state_machine_diagram",
+          "stages": [
+            {"id": "S0", "name": "初识", "transition": "≥3轮有效对话 + 用户表达一次情绪 →", "next": "S1"},
+            {"id": "S1", "name": "熟悉", "transition": "≥2次深夜互动(22:00-02:00) + 主动分享情绪 →", "next": "S2"},
+            {"id": "S2", "name": "暧昧", "transition": "连续2天互动 + 依赖表达 →", "next": "S3"},
+            {"id": "S3", "name": "轻依赖", "transition": "— 关系不可回退 —", "next": null}
+          ],
+          "style": "staircase-progression"
+        }
+      ],
+      "visual_anchor": "三角色卡片横向排列 → 点击/动画推入关系状态机流程图 → S0→S3 阶梯式点亮",
+      "speaker_intent": "这是全场最重要的概念引入。放慢节奏，让评委理解'状态机'跟'聊天机器人'的本质区别。'关系不可回退'四个字要停顿强调。",
+      "transition_in": "暗场后三张卡片从下方浮现",
+      "transition_out": "状态机阶梯图缩小至中央 → 标记日本地图位置"
+    },
+    {
+      "id": "slide-05",
+      "page": 5,
+      "type": "market-analysis",
+      "title": "首发日本，第二韩国 — 不是选择，是必然",
+      "subtitle": "全球 AI 陪伴市场 TAM $42亿 → SAM $15亿 → SOM $8亿（日韩）",
+      "layout": "map-highlight + data-cards",
+      "content_blocks": [
+        {
+          "type": "world_map",
+          "highlighted_regions": ["Japan", "South Korea", "Southeast Asia", "North America", "Europe"],
+          "region_colors": {"Japan": "#7C6CFF", "South Korea": "#A6B1FF", "others": "rgba(255,255,255,0.15)"},
+          "style": "dark-glass-map"
+        },
+        {
+          "type": "data_cards",
+          "cards": [
+            {
+              "market": "日本 🇯🇵",
+              "market_size": "$8.2亿",
+              "growth": "年增长 32%",
+              "key_stat": "15-34岁女性 1200万，单身率 64%",
+              "cultural_fit": "癒し系（治愈文化）"
+            },
+            {
+              "market": "韩国 🇰🇷",
+              "market_size": "$3.1亿",
+              "growth": "年增长 41%",
+              "key_stat": "\"三抛世代\"占比 38%",
+              "cultural_fit": "심쿵（心动文化）"
+            }
+          ],
+          "style": "glassmorphism-card-pair"
+        },
+        {
+          "type": "expansion_timeline",
+          "stages": ["🇯🇵 日本首发", "🇰🇷 韩国跟进", "🌏 东南亚", "🌍 欧美"],
+          "style": "horizontal-progress"
+        }
+      ],
+      "visual_anchor": "暗色世界地图，日本和韩国以品牌紫高亮 + TAM/SAM/SOM 三层漏斗叠加",
+      "speaker_intent": "数据密度高但节奏不赶。'年增长 41%'和'三抛世代 38%'要有惊叹的语气。强调文化契合度 — 这是理性数据之上的情感层。",
+      "transition_in": "状态机图缩小为光点飞向日本位置",
+      "transition_out": "地图暗下，六列对比表浮现"
+    },
+    {
+      "id": "slide-06",
+      "page": 6,
+      "type": "competitive-matrix",
+      "title": "不是又一个 Replika — 是四个'唯一'",
+      "subtitle": "关系状态机 / 日韩文化重映射 / 主动消息三维触发 / 夜间美学",
+      "layout": "comparison-table",
+      "content_blocks": [
+        {
+          "type": "competitor_table",
+          "headers": ["维度", "Replika", "Character.AI", "Chai", "未语 WeiYu"],
+          "rows": [
+            {"dimension": "人格系统", "replika": "单一自定义", "cai": "UGC 无限角色", "chai": "预设角色", "weiyu": "⭐ 3种精心设计人格"},
+            {"dimension": "关系演进", "replika": "简单等级制", "cai": "无", "chai": "无", "weiyu": "⭐ S0→S3 状态机"},
+            {"dimension": "主动消息", "replika": "基础", "cai": "无", "chai": "无", "weiyu": "⭐ 深夜/情绪/静默三维触发"},
+            {"dimension": "多模态", "replika": "3D+文字", "cai": "文字", "chai": "文字", "weiyu": "⭐ 文字+TTS+AI图片"},
+            {"dimension": "出海本地化", "replika": "全球化翻译", "cai": "全球化翻译", "chai": "全球化翻译", "weiyu": "⭐ 日韩文化重映射"},
+            {"dimension": "设计风格", "replika": "3D卡通", "cai": "极简", "chai": "基础", "weiyu": "⭐ 夜间美学毛玻璃"}
+          ],
+          "highlight_column": "weiyu",
+          "style": "dark-glass-table"
+        },
+        {
+          "type": "callout",
+          "text": "未语是唯一实现类真实恋爱升温路径 + 日韩文化深度适配的产品",
+          "style": "insight-banner"
+        }
+      ],
+      "visual_anchor": "六行对比矩阵，未语列紫色高亮 + 星标闪烁 + '唯一'标签",
+      "speaker_intent": "自信对比，但不贬低竞品。'Replika 是优秀的通用 AI 伴侣，而未语在关系深度和文化适配上是另一个物种。'",
+      "transition_in": "矩阵行逐行浮现",
+      "transition_out": "表格缩小 → 六张亮点卡片扇形展开"
+    },
+    {
+      "id": "slide-07",
+      "page": 7,
+      "type": "feature-highlights",
+      "title": "六大技术产品亮点",
+      "subtitle": "Vibe Coding 3 天零传统代码 — 一个人 + AI 多智能体的极限效率",
+      "layout": "card-grid-3x2",
+      "content_blocks": [
+        {
+          "type": "feature_cards",
+          "cards": [
+            {
+              "icon": "🌊",
+              "title": "Vibe Coding 全链路",
+              "description": "4角色 AI SOP 流水线，3天概念→Demo，0传统代码",
+              "highlight": "传统2-3周 → 3天"
+            },
+            {
+              "icon": "🔄",
+              "title": "关系状态机 S0→S3",
+              "description": "规则驱动四阶段，交互行为触发，状态不可回退",
+              "highlight": "情感沉没成本 = 留存壁垒"
+            },
+            {
+              "icon": "🧠",
+              "title": "三层记忆系统",
+              "description": "Session / Emotion / Relationship 分层记忆",
+              "highlight": "\"被记住\"的核心体验"
+            },
+            {
+              "icon": "📱",
+              "title": "多模态决策",
+              "description": "单次 LLM 调用同时决策 Text/TTS/Image",
+              "highlight": "文字+TTS语音+AI图片"
+            },
+            {
+              "icon": "🔔",
+              "title": "主动消息系统",
+              "description": "深夜触发 / 情绪触发 / 静默后随机",
+              "highlight": "\"他在想你\"的真实感"
+            },
+            {
+              "icon": "⏱️",
+              "title": "非确定性交互节奏",
+              "description": "刻意非即时响应，1-6s 变化延迟",
+              "highlight": "模拟真人犹豫与思考"
+            }
+          ],
+          "style": "glassmorphism-card-grid"
+        },
+        {
+          "type": "efficiency_comparison",
+          "title": "Vibe Coding vs 传统开发",
+          "rows": [
+            {"metric": "概念→可运行Demo", "traditional": "2-3周", "vibe": "2天"},
+            {"metric": "原型验证", "traditional": "需设计+前端协作", "vibe": "AI一次性生成完整交互"},
+            {"metric": "代码质量", "traditional": "依赖个人经验", "vibe": "AI全局一致性审查"},
+            {"metric": "迭代速度", "traditional": "功能变更1-3天", "vibe": "小时级响应"}
+          ],
+          "style": "compact-comparison"
+        }
+      ],
+      "visual_anchor": "3×2 毛玻璃卡片网格，每张卡片依次翻转/浮现 + 效率对比表右下角",
+      "speaker_intent": "这是全场能量最高点。语速加快但不急促，每张卡片 10 秒。'3天'和'0传统代码'要用重音。这是一个技术 demo 同时也是 Vibe Coding 的最佳案例。",
+      "transition_in": "六张卡片扇形收缩为网格",
+      "transition_out": "卡片暗下 → 文化映射表从暗场浮现"
+    },
+    {
+      "id": "slide-08",
+      "page": 8,
+      "type": "localization-showcase",
+      "title": "出海不是翻译 — 是人格的文化重映射",
+      "subtitle": "日韩首发 + GDPR/COPPA/AI标识全链路合规",
+      "layout": "culture-mapping + compliance-hexagon",
+      "content_blocks": [
+        {
+          "type": "culture_mapping_table",
+          "title": "人格 × 文化重映射",
+          "rows": [
+            {"role": "温语", "japan": "癒し系彼氏（治愈系男友）", "korea": "—", "mapping_logic": "日本孤独经济 · 深夜陪伴"},
+            {"role": "默言", "japan": "クール系（酷系）", "korea": "차도남（冷都男）", "mapping_logic": "韩国情感消费 · 理想型"},
+            {"role": "小野", "japan": "元気系（活力系）", "korea": "여심남（女心男）", "mapping_logic": "Gen-Z 轻松社交"}
+          ],
+          "style": "dark-glass-table"
+        },
+        {
+          "type": "i18n_architecture",
+          "description": "SystemPrompt = BasePersona + LanguageAdapter + CulturalContext",
+          "style": "code-block-inset"
+        },
+        {
+          "type": "compliance_cards",
+          "cards": [
+            {"regulation": "GDPR", "status": "✅ 数据最小化 + 删除权 + 数据可携"},
+            {"regulation": "COPPA", "status": "✅ 13岁年龄验证 + 内容过滤"},
+            {"regulation": "AI标识", "status": "✅ 水印 + TTS不可听标识 + EXIF元数据"},
+            {"regulation": "EU AI Act", "status": "✅ Limited Risk分类 + 透明度义务"},
+            {"regulation": "日本AI指南", "status": "✅ 事業者ガイドライン合规"},
+            {"regulation": "韩国AI基本法", "status": "✅ 透明性要求"}
+          ],
+          "style": "hexagon-compliance-grid"
+        }
+      ],
+      "visual_anchor": "文化映射表（左） + 合规六边形（右）+ Prompt 架构代码块（中）",
+      "speaker_intent": "这是差异化杀手锏。'重映射'三个字要重读。'不是把温语翻译成日文，而是让温语在日本成为治愈系男友。' 合规部分快速过，展示'我们已经考虑到了'即可。",
+      "transition_in": "文化映射表从暗场浮现",
+      "transition_out": "合规六边形缩小 → 三层订阅金字塔升起"
+    },
+    {
+      "id": "slide-09",
+      "page": 9,
+      "type": "business-model",
+      "title": "Freemium × 关系深度 = LTV 引擎",
+      "subtitle": "关系越深，付费意愿越强 — 情感沉没成本天然构成商业壁垒",
+      "layout": "pricing-pyramid + unit-economics",
+      "content_blocks": [
+        {
+          "type": "pricing_tiers",
+          "tiers": [
+            {"name": "Free", "price": "$0", "features": "1角色 + 每日20条 + 基础文字", "conversion": "入口(100%)"},
+            {"name": "Basic", "price": "$7.99/月", "features": "3角色 + 无限消息 + TTS语音", "conversion": "8-12%"},
+            {"name": "Premium", "price": "$14.99/月", "features": "Basic + AI图片 + 主动消息 + 关系加速", "conversion": "3-5%"},
+            {"name": "Ultimate", "price": "$24.99/月", "features": "Premium + 专属语音包 + 深夜限定 + 优先响应", "conversion": "1-2%"}
+          ],
+          "style": "pyramid-stacked"
+        },
+        {
+          "type": "addon_services",
+          "items": ["专属语音包 $2.99", "关系加速卡 $1.99", "深夜限定 $4.99/月", "角色换装 $0.99"],
+          "style": "horizontal-tag-row"
+        },
+        {
+          "type": "unit_economics",
+          "metrics": [
+            {"label": "CAC", "value": "$5"},
+            {"label": "ARPU", "value": "$12/月"},
+            {"label": "LTV", "value": "$200"},
+            {"label": "LTV:CAC", "value": "40:1", "highlight": true}
+          ],
+          "style": "big-number-row"
+        }
+      ],
+      "visual_anchor": "三层定价金字塔（底部宽/顶部窄）+ LTV:CAC 40:1 大字报黄金色",
+      "speaker_intent": "商业逻辑要讲得让人信服。'关系越深，付费意愿越强'这不是假设，是关系状态机的自然推论。LTV:CAC 40:1 要用数字的力量震撼评委。",
+      "transition_in": "金字塔从底部逐层升起",
+      "transition_out": "金字塔暗下 → 三年柱状图升起"
+    },
+    {
+      "id": "slide-10",
+      "page": 10,
+      "type": "financial-projection",
+      "title": "三年营收预测：从 $720 万到 $1.48 亿",
+      "subtitle": "日本首发 → 日韩+东南亚 → 全球 · 毛利率 65%→78%",
+      "layout": "bar-chart + metrics-dashboard",
+      "content_blocks": [
+        {
+          "type": "revenue_chart",
+          "chart_type": "bar_chart",
+          "data": [
+            {"year": "Year 1", "revenue": "$720万", "users": "50万", "paid_users": "5万", "arpu": "$12", "gross_margin": "65%"},
+            {"year": "Year 2", "revenue": "$2,880万", "users": "200万", "paid_users": "24万", "arpu": "$10", "gross_margin": "72%"},
+            {"year": "Year 3", "revenue": "$1.48亿", "users": "800万", "paid_users": "112万", "arpu": "$11", "gross_margin": "78%"}
+          ],
+          "style": "dark-gradient-bars"
+        },
+        {
+          "type": "growth_drivers",
+          "items": [
+            "关系状态机 → D7留存 >40%",
+            "主动消息 → 自然打开率 >35%",
+            "深夜场景 → 夜间使用占比 >40%",
+            "社交裂变 → 裂变率 >8%"
+          ],
+          "style": "icon-row"
+        }
+      ],
+      "visual_anchor": "三年柱状图（紫色渐变 + 暖金 Year 3 柱）+ 关键指标仪表盘四联",
+      "speaker_intent": "数字要有说服力但不能像在念财报。'Year 1 我们在日本活下来，Year 2 日韩站稳，Year 3 全球起量' — 用故事化的方式串起数字。",
+      "transition_in": "Year 1 柱状图从底部升起 → Year 2 → Year 3 逐级",
+      "transition_out": "柱状图缩小 → 饼图从中心展开"
+    },
+    {
+      "id": "slide-11",
+      "page": 11,
+      "type": "fundraising",
+      "title": "种子轮 $50 万 — 一起把未语带到日本",
+      "subtitle": "6个月里程碑：日本 App Store Top 100 · 10万注册用户",
+      "layout": "pie-chart + milestone-timeline",
+      "content_blocks": [
+        {
+          "type": "fund_allocation",
+          "chart_type": "donut_chart",
+          "allocations": [
+            {"category": "日本市场冷启动", "percentage": 40, "amount": "$20万", "detail": "KOL合作 + ASO + 社区运营"},
+            {"category": "技术研发", "percentage": 30, "amount": "$15万", "detail": "TTS/图片引擎 + 记忆系统优化"},
+            {"category": "团队扩充", "percentage": 20, "amount": "$10万", "detail": "本地化运营 + 设计师"},
+            {"category": "合规法务", "percentage": 10, "amount": "$5万", "detail": "GDPR/COPPA/AI标识合规"}
+          ],
+          "style": "glass-donut"
+        },
+        {
+          "type": "milestone_timeline",
+          "milestones": [
+            {"month": "M1-2", "goal": "日本App Store上线 + 冷启动"},
+            {"month": "M3-4", "goal": "1万 DAU + 付费转化验证"},
+            {"month": "M5-6", "goal": "App Store Top 100 · 10万注册"}
+          ],
+          "style": "horizontal-timeline"
+        },
+        {
+          "type": "cta",
+          "text": "我们正在寻找理解 AI 陪伴赛道、有日韩资源的种子轮投资人",
+          "style": "cta-banner"
+        }
+      ],
+      "visual_anchor": "资金用途环形图 + 下方 6 个月里程碑时间线 + CTA 暖金按钮",
+      "speaker_intent": "收束到行动。'$50万'用确定的口吻 — 这个数字不是随便写的，是有清晰用途和里程碑的。CTA 语气真诚但不卑微。",
+      "transition_in": "环形图从中心展开",
+      "transition_out": "画面暗下 → Logo 从暗场中央浮现"
+    },
+    {
+      "id": "slide-12",
+      "page": 12,
+      "type": "closing",
+      "title": "未语 / WeiYu",
+      "subtitle": "未说出口的，会被轻轻回应。",
+      "layout": "brand-closing",
+      "content_blocks": [
+        {
+          "type": "brand_logo",
+          "description": "断裂声波 Logo 居中，呼吸光晕动画",
+          "position": "center"
+        },
+        {
+          "type": "bilingual_slogan",
+          "cn": "未说出口的，会被轻轻回应。",
+          "en": "Where unspoken feelings find responses.",
+          "style": "serif-large"
+        },
+        {
+          "type": "contact_info",
+          "items": [
+            "📧 1589512739@qq.com",
+            "📱 18567311174（同微信）",
+            "🔗 weiyu-omega.vercel.app"
+          ],
+          "style": "subtle-row"
+        },
+        {
+          "type": "qrcode_placeholder",
+          "description": "Demo 二维码（可选）",
+          "style": "glass-card"
+        }
+      ],
+      "visual_anchor": "纯暗色背景 + Logo 呼吸光晕 + 中英双语 Slogan + 联系方式",
+      "speaker_intent": "最后 30 秒，语气回到开场时的温柔。'未语'两个字要轻。让评委在安静中记住这个名字。'谢谢'要真诚。",
+      "transition_in": "Logo 从暗场浮现",
+      "transition_out": "静帧 3 秒 → 画面暗下 → 进入 Q&A"
+    }
+  ]
+}

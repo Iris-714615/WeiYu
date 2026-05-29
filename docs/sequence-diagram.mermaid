@@ -1,0 +1,179 @@
+# 「未语」系统时序图集合
+
+## 1. 用户发送消息完整流程
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant C as ChatPage (Client)
+    participant API as /api/.../send
+    participant O as Orchestrator
+    participant E as EmotionDetector
+    participant SM as StateMachine
+    participant MM as MemoryManager
+    participant PA as PromptAssembler
+    participant LLM as LLM API
+    participant MT as MultimodalTrigger
+    participant TTS as TTS API
+    participant IMG as Image API
+    participant DB as PostgreSQL
+
+    U->>C: 输入消息并发送
+    C->>C: 乐观更新 (用户消息即时显示)
+    C->>API: POST { content }
+    API->>DB: 保存用户消息
+    API->>O: handleMessage()
+
+    O->>E: detect(content)
+    E-->>O: { emotion, intensity }
+
+    O->>DB: 读取 UserCharacter + Memories
+    O->>SM: evaluate(uc, emotion)
+    SM-->>O: { newStage?, stageImpact }
+
+    O->>PA: assemble(params)
+    PA-->>O: messages[]
+
+    O->>LLM: chat.completions.create(stream: true)
+    LLM-->>O: SSE chunks...
+
+    O->>MT: parseMultimodal(jsonResponse)
+    MT-->>O: { ttsTrigger, imageTrigger, imagePrompt }
+
+    O-->>API: SSE Stream
+    API-->>C: event: text "今天..."
+    C->>C: 追加 AI 文字到消息流
+
+    API-->>C: event: done { messageId, ttsTrigger, imageTrigger }
+    C->>C: 完成消息渲染
+
+    O->>DB: 保存 AI 消息
+    O->>MM: 异步更新记忆
+    MM->>DB: 更新 Memory 表
+
+    opt ttsTrigger = true
+        O->>TTS: generate(text, characterId)
+        TTS-->>O: audioUrl
+        O->>DB: UPDATE Message.metadata.ttsUrl
+    end
+
+    opt imageTrigger = true
+        O->>IMG: generate(prompt, characterId)
+        IMG-->>O: taskId
+        O->>DB: INSERT pending image task
+    end
+
+    Note over C: 前端轮询 pending messages
+    C->>API: GET /messages/pending
+    API-->>C: { tts messages, image messages }
+    C->>C: 附加 TTS 圆点 / 图片气泡
+```
+
+## 2. 角色选择与初始化流程
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant C as CharacterSelector
+    participant API as /api/characters
+    participant DB as PostgreSQL
+
+    U->>C: 进入角色选择页
+    C->>API: GET /api/characters
+    API->>DB: SELECT * FROM characters WHERE isActive = true
+    DB-->>API: [{ 温柔型, 高冷型, 少年型 }]
+    API-->>C: { characters }
+
+    C->>C: 渲染三角色卡片
+
+    U->>C: 点击选择"温柔型"
+    C->>C: 过渡动画 (300ms)
+
+    C->>API: POST /api/characters/{id}/select
+    API->>DB: UPSERT UserCharacter (stage=S0)
+    API->>DB: CREATE Conversation
+    API->>DB: INSERT Memory (初始 Session)
+    API->>API: 生成 AI 开场白
+    API-->>C: { conversation, firstMessage }
+
+    C->>C: 导航到 ChatPage
+    C->>C: 显示 AI 开场白 (左对齐气泡)
+```
+
+## 3. 主动消息推送流程
+
+```mermaid
+sequenceDiagram
+    participant Cron as Vercel Cron / 触发
+    participant PE as ProactiveEngine
+    participant LLM as LLM API
+    participant DB as PostgreSQL
+    participant C as ChatPage (轮询)
+
+    Cron->>PE: trigger (定时/手动)
+
+    PE->>DB: 查询活跃会话 (updatedAt < 30min)
+    DB-->>PE: [{ conversationId, userId, stage }]
+
+    loop 每个活跃会话
+        PE->>PE: 评估触发条件
+        alt 深夜陪伴条件满足
+            PE->>LLM: 生成主动消息 (深夜Prompt)
+            LLM-->>PE: content
+            PE->>DB: INSERT ProactiveMessage (type=LATE_NIGHT)
+        else 生活分享条件满足
+            PE->>LLM: 生成主动消息 (生活分享Prompt)
+            LLM-->>PE: content
+            PE->>DB: INSERT ProactiveMessage (type=LIFE_SHARE)
+        else 情绪回访条件满足
+            PE->>LLM: 生成主动消息 (情绪回访Prompt)
+            LLM-->>PE: content
+            PE->>DB: INSERT ProactiveMessage (type=EMOTION_CHECK)
+        end
+    end
+
+    Note over C: 前端 30s 轮询
+
+    loop 每 30s
+        C->>DB: GET /api/proactive/check?conversationId=xxx
+        DB-->>C: { hasMessage: true, message }
+        C->>C: ProactiveBanner "他刚刚发来消息"
+        C->>C: 消息插入聊天流 (不打断输入)
+        C->>DB: PATCH isDelivered=true
+    end
+```
+
+## 4. 图片异步发送流程
+
+```mermaid
+sequenceDiagram
+    participant O as Orchestrator
+    participant DB as PostgreSQL
+    participant IMG as Image Gen API
+    participant C as ChatPage
+    participant U as 用户
+
+    Note over O: image_trigger = true
+
+    O->>DB: INSERT Message (type=IMAGE, content="", metadata={status:"generating"})
+    O->>IMG: POST generate(prompt, style)
+    IMG-->>O: { taskId }
+
+    O->>C: SSE event: { imageTaskId, estimatedTime: "7-20s" }
+    C->>C: 显示 "正在发送图片..." 占位气泡
+
+    Note over IMG: 7-20s 异步生成
+    IMG-->>O: webhook/image/poll → { status: "done", imageUrl }
+
+    O->>DB: UPDATE Message content=imageUrl, metadata.status="ready"
+
+    Note over C: 前端 5s 间隔轮询
+    C->>DB: GET /api/image/status?taskId=xxx
+    DB-->>C: { status: "ready", imageUrl }
+
+    C->>C: 替换占位 → ImageBubble (模糊→清晰)
+    C->>C: 渐显动画 (500ms)
+
+    U->>C: 点击图片
+    C->>C: 全屏展示 (深色背景)
+```

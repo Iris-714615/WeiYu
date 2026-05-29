@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>未语 WeiYu — AI出海新势力黑客松路演（演讲者模式）</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES — WeiYu Brand Theme
+   =========================================== */
+:root {
+  /* Brand Colors */
+  --bg-deep: #0B0F1A;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --brand-purple: #7C6CFF;
+  --brand-purple-light: #A6B1FF;
+  --brand-purple-glow: rgba(124, 108, 255, 0.20);
+  --accent-gold: #FFD700;
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary: rgba(255, 255, 255, 0.35);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-active: rgba(124, 108, 255, 0.40);
+
+  /* Typography */
+  --font-serif: 'Noto Serif SC', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --title-size: clamp(1.5rem, 5vw, 4rem);
+  --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+  --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+  --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+  --small-size: clamp(0.65rem, 1vw, 0.875rem);
+  --hero-number-size: clamp(3rem, 10vw, 8rem);
+  --big-number-size: clamp(2rem, 6vw, 4.5rem);
+
+  /* Spacing */
+  --slide-padding: clamp(1rem, 4vw, 4rem);
+  --content-gap: clamp(0.5rem, 2vw, 2rem);
+  --element-gap: clamp(0.25rem, 1vw, 1rem);
+
+  /* Animation */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-normal: 0.6s;
+
+  /* Presenter mode */
+  --presenter-bg: #0a0e14;
+  --presenter-panel-bg: rgba(255,255,255,0.03);
+  --presenter-border: rgba(255,255,255,0.06);
+}
+
+/* ===========================================
+   VIEWPORT FITTING — MANDATORY BASE STYLES
+   =========================================== */
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+body.presenter-mode {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+body.presenter-mode html {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+body.presenter-mode .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+body.presenter-mode .slide.presenter-active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.slide-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--slide-padding);
+}
+
+.card, .container, .content-box {
+  max-width: min(90vw, 1000px);
+  max-height: min(80vh, 700px);
+}
+
+.feature-list, .bullet-list {
+  gap: clamp(0.4rem, 1vh, 1rem);
+}
+.feature-list li, .bullet-list li {
+  font-size: var(--body-size);
+  line-height: 1.4;
+}
+
+img, .image-container {
+  max-width: 100%;
+  max-height: min(50vh, 400px);
+  object-fit: contain;
+}
+
+/* ===========================================
+   RESPONSIVE BREAKPOINTS
+   =========================================== */
+@media (max-height: 700px) {
+  :root {
+    --slide-padding: clamp(0.75rem, 3vw, 2rem);
+    --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+    --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+    --h2-size: clamp(1rem, 3vw, 1.75rem);
+  }
+}
+@media (max-height: 600px) {
+  :root {
+    --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+    --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+    --title-size: clamp(1.1rem, 4vw, 2rem);
+    --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+  }
+  .nav-dots, .keyboard-hint, .decorative { display: none; }
+}
+@media (max-height: 500px) {
+  :root {
+    --slide-padding: clamp(0.4rem, 2vw, 1rem);
+    --title-size: clamp(1rem, 3.5vw, 1.5rem);
+    --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+    --body-size: clamp(0.65rem, 1vw, 0.85rem);
+  }
+}
+@media (max-width: 600px) {
+  :root { --title-size: clamp(1.25rem, 7vw, 2.5rem); }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ===========================================
+   BASE STYLES
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===========================================
+   BRAND BACKGROUND
+   =========================================== */
+.bg-brand {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(124,108,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, rgba(166,177,255,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(124,108,255,0.08) 0%, transparent 50%),
+    var(--bg-deep);
+}
+
+.bg-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===========================================
+   GLASSMORPHISM CARDS
+   =========================================== */
+.glass-card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  padding: clamp(1rem, 2vw, 2rem);
+  transition: transform 0.3s var(--ease-spring), border-color 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring);
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-active);
+  box-shadow: 0 8px 32px rgba(124,108,255,0.15);
+}
+
+/* ===========================================
+   LOGO
+   =========================================== */
+.weiyu-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.weiyu-logo svg {
+  width: clamp(80px, 15vw, 180px);
+  height: auto;
+}
+.logo-glow {
+  animation: logo-breathe 3s ease-in-out infinite;
+}
+@keyframes logo-breathe {
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(124,108,255,0.4)) drop-shadow(0 0 30px rgba(124,108,255,0.15)); }
+  50% { filter: drop-shadow(0 0 25px rgba(124,108,255,0.6)) drop-shadow(0 0 50px rgba(124,108,255,0.25)); }
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity var(--duration-normal) var(--ease-out-expo),
+              transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.active .reveal,
+body.presenter-mode .slide.presenter-active .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger > * { opacity: 0; transform: translateY(20px); transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo); }
+.slide.active .reveal-stagger > *:nth-child(1),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.1s; }
+.slide.active .reveal-stagger > *:nth-child(2),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.2s; }
+.slide.active .reveal-stagger > *:nth-child(3),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.35s; }
+.slide.active .reveal-stagger > *:nth-child(4),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.5s; }
+.slide.active .reveal-stagger > *:nth-child(5),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(5) { opacity: 1; transform: translateY(0); transition-delay: 0.65s; }
+.slide.active .reveal-stagger > *:nth-child(6),
+body.presenter-mode .slide.presenter-active .reveal-stagger > *:nth-child(6) { opacity: 1; transform: translateY(0); transition-delay: 0.8s; }
+
+.fade-in { opacity: 0; transition: opacity 0.8s var(--ease-out-expo); }
+.slide.active .fade-in,
+body.presenter-mode .slide.presenter-active .fade-in { opacity: 1; }
+
+/* ===========================================
+   TYPOGRAPHY HELPERS
+   =========================================== */
+.serif { font-family: var(--font-serif); }
+.mono { font-family: var(--font-mono); }
+.text-gold { color: var(--accent-gold); }
+.text-purple { color: var(--brand-purple); }
+.text-light { color: var(--brand-purple-light); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+
+/* ===========================================
+   NAVIGATION DOTS
+   =========================================== */
+.nav-dots {
+  position: fixed;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+}
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: all 0.3s var(--ease-spring);
+}
+.nav-dot.active {
+  background: var(--brand-purple);
+  border-color: var(--brand-purple-light);
+  box-shadow: 0 0 8px var(--brand-purple-glow);
+  transform: scale(1.3);
+}
+
+/* ===========================================
+   KEYBOARD HINT
+   =========================================== */
+.keyboard-hint {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--small-size);
+  color: var(--text-tertiary);
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* ===========================================
+   PROGRESS BAR
+   =========================================== */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-purple), var(--brand-purple-light));
+  z-index: 1001;
+  transition: width 0.3s var(--ease-spring);
+}
+
+/* ===========================================
+   SLIDE-SPECIFIC LAYOUTS
+   =========================================== */
+.cover-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--content-gap);
+  text-align: center;
+}
+.cover-title {
+  font-family: var(--font-serif);
+  font-size: var(--title-size);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+}
+.cover-subtitle {
+  font-family: var(--font-serif);
+  font-size: clamp(0.875rem, 2vw, 1.5rem);
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  max-width: min(80vw, 600px);
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--content-gap);
+  align-items: center;
+}
+@media (max-width: 768px) {
+  .split-layout { grid-template-columns: 1fr; }
+}
+
+.stat-row {
+  display: flex;
+  gap: var(--content-gap);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.stat-item {
+  text-align: center;
+  min-width: 80px;
+}
+.stat-value {
+  font-size: var(--big-number-size);
+  font-weight: 700;
+  color: var(--brand-purple-light);
+  font-family: var(--font-mono);
+}
+.stat-unit {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+}
+.stat-label {
+  font-size: var(--small-size);
+  color: var(--text-tertiary);
+}
+
+.hero-number {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--hero-number-size);
+  background: linear-gradient(135deg, var(--brand-purple), var(--brand-purple-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.big-number-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--content-gap);
+}
+
+.character-row {
+  display: flex;
+  gap: var(--content-gap);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.character-card {
+  flex: 1;
+  min-width: 180px;
+  max-width: 280px;
+  text-align: center;
+  padding: clamp(1rem, 2vw, 2rem);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  transition: all 0.3s var(--ease-spring);
+}
+.character-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--border-active);
+}
+.character-name {
+  font-family: var(--font-serif);
+  font-size: var(--h3-size);
+  font-weight: 700;
+}
+
+.state-machine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.25rem, 1vw, 0.5rem);
+  flex-wrap: wrap;
+  margin-top: var(--content-gap);
+}
+.state-node {
+  width: clamp(50px, 8vw, 80px);
+  height: clamp(50px, 8vw, 80px);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.04);
+  border: 2px solid var(--border-glass);
+  font-weight: 600;
+  font-size: var(--small-size);
+  transition: all 0.4s var(--ease-spring);
+}
+.state-node.s0 { border-color: rgba(166,177,255,0.4); }
+.state-node.s1 { border-color: rgba(166,177,255,0.55); }
+.state-node.s2 { border-color: rgba(124,108,255,0.7); }
+.state-node.s3 { border-color: var(--brand-purple); box-shadow: 0 0 20px rgba(124,108,255,0.3); }
+.state-arrow {
+  color: var(--text-tertiary);
+  font-size: var(--small-size);
+  min-width: 60px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.map-container {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.data-card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--content-gap);
+}
+@media (max-width: 768px) {
+  .data-card-pair { grid-template-columns: 1fr; }
+}
+
+.competitor-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--small-size);
+}
+.competitor-table th,
+.competitor-table td {
+  padding: clamp(0.4rem, 1vw, 0.8rem) clamp(0.5rem, 1.5vw, 1rem);
+  text-align: left;
+  border-bottom: 1px solid var(--border-glass);
+}
+.competitor-table th {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: var(--small-size);
+}
+.competitor-table .col-weiyu {
+  color: var(--brand-purple-light);
+  font-weight: 600;
+}
+.competitor-table .star {
+  color: var(--accent-gold);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--content-gap);
+}
+@media (max-width: 900px) {
+  .feature-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .feature-grid { grid-template-columns: 1fr; }
+}
+.feature-icon {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  margin-bottom: 0.5rem;
+}
+.feature-title {
+  font-weight: 600;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  margin-bottom: 0.25rem;
+}
+.feature-desc {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.feature-highlight {
+  font-size: var(--small-size);
+  color: var(--accent-gold);
+  margin-top: 0.5rem;
+  font-weight: 500;
+}
+
+.culture-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--small-size);
+}
+.culture-table th, .culture-table td {
+  padding: clamp(0.4rem, 1vw, 0.7rem) clamp(0.5rem, 1.5vw, 1rem);
+  border-bottom: 1px solid var(--border-glass);
+  text-align: left;
+}
+.culture-table th { color: var(--text-secondary); font-weight: 500; }
+.compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--element-gap);
+}
+@media (max-width: 768px) {
+  .compliance-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.pricing-pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.pricing-tier {
+  text-align: center;
+  padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1rem, 3vw, 2.5rem);
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  transition: all 0.3s var(--ease-spring);
+}
+.pricing-tier:hover {
+  border-color: var(--border-active);
+  transform: scale(1.02);
+}
+.pricing-tier.free { width: min(60%, 400px); }
+.pricing-tier.basic { width: min(70%, 460px); }
+.pricing-tier.premium { width: min(80%, 520px); }
+.pricing-tier.ultimate { width: min(65%, 420px); border-color: var(--border-active); }
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  height: clamp(200px, 35vh, 350px);
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bar {
+  width: clamp(60px, 12vw, 120px);
+  border-radius: 8px 8px 0 0;
+  transition: height 1s var(--ease-out-expo);
+  background: linear-gradient(180deg, var(--brand-purple), var(--brand-purple-light));
+}
+.bar.year3 { background: linear-gradient(180deg, var(--accent-gold), #ffed4a); }
+.bar-label { font-weight: 600; font-size: var(--small-size); }
+.bar-value { font-size: var(--body-size); color: var(--text-primary); font-weight: 700; }
+
+.donut-chart {
+  width: clamp(200px, 30vw, 280px);
+  height: clamp(200px, 30vw, 280px);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.donut-center {
+  position: absolute;
+  width: 55%;
+  height: 55%;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--h3-size);
+  color: var(--accent-gold);
+}
+
+.closing-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--content-gap);
+  text-align: center;
+}
+
+/* ===========================================
+   MISC COMPONENTS
+   =========================================== */
+.cta-banner {
+  border: 1.5px solid var(--accent-gold);
+  border-radius: 12px;
+  padding: clamp(0.75rem, 1.5vw, 1.5rem);
+  text-align: center;
+  animation: cta-pulse 2s ease-in-out infinite;
+}
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(255,215,0,0.1); }
+  50% { box-shadow: 0 0 25px rgba(255,215,0,0.2); }
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: var(--small-size);
+  font-weight: 500;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border-glass);
+  margin: 0.15rem;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: var(--h2-size);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+.section-subtitle {
+  font-size: var(--body-size);
+  color: var(--text-secondary);
+  margin-bottom: var(--content-gap);
+}
+
+.code-block {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  color: var(--brand-purple-light);
+  overflow-x: auto;
+}
+
+.insight-banner {
+  background: rgba(124,108,255,0.1);
+  border: 1px solid var(--border-active);
+  border-radius: 8px;
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  text-align: center;
+  font-weight: 500;
+  color: var(--brand-purple-light);
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+.timeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  flex: 1;
+  max-width: 180px;
+}
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 2px solid var(--brand-purple);
+}
+.timeline-line {
+  flex: 1;
+  height: 2px;
+  min-width: 30px;
+  background: linear-gradient(90deg, var(--brand-purple), var(--border-glass));
+}
+.timeline-label {
+  font-size: var(--small-size);
+  font-weight: 600;
+  color: var(--brand-purple-light);
+}
+.timeline-desc {
+  font-size: var(--small-size);
+  color: var(--text-secondary);
+}
+
+.watermark-logo {
+  position: fixed;
+  top: clamp(0.5rem, 2vw, 1.5rem);
+  left: clamp(0.5rem, 2vw, 1.5rem);
+  z-index: 1000;
+  opacity: 0.4;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.watermark-logo svg {
+  width: clamp(30px, 4vw, 48px);
+  height: auto;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--content-gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--content-gap); }
+@media (max-width: 768px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   PRESENTER MODE STYLES
+   ================================================================ */
+
+/* Presenter toggle button (bottom-right corner, normal mode) */
+.presenter-toggle-btn {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1002;
+  background: rgba(124,108,255,0.2);
+  border: 1px solid var(--border-active);
+  color: var(--brand-purple-light);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--small-size);
+  font-family: var(--font-sans);
+  transition: all 0.3s var(--ease-spring);
+  backdrop-filter: blur(10px);
+}
+.presenter-toggle-btn:hover {
+  background: rgba(124,108,255,0.35);
+  box-shadow: 0 0 20px var(--brand-purple-glow);
+}
+
+/* Full presenter overlay */
+#presenter-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--presenter-bg);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+body.presenter-mode #presenter-overlay {
+  display: flex;
+  flex-direction: column;
+}
+
+body.presenter-mode .nav-dots,
+body.presenter-mode .keyboard-hint,
+body.presenter-mode .progress-bar,
+body.presenter-mode .watermark-logo,
+body.presenter-mode .presenter-toggle-btn {
+  display: none;
+}
+
+/* === Presenter Top Bar === */
+#presenter-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.5rem;
+  background: rgba(0,0,0,0.5);
+  border-bottom: 1px solid var(--presenter-border);
+  height: 44px;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+
+.presenter-top-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.presenter-page-indicator {
+  font-weight: 600;
+  color: var(--brand-purple-light);
+  font-family: var(--font-mono);
+}
+
+.presenter-slide-title {
+  color: var(--text-secondary);
+  max-width: 400px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presenter-top-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.presenter-timer-display {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 60px;
+  text-align: center;
+}
+
+.presenter-timer-display.warning {
+  color: var(--accent-gold);
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+
+.presenter-timer-display.danger {
+  color: #ff4444;
+  animation: timer-pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.presenter-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--presenter-border);
+  color: var(--text-secondary);
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.presenter-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+.presenter-btn.danger {
+  border-color: rgba(255,68,68,0.3);
+  color: #ff6666;
+}
+.presenter-btn.danger:hover {
+  background: rgba(255,68,68,0.15);
+  border-color: #ff4444;
+}
+
+/* === Presenter Main Area === */
+#presenter-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Current slide preview */
+#presenter-current {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+  border-right: 2px solid var(--presenter-border);
+}
+
+#presenter-current .slide-preview-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#presenter-current iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none; /* Prevent interaction with iframe */
+}
+
+/* Speaker Notes Panel */
+#presenter-notes {
+  width: 380px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--presenter-panel-bg);
+  border-left: 1px solid var(--presenter-border);
+  overflow: hidden;
+}
+
+.notes-header {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--presenter-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-header-label {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.notes-emotion-tag {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(124,108,255,0.15);
+  color: var(--brand-purple-light);
+  border: 1px solid rgba(124,108,255,0.2);
+}
+
+.notes-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.notes-body .emphasis {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.notes-body .pause {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.notes-body .cue {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(124,108,255,0.08);
+  border-left: 3px solid var(--brand-purple);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.8rem;
+  color: var(--brand-purple-light);
+}
+
+.notes-timing {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--presenter-border);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  display: flex;
+  justify-content: space-between;
+}
+
+.notes-timing .timing-value {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* === Presenter Bottom Bar === */
+#presenter-bottombar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1.5rem;
+  background: rgba(0,0,0,0.5);
+  border-top: 1px solid var(--presenter-border);
+  height: 100px;
+  flex-shrink: 0;
+}
+
+.next-slide-label {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+#presenter-next-preview {
+  flex: 1;
+  height: 100%;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--presenter-border);
+  position: relative;
+}
+
+#presenter-next-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none;
+  transform: scale(0.4);
+  transform-origin: top left;
+  width: 250%;
+  height: 250%;
+}
+
+.next-slide-overlay {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.5rem;
+  font-size: 0.65rem;
+  color: var(--text-tertiary);
+  background: rgba(0,0,0,0.6);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+}
+
+.presenter-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.presenter-nav-btns {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.presenter-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--presenter-border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.presenter-nav-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+
+.presenter-shortcut-hint {
+  font-size: 0.6rem;
+  color: var(--text-tertiary);
+}
+
+/* === Presenter Mode Active States === */
+body.presenter-mode .slide {
+  display: none;
+}
+
+/* === Transition hint (when switching slides in presenter mode) === */
+.slide-transition-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--brand-purple);
+  opacity: 0;
+  z-index: 10000;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out;
+}
+
+/* === Responsive: Stack vertically on small screens === */
+@media (max-width: 900px) {
+  #presenter-main {
+    flex-direction: column;
+  }
+  #presenter-notes {
+    width: 100%;
+    height: 200px;
+    flex-shrink: 0;
+  }
+  #presenter-bottombar {
+    height: 70px;
+  }
+}
+
+/* === Print Styles === */
+@media print {
+  .nav-dots, .keyboard-hint, .progress-bar, .watermark-logo,
+  .presenter-toggle-btn, #presenter-overlay { display: none !important; }
+  .slide { break-after: page; height: auto; min-height: 100vh; }
+  body.presenter-mode .slide { display: block; opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- Watermark Logo -->
+<div class="watermark-logo" id="watermark">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="logo-grad-wm" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7C6CFF"/>
+        <stop offset="100%" stop-color="#A6B1FF"/>
+      </linearGradient>
+    </defs>
+    <rect x="70" y="60" width="8" height="80" rx="4" fill="url(#logo-grad-wm)" opacity="0.6"/>
+    <rect x="86" y="45" width="8" height="110" rx="4" fill="url(#logo-grad-wm)" opacity="0.8"/>
+    <rect x="102" y="35" width="8" height="130" rx="4" fill="url(#logo-grad-wm)"/>
+    <rect x="118" y="50" width="8" height="100" rx="4" fill="url(#logo-grad-wm)" opacity="0.7"/>
+    <rect x="134" y="65" width="8" height="70" rx="4" fill="url(#logo-grad-wm)" opacity="0.4"/>
+  </svg>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation Dots -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- Keyboard Hint -->
+<div class="keyboard-hint">← → 或滚轮翻页 · P 进入演讲者模式 · 共 12 页</div>
+
+<!-- Presenter Mode Toggle Button -->
+<button class="presenter-toggle-btn" id="presenterToggleBtn" title="进入演讲者模式 (P)">
+  🎤 演讲者模式
+</button>
+
+<!-- ================================================================
+     PRESENTER MODE OVERLAY
+     ================================================================ -->
+<div id="presenter-overlay">
+  <!-- Top Bar -->
+  <div id="presenter-topbar">
+    <div class="presenter-top-left">
+      <span class="presenter-page-indicator" id="presenterPageIndicator">1 / 12</span>
+      <span class="presenter-slide-title" id="presenterSlideTitle">未语 / WeiYu</span>
+    </div>
+    <div class="presenter-top-right">
+      <span class="presenter-timer-display" id="presenterTimer">08:00</span>
+      <button class="presenter-btn" id="timerStartBtn" title="开始计时">▶</button>
+      <button class="presenter-btn" id="timerPauseBtn" title="暂停计时">⏸</button>
+      <button class="presenter-btn" id="timerResetBtn" title="重置计时器 (R)">↺</button>
+      <button class="presenter-btn danger" id="exitPresenterBtn" title="退出演讲者模式 (Esc)">✕ 退出</button>
+    </div>
+  </div>
+
+  <!-- Main Area -->
+  <div id="presenter-main">
+    <!-- Current Slide Preview -->
+    <div id="presenter-current">
+      <div class="slide-preview-wrapper" id="currentSlideWrapper">
+        <!-- Cloned slide content rendered here -->
+      </div>
+    </div>
+
+    <!-- Speaker Notes -->
+    <div id="presenter-notes">
+      <div class="notes-header">
+        <span class="notes-header-label">📝 演讲备注</span>
+        <span class="notes-emotion-tag" id="notesEmotionTag">🌙 沉静开场</span>
+      </div>
+      <div class="notes-body" id="notesBody">
+        <!-- Notes content rendered here -->
+      </div>
+      <div class="notes-timing">
+        <span>建议时长</span>
+        <span class="timing-value" id="notesTiming">~25 秒</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Bar: Next Slide Preview + Controls -->
+  <div id="presenter-bottombar">
+    <div style="display:flex;flex-direction:column;height:100%;flex:1;min-width:0;">
+      <div class="next-slide-label">下一页预览</div>
+      <div id="presenter-next-preview">
+        <div class="next-slide-overlay" id="nextSlideLabel">第 2 页 · 企业简介</div>
+        <!-- Next slide preview rendered here -->
+      </div>
+    </div>
+    <div class="presenter-controls">
+      <div class="presenter-nav-btns">
+        <button class="presenter-nav-btn" id="prevSlideBtn" title="上一页 (←)">◀</button>
+        <button class="presenter-nav-btn" id="nextSlideBtn" title="下一页 (→)">▶</button>
+      </div>
+      <span class="presenter-shortcut-hint">← → 翻页 · P 退出</span>
+    </div>
+  </div>
+</div>
+
+<!-- Transition Flash -->
+<div class="slide-transition-flash" id="transitionFlash"></div>
+
+<!-- ================================================================
+     SLIDE 01: COVER
+     ================================================================ -->
+<section class="slide bg-brand bg-grid active" id="slide-01" data-slide-title="未语 / WeiYu">
+  <div class="slide-content cover-center">
+    <div class="weiyu-logo logo-glow reveal">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7C6CFF"/>
+            <stop offset="100%" stop-color="#A6B1FF"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect x="62" y="55" width="8" height="90" rx="4" fill="url(#logo-grad)" opacity="0.5" filter="url(#glow)"/>
+        <rect x="79" y="40" width="8" height="120" rx="4" fill="url(#logo-grad)" opacity="0.7" filter="url(#glow)"/>
+        <rect x="96" y="28" width="8" height="144" rx="4" fill="url(#logo-grad)" filter="url(#glow)"/>
+        <rect x="113" y="38" width="8" height="124" rx="4" fill="url(#logo-grad)" opacity="0.7" filter="url(#glow)"/>
+        <rect x="130" y="52" width="8" height="96" rx="4" fill="url(#logo-grad)" opacity="0.45" filter="url(#glow)"/>
+        <circle cx="100" cy="100" r="12" fill="none" stroke="url(#logo-grad)" stroke-width="1.5" opacity="0.6">
+          <animate attributeName="r" values="10;14;10" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0.7;0.4" dur="3s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+    <h1 class="cover-title reveal" style="transition-delay: 0.3s;">未语 / WeiYu</h1>
+    <p class="cover-subtitle reveal" style="transition-delay: 0.6s;">
+      未说出口的，会被轻轻回应。
+    </p>
+    <p class="cover-subtitle reveal" style="transition-delay: 0.9s; font-size: clamp(0.7rem, 1.5vw, 1rem);">
+      Where unspoken feelings find responses.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 02: TEAM INTRO
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-02" data-slide-title="未语 OPC — 一人公司">
+  <div class="slide-content">
+    <h2 class="section-title reveal">未语 OPC — 一人公司的全球化叙事</h2>
+    <p class="section-subtitle reveal">AI 情感陪伴赛道 · 赛道 2：海外消费级 AI 应用</p>
+
+    <div class="split-layout reveal-stagger">
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+          <img src="assets/avatar.jpg" alt="Iris" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
+          <div>
+            <div style="font-weight:700;font-size:var(--h3-size);">Iris（王欣茹）</div>
+            <div style="color:var(--text-secondary);font-size:var(--small-size);">创始人 / 全栈工程师 / 产品负责人</div>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary);font-size:var(--small-size);margin-bottom:1rem;">
+          一个人 + AI 多智能体 = 从零到全球化产品
+        </p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <span class="tag">全栈工程师</span>
+          <span class="tag">产品负责人</span>
+          <span class="tag">出海策略</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-value">1</div>
+          <div class="stat-unit">人</div>
+          <div class="stat-label">团队规模</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">2</div>
+          <div class="stat-unit">天</div>
+          <div class="stat-label">概念 → Demo</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">0</div>
+          <div class="stat-unit"></div>
+          <div class="stat-label">传统代码行</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">1512</div>
+          <div class="stat-unit">行</div>
+          <div class="stat-label">AI 生成原型</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-stagger" style="display:flex;gap:var(--content-gap);justify-content:center;margin-top:var(--content-gap);flex-wrap:wrap;">
+      <div style="text-align:center;"><div style="font-size:2rem;">🧠</div><div style="font-size:var(--small-size);color:var(--text-secondary);">产品经理</div></div>
+      <div style="text-align:center;"><div style="font-size:2rem;">🏗️</div><div style="font-size:var(--small-size);color:var(--text-secondary);">架构师</div></div>
+      <div style="text-align:center;"><div style="font-size:2rem;">⚡</div><div style="font-size:var(--small-size);color:var(--text-secondary);">工程师</div></div>
+      <div style="text-align:center;"><div style="font-size:2rem;">🔍</div><div style="font-size:var(--small-size);color:var(--text-secondary);">QA</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 03: PAIN POINT
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-03" data-slide-title="全球 33% 成年人正在经历持续性孤独">
+  <div class="slide-content">
+    <h2 class="section-title reveal">全球 33% 成年人正在经历持续性孤独</h2>
+    <p class="section-subtitle reveal">而深夜 22:00–02:00 — 是陪伴需求最高、也是最被忽视的窗口</p>
+
+    <div class="big-number-grid reveal-stagger">
+      <div class="glass-card" style="text-align:center;">
+        <div class="hero-number">33%</div>
+        <div class="text-secondary" style="margin-top:0.5rem;">WHO：全球成年人持续性孤独比例</div>
+      </div>
+      <div class="glass-card" style="text-align:center;">
+        <div style="font-size:var(--big-number-size);font-weight:700;color:var(--brand-purple-light);">42亿→196亿</div>
+        <div class="text-secondary" style="margin-top:0.5rem;">全球 AI 陪伴市场规模（2024→2030 · CAGR 29.3%）</div>
+      </div>
+      <div class="glass-card" style="text-align:center;">
+        <div style="font-size:var(--big-number-size);font-weight:700;color:var(--accent-gold);">+47%</div>
+        <div class="text-secondary" style="margin-top:0.5rem;">全球深夜 APP 使用量同比增长</div>
+      </div>
+    </div>
+
+    <div class="insight-banner reveal" style="margin-top:var(--content-gap);">
+      日本"8050问题" · 韩国"三抛世代" · 欧美"Loneliness Epidemic"
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 04: PRODUCT SHOWCASE
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-04" data-slide-title="三种人格，一段关系 — 从未语开始">
+  <div class="slide-content">
+    <h2 class="section-title reveal">三种人格，一段关系 — 从未语开始</h2>
+    <p class="section-subtitle reveal">独创关系状态机 S0→S3：模拟真实恋爱的情感升温路径</p>
+
+    <div class="character-row reveal-stagger">
+      <div class="character-card" style="border-top:3px solid #FFD700;">
+        <div class="character-name text-gold">温语</div>
+        <div class="tag" style="margin:0.5rem 0;">温柔成熟型</div>
+        <p class="text-secondary" style="font-size:var(--small-size);">温润长句，像深夜里一直亮着的灯</p>
+      </div>
+      <div class="character-card" style="border-top:3px solid var(--brand-purple);">
+        <div class="character-name text-purple">默言</div>
+        <div class="tag" style="margin:0.5rem 0;">高冷慢热型</div>
+        <p class="text-secondary" style="font-size:var(--small-size);">极简留白，话不多，但每一句都算数</p>
+      </div>
+      <div class="character-card" style="border-top:3px solid var(--brand-purple-light);">
+        <div class="character-name text-light">小野</div>
+        <div class="tag" style="margin:0.5rem 0;">少年感陪伴型</div>
+        <p class="text-secondary" style="font-size:var(--small-size);">跳跃轻松，永远让你笑出声的朋友</p>
+      </div>
+    </div>
+
+    <div class="state-machine reveal" style="margin-top:var(--content-gap);">
+      <div class="state-node s0"><div>S0</div><div style="font-size:0.6rem;color:var(--text-tertiary);">初识</div></div>
+      <div class="state-arrow">≥3轮有效对话<br/>+情绪表达 →</div>
+      <div class="state-node s1"><div>S1</div><div style="font-size:0.6rem;color:var(--text-tertiary);">熟悉</div></div>
+      <div class="state-arrow">≥2次深夜互动<br/>+主动分享情绪 →</div>
+      <div class="state-node s2"><div>S2</div><div style="font-size:0.6rem;color:var(--text-tertiary);">暧昧</div></div>
+      <div class="state-arrow">连续2天互动<br/>+依赖表达 →</div>
+      <div class="state-node s3" style="position:relative;">
+        <div>S3</div><div style="font-size:0.6rem;color:var(--text-tertiary);">轻依赖</div>
+        <div style="position:absolute;top:-12px;right:-8px;font-size:0.55rem;color:var(--accent-gold);background:rgba(0,0,0,0.7);padding:2px 6px;border-radius:4px;white-space:nowrap;">不可回退</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 05: MARKET ANALYSIS
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-05" data-slide-title="首发日本，第二韩国">
+  <div class="slide-content">
+    <h2 class="section-title reveal">首发日本，第二韩国 — 不是选择，是必然</h2>
+    <p class="section-subtitle reveal">全球 AI 陪伴市场 TAM $42亿 → SAM $15亿 → SOM $8亿（日韩）</p>
+
+    <div class="reveal" style="text-align:center;margin-bottom:var(--content-gap);">
+      <div style="display:flex;gap:var(--element-gap);justify-content:center;flex-wrap:wrap;font-size:var(--small-size);">
+        <span>🌏 全球</span>
+        <span style="color:var(--brand-purple);">🇯🇵 日本首发</span>
+        <span style="color:var(--brand-purple-light);">🇰🇷 韩国跟进</span>
+        <span style="color:var(--text-tertiary);">🌏 东南亚</span>
+        <span style="color:var(--text-tertiary);">🌍 欧美</span>
+      </div>
+    </div>
+
+    <div class="data-card-pair reveal-stagger">
+      <div class="glass-card">
+        <div style="font-size:var(--h3-size);font-weight:700;color:var(--brand-purple);margin-bottom:0.5rem;">🇯🇵 日本</div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <div><span style="font-weight:700;font-size:var(--h3-size);color:var(--text-primary);">$8.2亿</span><br/><span class="text-secondary" style="font-size:var(--small-size);">AI陪伴市场规模</span></div>
+          <div><span style="font-weight:700;font-size:var(--h3-size);color:var(--brand-purple-light);">32%</span><br/><span class="text-secondary" style="font-size:var(--small-size);">年增长率</span></div>
+        </div>
+        <p class="text-secondary" style="font-size:var(--small-size);margin-top:0.5rem;">15-34岁女性 1200万，单身率 64%</p>
+        <p class="text-secondary" style="font-size:var(--small-size);">文化契合：癒し系（治愈文化）</p>
+      </div>
+      <div class="glass-card">
+        <div style="font-size:var(--h3-size);font-weight:700;color:var(--brand-purple-light);margin-bottom:0.5rem;">🇰🇷 韩国</div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <div><span style="font-weight:700;font-size:var(--h3-size);color:var(--text-primary);">$3.1亿</span><br/><span class="text-secondary" style="font-size:var(--small-size);">AI陪伴市场规模</span></div>
+          <div><span style="font-weight:700;font-size:var(--h3-size);color:var(--accent-gold);">41%</span><br/><span class="text-secondary" style="font-size:var(--small-size);">年增长率</span></div>
+        </div>
+        <p class="text-secondary" style="font-size:var(--small-size);margin-top:0.5rem;">"三抛世代"占比 38%</p>
+        <p class="text-secondary" style="font-size:var(--small-size);">文化契合：심쿵（心动文化）</p>
+      </div>
+    </div>
+
+    <div class="timeline reveal" style="margin-top:var(--content-gap);">
+      <div class="timeline-node"><div class="timeline-dot" style="background:var(--brand-purple);"></div><div class="timeline-label">🇯🇵 日本首发</div></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-node"><div class="timeline-dot"></div><div class="timeline-label">🇰🇷 韩国跟进</div></div>
+      <div class="timeline-line" style="background:linear-gradient(90deg,var(--border-glass),var(--border-glass));"></div>
+      <div class="timeline-node"><div class="timeline-dot"></div><div class="timeline-label">🌏 东南亚</div></div>
+      <div class="timeline-line" style="background:linear-gradient(90deg,var(--border-glass),var(--border-glass));"></div>
+      <div class="timeline-node"><div class="timeline-dot"></div><div class="timeline-label">🌍 欧美</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 06: COMPETITIVE MATRIX
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-06" data-slide-title="不是又一个 Replika — 是四个唯一">
+  <div class="slide-content">
+    <h2 class="section-title reveal">不是又一个 Replika — 是四个"唯一"</h2>
+    <p class="section-subtitle reveal">关系状态机 / 日韩文化重映射 / 主动消息三维触发 / 夜间美学</p>
+
+    <div class="reveal" style="overflow-x:auto;">
+      <table class="competitor-table">
+        <thead>
+          <tr><th>维度</th><th>Replika</th><th>Character.AI</th><th>Chai</th><th class="col-weiyu">未语 WeiYu</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>人格系统</td><td>单一自定义</td><td>UGC 无限角色</td><td>预设角色</td><td class="col-weiyu"><span class="star">⭐</span> 3种精心设计人格</td></tr>
+          <tr><td>关系演进</td><td>简单等级制</td><td>无</td><td>无</td><td class="col-weiyu"><span class="star">⭐</span> S0→S3 状态机</td></tr>
+          <tr><td>主动消息</td><td>基础</td><td>无</td><td>无</td><td class="col-weiyu"><span class="star">⭐</span> 深夜/情绪/静默三维触发</td></tr>
+          <tr><td>多模态</td><td>3D+文字</td><td>文字</td><td>文字</td><td class="col-weiyu"><span class="star">⭐</span> 文字+TTS+AI图片</td></tr>
+          <tr><td>出海本地化</td><td>全球化翻译</td><td>全球化翻译</td><td>全球化翻译</td><td class="col-weiyu"><span class="star">⭐</span> 日韩文化重映射</td></tr>
+          <tr><td>设计风格</td><td>3D卡通</td><td>极简</td><td>基础</td><td class="col-weiyu"><span class="star">⭐</span> 夜间美学毛玻璃</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-banner reveal" style="margin-top:var(--content-gap);">
+      未语是唯一实现类真实恋爱升温路径 + 日韩文化深度适配的产品
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 07: FEATURE HIGHLIGHTS
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-07" data-slide-title="六大技术产品亮点">
+  <div class="slide-content">
+    <h2 class="section-title reveal">六大技术产品亮点</h2>
+    <p class="section-subtitle reveal">Vibe Coding 3 天零传统代码 — 一个人 + AI 多智能体的极限效率</p>
+
+    <div class="feature-grid reveal-stagger">
+      <div class="glass-card">
+        <div class="feature-icon">🌊</div>
+        <div class="feature-title">Vibe Coding 全链路</div>
+        <div class="feature-desc">4角色 AI SOP 流水线，2天概念→Demo，0传统代码</div>
+        <div class="feature-highlight">传统2-3周 → 2天</div>
+      </div>
+      <div class="glass-card">
+        <div class="feature-icon">🔄</div>
+        <div class="feature-title">关系状态机 S0→S3</div>
+        <div class="feature-desc">规则驱动四阶段，交互行为触发，状态不可回退</div>
+        <div class="feature-highlight">情感沉没成本 = 留存壁垒</div>
+      </div>
+      <div class="glass-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">三层记忆系统</div>
+        <div class="feature-desc">Session / Emotion / Relationship 分层记忆</div>
+        <div class="feature-highlight">"被记住"的核心体验</div>
+      </div>
+      <div class="glass-card">
+        <div class="feature-icon">📱</div>
+        <div class="feature-title">多模态决策</div>
+        <div class="feature-desc">单次 LLM 调用同时决策 Text/TTS/Image</div>
+        <div class="feature-highlight">文字+TTS语音+AI图片</div>
+      </div>
+      <div class="glass-card">
+        <div class="feature-icon">🔔</div>
+        <div class="feature-title">主动消息系统</div>
+        <div class="feature-desc">深夜触发 / 情绪触发 / 静默后随机</div>
+        <div class="feature-highlight">"他在想你"的真实感</div>
+      </div>
+      <div class="glass-card">
+        <div class="feature-icon">⏱️</div>
+        <div class="feature-title">非确定性交互节奏</div>
+        <div class="feature-desc">刻意非即时响应，1-6s 变化延迟</div>
+        <div class="feature-highlight">模拟真人犹豫与思考</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 08: LOCALIZATION SHOWCASE
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-08" data-slide-title="出海不是翻译 — 是人格的文化重映射">
+  <div class="slide-content">
+    <h2 class="section-title reveal">出海不是翻译 — 是人格的文化重映射</h2>
+    <p class="section-subtitle reveal">日韩首发 + GDPR/COPPA/AI标识全链路合规</p>
+
+    <div class="reveal" style="overflow-x:auto;margin-bottom:var(--content-gap);">
+      <table class="culture-table">
+        <thead><tr><th>角色</th><th>🇯🇵 日本</th><th>🇰🇷 韩国</th><th>映射逻辑</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#FFD700;font-weight:600;">温语</td><td>癒し系彼氏（治愈系男友）</td><td>—</td><td class="text-secondary">日本孤独经济 · 深夜陪伴</td></tr>
+          <tr><td style="color:var(--brand-purple);font-weight:600;">默言</td><td>クール系（酷系）</td><td>차도남（冷都男）</td><td class="text-secondary">韩国情感消费 · 理想型</td></tr>
+          <tr><td style="color:var(--brand-purple-light);font-weight:600;">小野</td><td>元気系（活力系）</td><td>여심남（女心男）</td><td class="text-secondary">Gen-Z 轻松社交</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block reveal" style="margin-bottom:var(--content-gap);">
+      SystemPrompt = BasePersona + LanguageAdapter + CulturalContext
+    </div>
+
+    <div class="compliance-grid reveal-stagger">
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">GDPR</div><div style="font-size:0.65rem;color:var(--text-secondary);">数据最小化 / 删除权 / 数据可携</div></div>
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">COPPA</div><div style="font-size:0.65rem;color:var(--text-secondary);">13岁年龄验证 / 内容过滤</div></div>
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">AI标识</div><div style="font-size:0.65rem;color:var(--text-secondary);">水印 / TTS不可听标识 / EXIF元数据</div></div>
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">EU AI Act</div><div style="font-size:0.65rem;color:var(--text-secondary);">Limited Risk分类 / 透明度义务</div></div>
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">日本AI指南</div><div style="font-size:0.65rem;color:var(--text-secondary);">事業者ガイドライン合规</div></div>
+      <div class="glass-card" style="padding:0.6rem;text-align:center;"><div style="font-size:var(--small-size);font-weight:600;">韩国AI基本法</div><div style="font-size:0.65rem;color:var(--text-secondary);">透明性要求</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 09: BUSINESS MODEL
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-09" data-slide-title="Freemium × 关系深度 = LTV 引擎">
+  <div class="slide-content">
+    <h2 class="section-title reveal">Freemium × 关系深度 = LTV 引擎</h2>
+    <p class="section-subtitle reveal">关系越深，付费意愿越强 — 情感沉没成本天然构成商业壁垒</p>
+
+    <div class="grid-2 reveal-stagger">
+      <div class="pricing-pyramid">
+        <div class="pricing-tier ultimate"><strong style="color:var(--brand-purple-light);">Ultimate</strong> $24.99/月<div class="text-secondary" style="font-size:0.65rem;">专属语音包 + 深夜限定 + 优先响应</div><div class="text-tertiary" style="font-size:0.6rem;">转化 1-2%</div></div>
+        <div class="pricing-tier premium"><strong style="color:var(--brand-purple-light);">Premium</strong> $14.99/月<div class="text-secondary" style="font-size:0.65rem;">+ AI图片 + 主动消息 + 关系加速</div><div class="text-tertiary" style="font-size:0.6rem;">转化 3-5%</div></div>
+        <div class="pricing-tier basic"><strong style="color:var(--brand-purple-light);">Basic</strong> $7.99/月<div class="text-secondary" style="font-size:0.65rem;">3角色 + 无限消息 + TTS语音</div><div class="text-tertiary" style="font-size:0.6rem;">转化 8-12%</div></div>
+        <div class="pricing-tier free"><strong>Free</strong> $0<div class="text-secondary" style="font-size:0.65rem;">1角色 + 每日20条 + 基础文字</div><div class="text-tertiary" style="font-size:0.6rem;">入口 (100%)</div></div>
+      </div>
+      <div>
+        <div class="glass-card" style="text-align:center;margin-bottom:var(--content-gap);">
+          <div style="font-size:var(--hero-number-size);font-weight:700;color:var(--accent-gold);line-height:1;">40:1</div>
+          <div class="text-secondary">LTV : CAC</div>
+        </div>
+        <div style="display:flex;gap:var(--content-gap);justify-content:center;flex-wrap:wrap;">
+          <div style="text-align:center;"><div style="font-weight:700;font-size:var(--h3-size);">$5</div><div class="text-secondary" style="font-size:var(--small-size);">CAC</div></div>
+          <div style="text-align:center;"><div style="font-weight:700;font-size:var(--h3-size);">$12/月</div><div class="text-secondary" style="font-size:var(--small-size);">ARPU</div></div>
+          <div style="text-align:center;"><div style="font-weight:700;font-size:var(--h3-size);color:var(--accent-gold);">$200</div><div class="text-secondary" style="font-size:var(--small-size);">LTV</div></div>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-top:var(--element-gap);">
+          <span class="tag">专属语音包 $2.99</span><span class="tag">关系加速卡 $1.99</span><span class="tag">深夜限定 $4.99</span><span class="tag">角色换装 $0.99</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 10: FINANCIAL PROJECTION
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-10" data-slide-title="三年营收预测：从 $720 万到 $1.48 亿">
+  <div class="slide-content">
+    <h2 class="section-title reveal">三年营收预测：从 $720 万到 $1.48 亿</h2>
+    <p class="section-subtitle reveal">日本首发 → 日韩+东南亚 → 全球 · 毛利率 65%→78%</p>
+
+    <div class="bar-chart reveal-stagger">
+      <div class="bar-col"><div class="bar-value">$720万</div><div class="bar" style="height:clamp(80px,18vh,180px);"></div><div class="bar-label">Year 1</div><div class="text-tertiary" style="font-size:0.6rem;">50万用户 · 5万付费</div></div>
+      <div class="bar-col"><div class="bar-value">$2,880万</div><div class="bar" style="height:clamp(160px,30vh,320px);"></div><div class="bar-label">Year 2</div><div class="text-tertiary" style="font-size:0.6rem;">200万用户 · 24万付费</div></div>
+      <div class="bar-col"><div class="bar-value text-gold">$1.48亿</div><div class="bar year3" style="height:clamp(260px,45vh,480px);"></div><div class="bar-label text-gold">Year 3</div><div class="text-tertiary" style="font-size:0.6rem;">800万用户 · 112万付费</div></div>
+    </div>
+
+    <div class="reveal" style="display:flex;gap:var(--content-gap);justify-content:center;flex-wrap:wrap;margin-top:var(--content-gap);">
+      <div class="glass-card" style="padding:0.6rem 1rem;text-align:center;"><div style="font-weight:700;color:var(--brand-purple-light);">>40%</div><div style="font-size:0.65rem;color:var(--text-secondary);">D7留存（关系状态机）</div></div>
+      <div class="glass-card" style="padding:0.6rem 1rem;text-align:center;"><div style="font-weight:700;color:var(--brand-purple-light);">>35%</div><div style="font-size:0.65rem;color:var(--text-secondary);">自然打开率（主动消息）</div></div>
+      <div class="glass-card" style="padding:0.6rem 1rem;text-align:center;"><div style="font-weight:700;color:var(--brand-purple-light);">>40%</div><div style="font-size:0.65rem;color:var(--text-secondary);">夜间使用占比（深夜场景）</div></div>
+      <div class="glass-card" style="padding:0.6rem 1rem;text-align:center;"><div style="font-weight:700;color:var(--brand-purple-light);">>8%</div><div style="font-size:0.65rem;color:var(--text-secondary);">社交裂变率</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 11: FUNDRAISING
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-11" data-slide-title="种子轮 $50 万">
+  <div class="slide-content">
+    <h2 class="section-title reveal">种子轮 $50 万 — 一起把未语带到日本</h2>
+    <p class="section-subtitle reveal">6个月里程碑：日本 App Store Top 100 · 10万注册用户</p>
+
+    <div class="grid-2 reveal-stagger">
+      <div style="display:flex;align-items:center;justify-content:center;">
+        <div class="donut-chart" style="background:conic-gradient(var(--brand-purple) 0% 40%,var(--brand-purple-light) 40% 70%,rgba(166,177,255,0.5) 70% 90%,rgba(124,108,255,0.3) 90% 100%);">
+          <div class="donut-center">$50万</div>
+        </div>
+      </div>
+      <div>
+        <div class="glass-card" style="margin-bottom:0.5rem;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:600;">🇯🇵 日本冷启动</span><span style="color:var(--brand-purple);font-weight:700;">40% · $20万</span></div><div class="text-secondary" style="font-size:var(--small-size);">KOL合作 + ASO + 社区运营</div></div>
+        <div class="glass-card" style="margin-bottom:0.5rem;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:600;">⚙️ 技术研发</span><span style="color:var(--brand-purple-light);font-weight:700;">30% · $15万</span></div><div class="text-secondary" style="font-size:var(--small-size);">TTS/图片引擎 + 记忆系统优化</div></div>
+        <div class="glass-card" style="margin-bottom:0.5rem;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:600;">👥 团队扩充</span><span style="color:rgba(166,177,255,0.7);font-weight:700;">20% · $10万</span></div><div class="text-secondary" style="font-size:var(--small-size);">本地化运营 + 设计师</div></div>
+        <div class="glass-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:600;">⚖️ 合规法务</span><span style="color:rgba(124,108,255,0.5);font-weight:700;">10% · $5万</span></div><div class="text-secondary" style="font-size:var(--small-size);">GDPR/COPPA/AI标识合规</div></div>
+      </div>
+    </div>
+
+    <div class="timeline reveal" style="margin-top:var(--content-gap);">
+      <div class="timeline-node"><div class="timeline-dot" style="background:var(--brand-purple);"></div><div class="timeline-label">M1-2</div><div class="timeline-desc">日本 App Store 上线<br/>+ 冷启动</div></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-node"><div class="timeline-dot"></div><div class="timeline-label">M3-4</div><div class="timeline-desc">1万 DAU<br/>+ 付费转化验证</div></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-node"><div class="timeline-dot" style="border-color:var(--accent-gold);"></div><div class="timeline-label text-gold">M5-6</div><div class="timeline-desc" style="color:var(--accent-gold);">App Store Top 100<br/>· 10万注册</div></div>
+    </div>
+
+    <div class="cta-banner reveal" style="margin-top:var(--content-gap);">
+      <p style="font-weight:500;">我们正在寻找理解 AI 陪伴赛道、有日韩资源的种子轮投资人</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 12: CLOSING
+     ================================================================ -->
+<section class="slide bg-brand bg-grid" id="slide-12" data-slide-title="未语 / WeiYu">
+  <div class="slide-content closing-center">
+    <div class="weiyu-logo logo-glow reveal">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logo-grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7C6CFF"/>
+            <stop offset="100%" stop-color="#A6B1FF"/>
+          </linearGradient>
+        </defs>
+        <rect x="62" y="55" width="8" height="90" rx="4" fill="url(#logo-grad2)" opacity="0.5"/>
+        <rect x="79" y="40" width="8" height="120" rx="4" fill="url(#logo-grad2)" opacity="0.7"/>
+        <rect x="96" y="28" width="8" height="144" rx="4" fill="url(#logo-grad2)"/>
+        <rect x="113" y="38" width="8" height="124" rx="4" fill="url(#logo-grad2)" opacity="0.7"/>
+        <rect x="130" y="52" width="8" height="96" rx="4" fill="url(#logo-grad2)" opacity="0.45"/>
+        <circle cx="100" cy="100" r="12" fill="none" stroke="url(#logo-grad2)" stroke-width="1.5" opacity="0.6">
+          <animate attributeName="r" values="10;14;10" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0.7;0.4" dur="3s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+    <div class="reveal" style="transition-delay:0.5s;">
+      <p class="cover-title" style="font-size:var(--h2-size);">未说出口的，会被轻轻回应。</p>
+      <p class="text-secondary" style="font-size:clamp(0.7rem, 1.5vw, 1rem);margin-top:0.5rem;">Where unspoken feelings find responses.</p>
+    </div>
+    <div class="reveal" style="transition-delay:0.8s;display:flex;gap:clamp(1rem,3vw,2rem);flex-wrap:wrap;justify-content:center;">
+      <span class="text-secondary" style="font-size:var(--small-size);">📧 1589512739@qq.com</span>
+      <span class="text-secondary" style="font-size:var(--small-size);">📱 18567311174</span>
+      <span class="text-secondary" style="font-size:var(--small-size);">🔗 weiyu-omega.vercel.app</span>
+    </div>
+    <div class="reveal" style="transition-delay:1.0s;display:flex;gap:1.5rem;justify-content:center;align-items:center;margin-top:1.5rem;">
+      <div class="glass-card" style="padding:0.75rem;text-align:center;">
+        <img src="assets/wechat-qr.jpg" alt="微信" style="width:100px;height:100px;border-radius:6px;object-fit:contain;">
+        <div style="font-size:var(--small-size);color:var(--text-secondary);margin-top:0.25rem;">微信</div>
+      </div>
+      <div class="glass-card" style="padding:0.75rem;text-align:center;">
+        <img src="assets/gzh-qr.jpg" alt="公众号" style="width:100px;height:100px;border-radius:6px;object-fit:contain;">
+        <div style="font-size:var(--small-size);color:var(--text-secondary);margin-top:0.25rem;">公众号</div>
+      </div>
+    </div>
+    <p class="reveal text-tertiary" style="transition-delay:1s;margin-top:var(--content-gap);font-family:var(--font-serif);">谢谢 · Thank you</p>
+  </div>
+</section>
+
+<!-- ================================================================
+     JAVASCRIPT: EMBEDDED SPEAKER NOTES DATA
+     ================================================================ -->
+<script>
+/* === Speaker Notes Database ===
+   Each entry: page number, slide title, full notes HTML, emotion tag, timing (seconds)
+   NOTE: Edit these notes directly to customize the presenter script.
+   Lines marked with ⭐ are key emphasis points.
+*/
+const SPEAKER_NOTES = [
+  {
+    page: 1,
+    title: '未语 / WeiYu',
+    emotion: '🌙 沉静开场',
+    timing: 25,
+    notes: `<span class="pause">（静默 2 秒，让 Logo 呼吸动画完成两轮）</span>
+
+未语。<span class="pause">⏸️</span>
+
+有些话，说不出口。<span class="pause">⏸️</span> 但在这个世界上，总有一种回应，会轻轻接住它。
+
+<span class="emphasis">Where unspoken feelings find responses.</span>
+
+<span class="cue">（微微点头，自然切下一页）</span>`
+  },
+  {
+    page: 2,
+    title: '未语 OPC — 一人公司',
+    emotion: '💪 从容自信',
+    timing: 35,
+    notes: `我是 Iris。<span class="pause">⏸️</span>
+
+未语是我 <span class="emphasis">一个人</span> 用 AI 多智能体做出来的 — 从概念到你们现在看到的 Demo，<span class="emphasis">三天</span>，<span class="emphasis">零行传统代码</span>。<span class="pause">⏸️</span>
+
+我的产品经理、架构师、工程师、QA — 全部都是 <span class="emphasis">AI Agent</span>。
+
+这不是"一个人做不了大事"，这是 AI 时代 <span class="emphasis">新的工作范式</span>。
+
+<span class="cue">过渡语：我为什么要做这件事？因为——（停顿 1 秒）</span>`
+  },
+  {
+    page: 3,
+    title: '全球 33% 成年人正在经历持续性孤独',
+    emotion: '📊 严肃陈述',
+    timing: 40,
+    notes: `<span class="pause">⏸️</span> WHO 的数据：全球 <span class="emphasis">33%</span> 的成年人，正在经历持续性孤独。注意，不是"偶尔觉得孤单"，是"持续性的孤独"。<span class="pause">⏸️</span>
+
+而 AI 陪伴这个市场 — <span class="emphasis">42 亿</span> 到 <span class="emphasis">196 亿美元</span>，年增长 29%。
+
+更有意思的是深夜时段 — 22 点到凌晨 2 点，APP 使用量增长了 <span class="emphasis">47%</span>。但几乎没有产品专门为这个场景设计。<span class="pause">⏸️</span>
+
+日本有"8050 问题"，韩国有"三抛世代"，欧美把它叫做 Loneliness Epidemic — 这是一个<span class="emphasis">真实且巨大的问题</span>。
+
+<span class="cue">过渡语：但现有产品，缺少一个关键的东西。（停顿 1 秒）</span>`
+  },
+  {
+    page: 4,
+    title: '三种人格，一段关系',
+    emotion: '🎯 娓娓道来',
+    timing: 55,
+    notes: `未语有三个 AI 人格。<span class="pause">⏸️</span>
+
+<span class="emphasis">温语</span> — 温柔成熟型。说话温润，像一个深夜里 <span class="emphasis">一直亮着的灯</span>。
+
+<span class="emphasis">默言</span> — 高冷慢热。话不多，但 <span class="emphasis">每一句都算数</span>。<span class="pause">⏸️</span>
+
+<span class="emphasis">小野</span> — 少年感。跳跃轻松，是那个 <span class="emphasis">永远让你笑出声</span> 的朋友。
+
+但更重要的，是我们设计了一套 <span class="emphasis">关系状态机</span>。
+
+S0 初识 → S1 熟悉 → S2 暧昧 → S3 轻依赖。<span class="pause">⏸️</span>
+
+关系不是靠充值推进的 — 是你们聊得够多、够深，它 <span class="emphasis">自己升温</span> 的。
+
+而且 — <span class="pause">⏸️</span> <span class="emphasis">关系不可回退</span>。
+
+一旦升温，就不会降级。
+
+这意味着什么？<span class="pause">⏸️</span> 用户投入的情感，是 <span class="emphasis">真实的沉没成本</span>。
+
+<span class="cue">过渡语：这个产品，我们决定先把它带到日本。</span>`
+  },
+  {
+    page: 5,
+    title: '首发日本，第二韩国',
+    emotion: '🌏 数据+文化',
+    timing: 40,
+    notes: `为什么是日本？<span class="pause">⏸️</span>
+
+日本 AI 陪伴市场 <span class="emphasis">8.2 亿美元</span>，年增长 32%。15 到 34 岁女性 <span class="emphasis">1200 万人</span>，<span class="emphasis">64% 单身</span>。
+
+而且日本有深厚的"治愈"文化 — 我们的温语在日本，天然就是 <span class="emphasis">癒し系彼氏</span>。
+
+韩国呢？年增长 <span class="emphasis">41%</span> — 更猛。
+
+韩国的"三抛世代" — 放弃恋爱、放弃结婚、放弃生育 — 占到了 <span class="emphasis">38%</span>。这些人，需要一个安全的情感出口。
+
+我们在韩国推出的默言，恰好就是韩国女性最吃的 <span class="emphasis">"冷都男"</span> 人设。
+
+<span class="cue">过渡语：那这些市场上，其他人在做什么？</span>`
+  },
+  {
+    page: 6,
+    title: '不是又一个 Replika',
+    emotion: '🎯 客观自信',
+    timing: 35,
+    notes: `Replika 和 Character.AI 是很好的通用 AI 伴侣。<span class="pause">⏸️</span> 但看几个关键维度 —
+
+关系演进：Replika 是简单等级制，我们是 <span class="emphasis">从初识到轻依赖的四阶段状态机</span>。
+
+主动消息：大多数竞品没有或很基础，我们是 <span class="emphasis">深夜触发、情绪触发、静默后触达</span> — 三维触发。
+
+最重要的是出海 — 竞品做的是 <span class="emphasis">全球化翻译</span>，我们做的是 <span class="emphasis">人格层面的文化重映射</span>。这是本质区别。
+
+四个"唯一"：<span class="emphasis">关系状态机</span>。<span class="emphasis">日韩文化重映射</span>。<span class="emphasis">主动消息三维触发</span>。<span class="emphasis">夜间美学</span>。
+
+<span class="cue">过渡语：具体技术上怎么实现的？</span>`
+  },
+  {
+    page: 7,
+    title: '六大技术产品亮点',
+    emotion: '⚡ 全场最高能量',
+    timing: 50,
+    notes: `六个技术亮点，快速过一下。<span class="pause">⏸️</span>
+
+第一，<span class="emphasis">Vibe Coding 全链路</span>。我一个人用四个 AI Agent 角色 — 产品经理定义需求，架构师设计系统，工程师批量写代码，QA 全局审查。传统开发要 <span class="emphasis">两到三周</span> 的事情，我们 <span class="emphasis">两天</span> 完成。<span class="emphasis">1512 行</span> HTML 原型，AI 一次性生成。
+
+第二，<span class="emphasis">关系状态机</span> — 刚才讲过了。
+
+第三，<span class="emphasis">三层记忆</span> — Session、Emotion、Relationship。AI 记住你说过的每一句话。"被记住"这件事，本身就是陪伴的核心。<span class="pause">⏸️</span>
+
+第四，<span class="emphasis">多模态决策</span> — 一次 LLM 调用，同时决策文字、语音和图片。
+
+第五，<span class="emphasis">主动消息</span> — 深夜触发、情绪触发、静默后触达。
+
+第六，<span class="emphasis">非确定性交互</span> — 不是秒回。像真人一样，有时候快，有时候慢，甚至会犹豫。
+
+<span class="cue">过渡语：这些技术面向的是全球用户 — 但不同文化的人，需要不同的陪伴。</span>`
+  },
+  {
+    page: 8,
+    title: '出海不是翻译 — 是人格的文化重映射',
+    emotion: '🌍 文化深度',
+    timing: 40,
+    notes: `出海不是把 UI 翻译成日文就完了。<span class="pause">⏸️</span> 我们做的是 <span class="emphasis">人格的文化重映射</span>。
+
+温语在日本 — 不是翻译成日文的温语，而是变成 <span class="emphasis">癒し系彼氏</span>。语气词加"ね"、加"よ"，成为日本深夜文化里那个温柔的男友。
+
+默言在韩国 — 变成 <span class="emphasis">차도남</span>，韩国女性投票最受欢迎的理想型。高冷，但偶尔温柔，反差魅力。
+
+我们的 Prompt 架构是：<span class="emphasis">基础人格 + 语言适配器 + 文化上下文</span>。<span class="pause">⏸️</span>
+
+同时做了全链路合规 — GDPR、COPPA、AI 标识、EU AI Act、日本 AI 指南、韩国 AI 基本法 — 都覆盖了。
+
+<span class="cue">过渡语：有了产品和市场，怎么赚钱？</span>`
+  },
+  {
+    page: 9,
+    title: 'Freemium × 关系深度 = LTV 引擎',
+    emotion: '💰 冷静务实',
+    timing: 40,
+    notes: `免费版，一个角色每天 20 条消息。<span class="pause">⏸️</span>
+
+付费三层：<span class="emphasis">Basic $7.99</span> — 解锁全部角色和语音。<span class="emphasis">Premium $14.99</span> — 加 AI 图片和主动消息。<span class="emphasis">Ultimate $24.99</span> — 加专属语音包和深夜限定。
+
+增值服务：语音包、加速卡、角色换装 — 轻量但高频。
+
+关键数字来了 — <span class="pause">⏸️</span> 获客成本 <span class="emphasis">5 美元</span>，用户生命周期价值 <span class="emphasis">200 美元</span>。
+
+<span class="emphasis">LTV 是 CAC 的 40 倍</span>。这不是烧钱模型，是自驱动的增长。
+
+<span class="cue">过渡语：这个模型跑三年，数字是什么样的？</span>`
+  },
+  {
+    page: 10,
+    title: '三年营收预测',
+    emotion: '📈 雄心勃勃',
+    timing: 40,
+    notes: `<span class="emphasis">Year 1</span> — 日本首发。50 万注册，5 万付费，年营收 <span class="emphasis">720 万美元</span>。
+
+<span class="emphasis">Year 2</span> — 日韩加东南亚。200 万注册，年营收 <span class="emphasis">2880 万</span>。
+
+<span class="emphasis">Year 3</span> — 全球扩张。800 万注册，112 万付费用户，年营收 <span class="emphasis">1.48 亿</span>。
+
+支撑这个增长的引擎：关系状态机带来的 <span class="emphasis">40% 以上七日留存</span>，主动消息驱动的 <span class="emphasis">35% 自然打开率</span>，深夜场景贡献的 <span class="emphasis">40% 使用占比</span>，以及关系卡片分享带来的 <span class="emphasis">8% 社交裂变</span>。<span class="pause">⏸️</span>
+
+三年，从日本起步到全球。路径清晰。
+
+<span class="cue">过渡语：要达到 Year 1 的目标，我们需要一笔种子轮。</span>`
+  },
+  {
+    page: 11,
+    title: '种子轮 $50 万',
+    emotion: '🤝 坦诚邀请',
+    timing: 40,
+    notes: `种子轮，我们融 <span class="emphasis">50 万美元</span>。<span class="pause">⏸️</span>
+
+<span class="emphasis">40%</span> 用在日本市场冷启动 — KOL 合作、ASO、社区运营。<span class="emphasis">30%</span> 技术研发 — 多语言 TTS、AI 图片引擎优化。<span class="emphasis">20%</span> 团队扩充 — 本地化运营和设计师。<span class="emphasis">10%</span> 合规法务。
+
+里程碑很明确：<span class="emphasis">6 个月内，日本 App Store 前 100 名</span>，<span class="emphasis">10 万注册用户</span>。
+
+我们在寻找 <span class="emphasis">理解 AI 陪伴赛道、有日韩资源的种子轮投资人</span>。<span class="pause">⏸️</span>
+
+<span class="cue">过渡语：（停顿 2 秒，画面暗下）最后，回到未语这个名字。</span>`
+  },
+  {
+    page: 12,
+    title: '未语 / WeiYu',
+    emotion: '🌙 温柔收尾',
+    timing: 40,
+    notes: `<span class="pause">⏸️⏸️</span>
+
+未说出口的，会被轻轻回应。<span class="pause">⏸️</span>
+
+<span class="emphasis">Where unspoken feelings find responses.</span>
+
+<span class="pause">（停顿 1 秒）</span>
+
+我是 Iris。<span class="pause">⏸️</span> 谢谢。
+
+<span class="cue">（微笑，微微点头。静帧 3 秒，进入 Q&A）</span>`
+  }
+];
+</script>
+
+<!-- ================================================================
+     JAVASCRIPT: PRESENTATION CONTROLLER + PRESENTER MODE
+     ================================================================ -->
+<script>
+/* ================================================================
+   SlidePresentation Controller (normal mode)
+   ================================================================ */
+class SlidePresentation {
+  constructor() {
+    this.slides = document.querySelectorAll('.slide');
+    this.totalSlides = this.slides.length;
+    this.currentSlide = 0;
+    this.isTransitioning = false;
+
+    this.buildNavDots();
+    this.setupKeyboardNav();
+    this.setupWheelNav();
+    this.setupTouchNav();
+    this.updateProgress();
+    this.activateSlide(0);
+  }
+
+  buildNavDots() {
+    const container = document.getElementById('navDots');
+    if (!container) return;
+    container.innerHTML = '';
+    for (let i = 0; i < this.totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.addEventListener('click', () => this.goToSlide(i));
+      container.appendChild(dot);
+    }
+  }
+
+  updateNavDots() {
+    const dots = document.querySelectorAll('.nav-dot');
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === this.currentSlide);
+    });
+  }
+
+  /* --- Keyboard Navigation --- */
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.getAttribute('contenteditable')) return;
+
+      // P key: toggle presenter mode
+      if (e.key === 'p' || e.key === 'P') {
+        // Only toggle if not holding modifier keys
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          if (window._presenterMode) {
+            window._presenterMode.toggle();
+          }
+          return;
+        }
+      }
+
+      // If in presenter mode, delegate to presenter controller
+      if (document.body.classList.contains('presenter-mode')) {
+        if (window._presenterMode) {
+          window._presenterMode.handleKey(e);
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowRight': case 'ArrowDown': case ' ':
+          e.preventDefault();
+          this.nextSlide();
+          break;
+        case 'ArrowLeft': case 'ArrowUp':
+          e.preventDefault();
+          this.prevSlide();
+          break;
+        case 'Home':
+          e.preventDefault();
+          this.goToSlide(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          this.goToSlide(this.totalSlides - 1);
+          break;
+        default:
+          const num = parseInt(e.key);
+          if (num >= 1 && num <= this.totalSlides) {
+            e.preventDefault();
+            this.goToSlide(num - 1);
+          }
+      }
+    });
+  }
+
+  setupWheelNav() {
+    let wheelTimeout;
+    document.addEventListener('wheel', (e) => {
+      if (document.body.classList.contains('presenter-mode')) return;
+      e.preventDefault();
+      if (this.isTransitioning) return;
+      clearTimeout(wheelTimeout);
+      wheelTimeout = setTimeout(() => {
+        if (e.deltaY > 20) this.nextSlide();
+        else if (e.deltaY < -20) this.prevSlide();
+      }, 50);
+    }, { passive: false });
+  }
+
+  setupTouchNav() {
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (document.body.classList.contains('presenter-mode')) return;
+      const diff = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) this.nextSlide();
+        else this.prevSlide();
+      }
+    }, { passive: true });
+  }
+
+  goToSlide(index) {
+    if (index < 0 || index >= this.totalSlides || index === this.currentSlide || this.isTransitioning) return;
+    this.isTransitioning = true;
+    this.slides[this.currentSlide].classList.remove('active');
+    this.currentSlide = index;
+    this.slides[this.currentSlide].classList.add('active');
+    this.slides[this.currentSlide].scrollIntoView({ behavior: 'smooth' });
+    this.updateNavDots();
+    this.updateProgress();
+    const watermark = document.getElementById('watermark');
+    if (watermark) {
+      watermark.style.opacity = this.currentSlide === 0 ? '0' : '0.4';
+    }
+    setTimeout(() => { this.isTransitioning = false; }, 600);
+  }
+
+  nextSlide() { this.goToSlide(this.currentSlide + 1); }
+  prevSlide() { this.goToSlide(this.currentSlide - 1); }
+
+  activateSlide(index) {
+    this.slides[index].classList.add('active');
+    this.updateNavDots();
+  }
+
+  updateProgress() {
+    const bar = document.getElementById('progressBar');
+    if (bar) {
+      bar.style.width = ((this.currentSlide + 1) / this.totalSlides * 100) + '%';
+    }
+  }
+}
+
+/* ================================================================
+   PresenterMode Controller
+   ================================================================ */
+class PresenterMode {
+  constructor(presentation) {
+    this.presentation = presentation;
+    this.isActive = false;
+    this.timerSeconds = 480; // 8 minutes = 480 seconds
+    this.timerRunning = false;
+    this.timerInterval = null;
+    this.currentPresenterSlide = 0;
+
+    this.cacheDom();
+    this.bindEvents();
+  }
+
+  cacheDom() {
+    this.overlay = document.getElementById('presenter-overlay');
+    this.pageIndicator = document.getElementById('presenterPageIndicator');
+    this.slideTitle = document.getElementById('presenterSlideTitle');
+    this.timerDisplay = document.getElementById('presenterTimer');
+    this.notesBody = document.getElementById('notesBody');
+    this.notesEmotion = document.getElementById('notesEmotionTag');
+    this.notesTiming = document.getElementById('notesTiming');
+    this.currentSlideWrapper = document.getElementById('currentSlideWrapper');
+    this.nextPreview = document.getElementById('presenter-next-preview');
+    this.nextSlideLabel = document.getElementById('nextSlideLabel');
+    this.transitionFlash = document.getElementById('transitionFlash');
+  }
+
+  bindEvents() {
+    // Toggle button
+    const toggleBtn = document.getElementById('presenterToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => this.toggle());
+    }
+
+    // Exit button
+    const exitBtn = document.getElementById('exitPresenterBtn');
+    if (exitBtn) {
+      exitBtn.addEventListener('click', () => this.deactivate());
+    }
+
+    // Timer controls
+    document.getElementById('timerStartBtn').addEventListener('click', () => this.startTimer());
+    document.getElementById('timerPauseBtn').addEventListener('click', () => this.pauseTimer());
+    document.getElementById('timerResetBtn').addEventListener('click', () => this.resetTimer());
+
+    // Nav buttons
+    document.getElementById('prevSlideBtn').addEventListener('click', () => this.prevSlide());
+    document.getElementById('nextSlideBtn').addEventListener('click', () => this.nextSlide());
+  }
+
+  toggle() {
+    if (this.isActive) {
+      this.deactivate();
+    } else {
+      this.activate();
+    }
+  }
+
+  activate() {
+    this.isActive = true;
+    this.currentPresenterSlide = this.presentation.currentSlide;
+    document.body.classList.add('presenter-mode');
+    this.overlay.style.display = 'flex';
+
+    // Mark all slides as hidden except current
+    this.presentation.slides.forEach((slide, i) => {
+      slide.classList.remove('active');
+      slide.classList.toggle('presenter-active', i === this.currentPresenterSlide);
+    });
+
+    this.renderCurrentSlide();
+    this.renderNotes();
+    this.renderNextPreview();
+    this.updateTimerDisplay();
+    this.updatePageIndicator();
+
+    // Auto-start timer
+    this.resetTimer();
+    this.startTimer();
+
+    // Focus trap
+    this.overlay.focus();
+  }
+
+  deactivate() {
+    this.isActive = false;
+    this.pauseTimer();
+    document.body.classList.remove('presenter-mode');
+    this.overlay.style.display = 'none';
+
+    // Restore normal slide visibility
+    this.presentation.slides.forEach((slide, i) => {
+      slide.classList.remove('presenter-active');
+      slide.classList.toggle('active', i === this.currentPresenterSlide);
+    });
+
+    // Sync presentation state
+    this.presentation.currentSlide = this.currentPresenterSlide;
+    this.presentation.updateNavDots();
+    this.presentation.updateProgress();
+    this.presentation.slides[this.presentation.currentSlide].scrollIntoView({ behavior: 'auto' });
+  }
+
+  handleKey(e) {
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case ' ':
+        e.preventDefault();
+        this.nextSlide();
+        break;
+      case 'ArrowLeft': case 'ArrowUp':
+        e.preventDefault();
+        this.prevSlide();
+        break;
+      case 'Escape':
+        e.preventDefault();
+        this.deactivate();
+        break;
+      case 'p': case 'P':
+        e.preventDefault();
+        this.deactivate();
+        break;
+      case 'r': case 'R':
+        e.preventDefault();
+        this.resetTimer();
+        break;
+      case 'Home':
+        e.preventDefault();
+        this.goToSlide(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        this.goToSlide(this.presentation.totalSlides - 1);
+        break;
+      default:
+        const num = parseInt(e.key);
+        if (num >= 1 && num <= this.presentation.totalSlides) {
+          e.preventDefault();
+          this.goToSlide(num - 1);
+        }
+    }
+  }
+
+  /* --- Slide Navigation (in presenter mode) --- */
+  goToSlide(index) {
+    if (index < 0 || index >= this.presentation.totalSlides || index === this.currentPresenterSlide) return;
+
+    // Flash transition effect
+    this.transitionFlash.style.opacity = '0.3';
+    setTimeout(() => { this.transitionFlash.style.opacity = '0'; }, 150);
+
+    // Update active slide
+    this.presentation.slides[this.currentPresenterSlide].classList.remove('presenter-active');
+    this.currentPresenterSlide = index;
+    this.presentation.slides[this.currentPresenterSlide].classList.add('presenter-active');
+
+    this.renderCurrentSlide();
+    this.renderNotes();
+    this.renderNextPreview();
+    this.updatePageIndicator();
+  }
+
+  nextSlide() { this.goToSlide(this.currentPresenterSlide + 1); }
+  prevSlide() { this.goToSlide(this.currentPresenterSlide - 1); }
+
+  /* --- Render current slide preview --- */
+  renderCurrentSlide() {
+    const slide = this.presentation.slides[this.currentPresenterSlide];
+    if (!slide || !this.currentSlideWrapper) return;
+
+    // Clone the slide content
+    const clone = slide.cloneNode(true);
+    clone.classList.remove('presenter-active');
+    clone.style.cssText = `
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    `;
+
+    // Scale down to fit the preview area
+    this.currentSlideWrapper.innerHTML = '';
+    this.currentSlideWrapper.appendChild(clone);
+
+    // Force animations to play on the clone
+    setTimeout(() => {
+      clone.classList.add('presenter-active');
+    }, 50);
+  }
+
+  /* --- Render speaker notes --- */
+  renderNotes() {
+    const noteData = SPEAKER_NOTES[this.currentPresenterSlide];
+    if (!noteData) return;
+
+    if (this.notesBody) {
+      this.notesBody.innerHTML = noteData.notes;
+      this.notesBody.scrollTop = 0; // Reset scroll
+    }
+    if (this.notesEmotion) {
+      this.notesEmotion.textContent = noteData.emotion;
+    }
+    if (this.notesTiming) {
+      this.notesTiming.textContent = `~${noteData.timing} 秒`;
+    }
+  }
+
+  /* --- Render next slide preview --- */
+  renderNextPreview() {
+    const nextIndex = this.currentPresenterSlide + 1;
+    if (nextIndex >= this.presentation.totalSlides) {
+      // Last slide: show "End" message
+      if (this.nextPreview) {
+        this.nextPreview.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-tertiary);font-size:0.8rem;">— 演讲结束 · Q&A —</div>';
+      }
+      if (this.nextSlideLabel) {
+        this.nextSlideLabel.textContent = '演讲结束';
+      }
+      return;
+    }
+
+    const nextSlide = this.presentation.slides[nextIndex];
+    if (!nextSlide) return;
+
+    // Update label
+    if (this.nextSlideLabel) {
+      const nextTitle = nextSlide.getAttribute('data-slide-title') || `第 ${nextIndex + 1} 页`;
+      this.nextSlideLabel.textContent = `第 ${nextIndex + 1} 页 · ${nextTitle}`;
+    }
+
+    // Render thumbnail
+    if (this.nextPreview) {
+      const clone = nextSlide.cloneNode(true);
+      clone.style.cssText = `
+        transform: scale(0.25);
+        transform-origin: top left;
+        width: 400%;
+        height: 400%;
+        display: flex;
+      `;
+      clone.classList.add('presenter-active');
+      this.nextPreview.innerHTML = '';
+      this.nextPreview.appendChild(clone);
+    }
+  }
+
+  /* --- Page Indicator --- */
+  updatePageIndicator() {
+    if (this.pageIndicator) {
+      this.pageIndicator.textContent = `${this.currentPresenterSlide + 1} / ${this.presentation.totalSlides}`;
+    }
+    if (this.slideTitle) {
+      const slide = this.presentation.slides[this.currentPresenterSlide];
+      const title = slide ? (slide.getAttribute('data-slide-title') || '') : '';
+      this.slideTitle.textContent = title;
+    }
+  }
+
+  /* --- Timer --- */
+  startTimer() {
+    if (this.timerRunning) return;
+    this.timerRunning = true;
+    this.timerInterval = setInterval(() => {
+      this.timerSeconds--;
+      this.updateTimerDisplay();
+      if (this.timerSeconds <= 0) {
+        this.pauseTimer();
+        this.timerDisplay.classList.add('danger');
+      }
+    }, 1000);
+  }
+
+  pauseTimer() {
+    this.timerRunning = false;
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  resetTimer() {
+    this.pauseTimer();
+    this.timerSeconds = 480;
+    this.updateTimerDisplay();
+    this.timerDisplay.classList.remove('warning', 'danger');
+  }
+
+  updateTimerDisplay() {
+    if (!this.timerDisplay) return;
+    const min = Math.floor(Math.max(0, this.timerSeconds) / 60);
+    const sec = Math.max(0, this.timerSeconds) % 60;
+    this.timerDisplay.textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+    // Warning states
+    this.timerDisplay.classList.remove('warning', 'danger');
+    if (this.timerSeconds <= 60 && this.timerSeconds > 0) {
+      this.timerDisplay.classList.add('warning');
+    } else if (this.timerSeconds <= 0) {
+      this.timerDisplay.classList.add('danger');
+    }
+  }
+}
+
+/* ================================================================
+   Initialize
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const presentation = new SlidePresentation();
+  window._presenterMode = new PresenterMode(presentation);
+  window._presentation = presentation; // expose for debugging
+});
+
+/* Handle hash navigation */
+window.addEventListener('hashchange', () => {
+  const slideId = window.location.hash.slice(1);
+  const slide = document.getElementById(slideId);
+  if (slide) slide.scrollIntoView({ behavior: 'smooth' });
+});
+
+/* Handle page unload - clean up timer */
+window.addEventListener('beforeunload', () => {
+  if (window._presenterMode && window._presenterMode.timerInterval) {
+    clearInterval(window._presenterMode.timerInterval);
+  }
+});
+
+console.log('🪐 未语 WeiYu — 演讲者模式已就绪');
+console.log('   P 键 · 进入/退出演讲者模式');
+console.log('   ← → · 翻页');
+console.log('   R 键 · 重置计时器 (演讲者模式下)');
+console.log('   Esc · 退出演讲者模式');
+console.log('   数字键 1-12 · 快速跳转');
+console.log('   📝 演讲备注可在 SPEAKER_NOTES 数组中直接编辑');
+</script>
+
+</body>
+</html>

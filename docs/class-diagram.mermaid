@@ -1,0 +1,243 @@
+# 「未语」类图
+
+## 1. 数据模型 (Prisma Models)
+
+```mermaid
+classDiagram
+    class User {
+        +String id
+        +String email
+        +String passwordHash
+        +String nickname
+        +String avatar
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Account {
+        +String id
+        +String userId
+        +String type
+        +String provider
+        +String providerAccountId
+        +String refresh_token
+        +String access_token
+        +Int expires_at
+        +String token_type
+        +String scope
+        +String id_token
+        +String session_state
+    }
+
+    class Session {
+        +String id
+        +String sessionToken
+        +String userId
+        +DateTime expires
+    }
+
+    class Character {
+        +String id
+        +String name
+        +String description
+        +String avatarUrl
+        +Json persona
+        +Json speechStyle
+        +Json relationshipStyle
+        +Boolean isActive
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class UserCharacter {
+        +String id
+        +String userId
+        +String characterId
+        +RelationStage stage
+        +Int intimacyLevel
+        +Boolean isActive
+        +Int conversationCount
+        +Int lateNightCount
+        +Int consecutiveDays
+        +DateTime lastInteractionAt
+        +Json keyEvents
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Conversation {
+        +String id
+        +String userId
+        +String characterId
+        +RelationStage relationStage
+        +String emotionState
+        +String title
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class Message {
+        +String id
+        +String conversationId
+        +MessageRole role
+        +MessageType type
+        +String content
+        +Json metadata
+        +DateTime createdAt
+    }
+
+    class Memory {
+        +String id
+        +String conversationId
+        +String userId
+        +MemoryType type
+        +String key
+        +Json value
+        +DateTime createdAt
+        +DateTime updatedAt
+    }
+
+    class ProactiveMessage {
+        +String id
+        +String conversationId
+        +String content
+        +ProactiveType type
+        +Boolean isTriggered
+        +Boolean isDelivered
+        +DateTime scheduledAt
+        +DateTime createdAt
+    }
+
+    User "1" --> "*" Account : has
+    User "1" --> "*" Session : has
+    User "1" --> "*" UserCharacter : selects
+    User "1" --> "*" Conversation : creates
+
+    Character "1" --> "*" UserCharacter : referenced_by
+    Character "1" --> "*" Conversation : used_in
+    Character "1" --> "*" Memory : linked_to
+
+    UserCharacter "1" --> "1" User : belongs_to
+    UserCharacter "1" --> "1" Character : refers_to
+
+    Conversation "1" --> "*" Message : contains
+    Conversation "1" --> "*" Memory : stores
+    Conversation "1" --> "*" ProactiveMessage : triggers
+
+    Message "*" --> "1" Conversation : belongs_to
+    Memory "*" --> "1" Conversation : belongs_to
+    ProactiveMessage "*" --> "1" Conversation : belongs_to
+```
+
+## 2. 服务层类 (Service Classes)
+
+```mermaid
+classDiagram
+    class ConversationOrchestrator {
+        -PrismaClient prisma
+        -LLMService llm
+        -PromptAssembler promptAssembler
+        -EmotionDetector emotionDetector
+        -RelationStateMachine stateMachine
+        -MemoryManager memoryManager
+        -MultimodalTrigger multimodalTrigger
+        +handleMessage(conversationId, userId, content) ReadableStream~SSEEvent~
+        -validateInput(content) void
+        -saveUserMessage(conversationId, content) Message
+        -buildPipeline() Pipeline
+    }
+
+    class LLMService {
+        -OpenAI client
+        +chatStream(messages, config) AsyncGenerator~string~
+        +chat(messages, config) ChatResponse
+        -buildRequest(messages, config) ChatRequest
+    }
+
+    class PromptAssembler {
+        -CharacterStore characterStore
+        +assembleMessages(params) ChatMessage[]
+        -buildSystemPrompt(character) string
+        -buildStateInjection(character, stage, emotion, memories) string
+        -buildMultimodalInstruction() string
+        -buildOutputFormat() string
+        -buildHistory(recentMessages) ChatMessage[]
+    }
+
+    class EmotionDetector {
+        +detect(message) EmotionResult
+        -analyzeKeywords(content) string[]
+        -classifyEmotion(keywords) EmotionState
+        -computeIntensity(emotionState) number
+    }
+
+    class RelationStateMachine {
+        -StateTransitionRule[] rules
+        +evaluate(userCharacter, emotionState) StateEvaluation
+        +getStageImpact(stage) StageImpact
+        -checkTransition(from, to, userCharacter) boolean
+        -applyTransition(userCharacter, to) UserCharacter
+    }
+
+    class MemoryManager {
+        -PrismaClient prisma
+        +updateSessionMemory(conversationId, message, emotion) void
+        +updateEmotionMemory(conversationId, userId, emotionState) void
+        +updateRelationshipMemory(conversationId, userId, keyEvent) void
+        +getMemoriesForInjection(conversationId) MemoryInjection
+        -shouldUpdate(type, context) boolean
+    }
+
+    class MultimodalTrigger {
+        +shouldTriggerTTS(message, emotionState, stage) boolean
+        +shouldTriggerImage(userMsg, aiResponse, stage, characterId) ImageTriggerResult
+        -isNightTime() boolean
+        -buildImagePrompt(characterId, context) string
+    }
+
+    class TTSService {
+        -OpenAI client
+        +generateSpeech(text, voiceConfig) Promise~audioUrl~
+        -selectVoice(characterId) VoiceConfig
+    }
+
+    class ImageGenService {
+        -OpenAI client
+        +submitGeneration(prompt, style) Promise~taskId~
+        +checkStatus(taskId) Promise~ImageStatus~
+        -buildStyleConfig(characterId) ImageStyle
+    }
+
+    class ProactiveEngine {
+        -PrismaClient prisma
+        -LLMService llm
+        +checkAndGenerate(conversationId, userId) ProactiveMessage?
+        +processPendingMessages() void
+        -canSendLateNight(conversation) boolean
+        -canSendLifeShare(conversationId) boolean
+        -canSendEmotionCheck(conversationId) boolean
+        -isLateNight(date) boolean
+        -minutesSince(date) number
+    }
+
+    class CharacterStore {
+        -PrismaClient prisma
+        +getAll() Character[]
+        +getById(id) Character
+        +getCharacterConfig(id) CharacterConfig
+    }
+
+    ConversationOrchestrator --> LLMService : uses
+    ConversationOrchestrator --> PromptAssembler : uses
+    ConversationOrchestrator --> EmotionDetector : uses
+    ConversationOrchestrator --> RelationStateMachine : uses
+    ConversationOrchestrator --> MemoryManager : uses
+    ConversationOrchestrator --> MultimodalTrigger : uses
+
+    PromptAssembler --> CharacterStore : uses
+
+    MultimodalTrigger --> TTSService : triggers
+    MultimodalTrigger --> ImageGenService : triggers
+
+    ProactiveEngine --> LLMService : uses
+```
