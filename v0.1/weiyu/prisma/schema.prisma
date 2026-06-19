@@ -1,0 +1,379 @@
+// prisma/schema.prisma
+// 「未语」数据库模型 — PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════════
+// 用户认证模块
+// ═══════════════════════════════════════════
+
+model User {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  nickname     String?   @default("")
+  avatar       String?   // 头像URL
+  bio          String?   @default("") // 个人简介
+  emailVerified DateTime?
+  image        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  conversations   Conversation[]
+  userCharacters  UserCharacter[]
+  settings        UserSettings?
+  notifications   Notification[]
+  memories        Memory[]
+
+  @@index([email])
+  @@index([username])
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ═══════════════════════════════════════════
+// 角色/人物模块
+// ═══════════════════════════════════════════
+
+model Character {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  emoji            String   @default("🌙")
+  color            String   @default("#7C6CFF")
+  description      String?
+  persona          Json     // 人物设定
+  speechStyle      Json     // 说话风格
+  relationshipStyle Json    // 关系风格
+  greeting         String   // 开场白
+  placeholders     String[] // 可替换变量
+  ttsConfig        Json     @default("{}") // TTS配置
+  imageConfig      Json     @default("{}") // 图片生成配置
+  isActive         Boolean  @default(true)
+  isPublic         Boolean  @default(true) // 是否公开
+  creatorId        String?  // 创建者ID（空则为官方角色）
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  userCharacters     UserCharacter[]
+  conversations      Conversation[]
+  characterTagRelations CharacterTagRelation[]
+
+  @@index([isPublic, isActive])
+  @@map("characters")
+}
+
+// 角色标签
+model CharacterTag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#7C6CFF")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  characterTagRelations CharacterTagRelation[]
+
+  @@map("character_tags")
+}
+
+// 角色-标签关联
+model CharacterTagRelation {
+  id          String @id @default(cuid())
+  characterId String
+  tagId       String
+
+  character Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  tag       CharacterTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, tagId])
+  @@index([tagId])
+  @@map("character_tag_relations")
+}
+
+model UserCharacter {
+  id            String        @id @default(cuid())
+  userId        String
+  characterId   String
+  stage         RelationStage @default(S0)
+  intimacyLevel Int           @default(0)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  conversationCount Int       @default(0)
+  lateNightCount    Int       @default(0)
+  consecutiveDays   Int       @default(0)
+  lastInteractionAt DateTime?
+  keyEvents         Json      @default("[]")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id])
+
+  @@unique([userId, characterId])
+  @@index([userId, characterId])
+  @@map("user_characters")
+}
+
+model Conversation {
+  id            String        @id @default(cuid())
+  userId        String
+  characterId   String
+  relationStage RelationStage @default(S0)
+  emotionState  String?
+  uiState       String        @default("silent")
+  messageCount  Int           @default(0)
+  emotionalCount Int          @default(0)
+  lateNightCount Int          @default(0)
+  lastActiveAt  DateTime      @default(now())
+  title         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character         Character          @relation(fields: [characterId], references: [id])
+  messages          Message[]
+  memories          Memory[]
+  proactiveMessages ProactiveMessage[]
+
+  @@index([userId, characterId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("conversations")
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  type           MessageType @default(TEXT)
+  content        String      @db.Text // 消息内容（文本）
+  metadata       Json?       // 扩展元数据
+  emotionTag     String?     // 情绪标签
+  isDeleted      Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+
+  conversation     Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  voiceAttachments VoiceAttachment[]
+  imageAttachments ImageAttachment[]
+
+  @@index([conversationId, createdAt])
+  @@index([conversationId, role])
+  @@map("messages")
+}
+
+// ═══════════════════════════════════════════
+// 附件模块（只存URL和元数据，不存文件）
+// ═══════════════════════════════════════════
+
+// 语音附件
+model VoiceAttachment {
+  id           String   @id @default(cuid())
+  messageId    String
+  url          String   // 对象存储URL
+  duration     Int      // 时长（秒）
+  format       String   @default("mp3") // 格式：mp3, wav, ogg
+  size         Int      // 文件大小（字节）
+  transcription String? @db.Text // 语音转文字结果
+  createdAt    DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("voice_attachments")
+}
+
+// 图片附件
+model ImageAttachment {
+  id           String   @id @default(cuid())
+  messageId    String
+  url          String   // 对象存储URL
+  thumbnailUrl String?  // 缩略图URL
+  width        Int?     // 宽度
+  height       Int?     // 高度
+  format       String   @default("jpeg") // 格式：jpeg, png, webp
+  size         Int      // 文件大小（字节）
+  altText      String?  // 图片描述
+  createdAt    DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("image_attachments")
+}
+
+model Memory {
+  id             String     @id @default(cuid())
+  conversationId String
+  userId         String
+  characterId    String     // 关联的角色
+  type           MemoryType
+  key            String     // 记忆键名
+  value          Json       // 记忆内容
+  importance     Int        @default(0) // 重要程度 0-10
+  expiresAt      DateTime?  // 记忆过期时间（可选）
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, type])
+  @@index([userId, type])
+  @@index([userId, characterId])
+  @@map("memories")
+}
+
+model ProactiveMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  content        String
+  type           ProactiveType
+  isTriggered    Boolean        @default(false)
+  isDelivered    Boolean        @default(false)
+  scheduledAt    DateTime?
+  createdAt      DateTime       @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, isDelivered])
+  @@index([scheduledAt])
+  @@index([isTriggered, isDelivered])
+  @@map("proactive_messages")
+}
+
+// ═══════════════════════════════════════════
+// 用户数据模块
+// ═══════════════════════════════════════════
+
+// 用户设置
+model UserSettings {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  theme             String   @default("light") // 主题：light, dark, auto
+  language          String   @default("zh-CN") // 语言
+  notificationEnabled Boolean @default(true) // 通知开关
+  ttsEnabled        Boolean  @default(false) // TTS开关
+  ttsVoice          String?  // TTS语音类型
+  ttsSpeed          Float    @default(1.0) // TTS速度
+  autoPlayVoice     Boolean  @default(false) // 自动播放语音
+  showEmotionTag    Boolean  @default(true) // 显示情绪标签
+  dataRetentionDays Int      @default(30) // 数据保留天数
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// 通知
+model Notification {
+  id          String          @id @default(cuid())
+  userId      String
+  type        NotificationType
+  title       String
+  content     String          @db.Text
+  link        String?         // 点击跳转链接
+  isRead      Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  readAt      DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+// ═══════════════════════════════════════════
+// 枚举类型
+// ═══════════════════════════════════════════
+
+enum RelationStage {
+  S0 // 初识
+  S1 // 熟悉
+  S2 // 亲密
+  S3 // 深交
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum MessageType {
+  TEXT
+  VOICE
+  IMAGE
+  SYSTEM_NOTICE
+}
+
+enum MemoryType {
+  SESSION      // 会话记忆
+  EMOTION      // 情绪记忆
+  RELATIONSHIP // 关系记忆
+  USER_INFO    // 用户信息
+  KEY_EVENT    // 关键事件
+}
+
+enum ProactiveType {
+  LATE_NIGHT    // 深夜关怀
+  LIFE_SHARE    // 生活分享
+  EMOTION_CHECK // 情绪检查
+  MORNING_GREET // 早安问候
+}
+
+enum NotificationType {
+  SYSTEM      // 系统通知
+  CHARACTER   // 角色消息
+  RELATIONSHIP // 关系变化
+  PROMOTION   // 推广活动
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 白色圆底 -->
+  <circle cx="256" cy="256" r="248" fill="#FFFFFF"/>
+
+  <!-- 粗弧线：左下开口的C形，中间断掉 -->
+  <path d="M 340,120 
+           A 160,160 0 1,0 340,392" 
+        fill="none" 
+        stroke="#7C6CFF" 
+        stroke-width="56" 
+        stroke-linecap="round"/>
+
+  <!-- 缺口处大光点 -->
+  <circle cx="256" cy="256" r="40" fill="#7C6CFF"/>
+  <circle cx="256" cy="256" r="18" fill="#A6B1FF"/>
+</svg>
