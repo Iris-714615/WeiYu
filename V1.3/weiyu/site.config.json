@@ -1,0 +1,30 @@
+{
+  "officialDemo": false,
+  "officialLaunchLink": false,
+  "testProtection": false,
+  "publicAgentGuide": false,
+  "theme": {
+    "preset": "vercel",
+    "mode": "system"
+  },
+  "seo": {
+    "siteName": "未語 WeiYu",
+    "title": "未語 WeiYu · 凪",
+    "description": "言えなかったことを、今夜ここで。AIの凪と話す静かな時間。",
+    "siteUrl": "",
+    "ogImage": "/nagi.png",
+    "twitterCard": "summary_large_image"
+  },
+  "analytics": {
+    "enabled": false,
+    "domain": "",
+    "siteKey": "",
+    "cookieless": true
+  },
+  "media": {
+    "outputHosts": [
+      "files.evolink.ai",
+      "cdn.evolink.ai"
+    ]
+  }
+}

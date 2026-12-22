@@ -1,0 +1,1190 @@
+import { useEffect, useState, useRef, type CSSProperties } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import {
+  Moon,
+  BookHeart,
+  Send,
+  Bookmark,
+  Headphones,
+  Heart,
+  Lightbulb,
+  X,
+  Globe,
+  UsersRound,
+  ArrowRight,
+  House,
+} from 'lucide-react'
+import { ids, labels, persona, color, voices, moments, type Person } from './cast'
+import { words, reply, type Lang, type Line } from './words'
+import './room.css'
+import { copy, today, record, type Entry } from './album'
+import {
+  preferences,
+  trackingEnabled,
+  conversationFacts,
+  recall,
+  remembered,
+  matches,
+  suggestsMemory,
+  readBond,
+  meet,
+  closeness,
+  bondText,
+} from './bond'
+import { Voice, Dictate } from './voice'
+import { voiceMood, type VoiceMood } from './voice-delivery'
+import { auditionMoods, auditionCopy, auditionText } from './voice-audition'
+import { VoiceProvider, VoiceSettings } from './voice-settings'
+import { Home, homeText, promiseKey, type HomeAction } from './Home'
+import { Trial } from './Trial'
+import { loadConversation, saveConversation, clearConversation, conversationText, scenarios, type Conversation } from './continuation'
+import { cue, greeting, boundary, boundaryReply } from './dialogue'
+import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
+
+type Note = { text: string; due: number }
+function read(key: string): Note | null {
+  const raw = localStorage.getItem(key)
+  try {
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+const voiceNotes: Record<Lang, Record<Person, string>> = {
+  en: { nagi: 'Soft and unhurried', ren: 'Low, steady, and clear', yul: 'Bright and youthful', seo: 'Warm and relaxed, with a hint of a smile' },
+  zh: { nagi: '温润轻柔，舒缓留白', ren: '沉稳低缓，利落克制', yul: '清透明快，年轻有朝气', seo: '醇厚松弛，语尾带笑意' },
+  ja: { nagi: 'やわらかく、ゆっくり', ren: '低めで落ち着いた声', yul: '明るく軽やか', seo: '低めで、語尾に遊び心' },
+  ko: {
+    nagi: '부드럽고 느긋한 목소리',
+    ren: '낮고 차분한 목소리',
+    yul: '밝고 경쾌한 목소리',
+    seo: '낮은 음색에 장난기 어린 억양',
+  },
+}
+
+export function Room({ view }: { view?: 'characters' | 'chat' | 'home' }) {
+  return <VoiceProvider><RoomContent view={view} /></VoiceProvider>
+}
+
+function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
+  const navigate = useNavigate({ from: '/' })
+  const [lang, setLang] = useState<Lang>('ja')
+  const [selected, setSelected] = useState<Person>('nagi')
+  const [hasChosen, setHasChosen] = useState(false)
+  const [auditionMood, setAuditionMood] = useState<VoiceMood>('comfort')
+  const [activation, setActivation] = useState<{ id: Person; lang: Lang; action: HomeAction } | null>(null)
+  const choosing = view === 'characters' || !hasChosen
+  const home = hasChosen && !choosing && view !== 'chat'
+  const exploring = choosing || home
+  const profile = persona(lang, selected)
+  const ui = labels[lang]
+  const theme = {
+    '--portrait': 'url(/' + selected + '.png)',
+    '--reaction': 'url(/' + selected + '-mood.png)',
+    '--peach': color[selected],
+  } as CSSProperties
+  useEffect(() => {
+    const saved = localStorage.getItem('weiyu.language')
+    const preferred = saved || navigator.language.slice(0, 2)
+    setLang(preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
+    const last = ids.find((id) => id === localStorage.getItem('weiyu.person'))
+    if (last) {
+      setHasChosen(true)
+      setSelected(last)
+    }
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = `未語 WeiYu · ${choosing ? ui.choose : home ? homeText[lang].title : profile.name}`
+  }, [lang, choosing, home, ui.choose, profile.name])
+  function choose(id: Person, action: HomeAction = 'chat') {
+    setActivation({ id, lang, action })
+    localStorage.setItem('weiyu.person', id)
+    setHasChosen(true)
+    setSelected(id)
+    void navigate({ to: '/', search: { view: 'chat' }, replace: true })
+  }
+  const languageMenu = (
+    <label>
+      <Globe size={16} />
+      <select
+        aria-label="Language"
+        value={lang}
+        onChange={(e) => {
+          localStorage.setItem('weiyu.language', e.target.value)
+          setLang(e.target.value as Lang)
+        }}
+      >
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  )
+  return (
+    <main className={'night ' + selected + (exploring ? ' choosing' : '')} style={theme}>
+      <aside hidden={exploring}>
+        <div className="brand">
+          <Moon size={25} />
+          未語 <small>WeiYu</small>
+        </div>
+        <div className="profile">
+          <h1>{profile.name}</h1>
+          <span>
+            {profile.bio} · {profile.style}
+          </span>
+        </div>
+      </aside>
+      <section className="chatRoom" hidden={exploring}>
+        <header>
+          <button type="button" className="homeLink" aria-label={homeText[lang].home} onClick={() => void navigate({ to: '/', search: { view: 'home' } })}><House /></button>
+          <span className="avatar" />
+          <div>
+            <strong>{profile.name}</strong>
+            <small>{words[lang].tag}</small>
+          </div>
+          <button
+            type="button"
+            className="switcher"
+            onClick={() => void navigate({ to: '/', search: { view: 'characters' } })}
+          >
+            <UsersRound />
+            {ui.switch}
+          </button>
+          {!choosing && languageMenu}
+        </header>
+        {(['ja', 'ko', 'zh', 'en'] as const).map((locale) =>
+          ids.map((id) => (
+            <Chat
+              key={id + locale}
+              lang={locale}
+              id={id}
+              active={locale === lang && selected === id && !exploring}
+              activation={activation?.id === id && activation.lang === locale ? activation : null}
+            />
+          )),
+        )}
+      </section>
+      {home && <Home lang={lang} selected={selected} open={choose} choose={() => void navigate({ to: '/', search: { view: 'characters' } })} languageMenu={languageMenu} />}
+      {choosing && (
+        <div className="gallery" aria-labelledby="pick">
+          <div className="galleryTop">
+            <Moon /> 未語 <em>WeiYu</em>
+            {languageMenu}
+            {hasChosen && (
+              <button type="button" className="returnChat" onClick={() => void navigate({ to: '/', search: { view: 'home' } })}>
+                {homeText[lang].home}
+              </button>
+            )}
+          </div>
+          <h1 id="pick">{ui.choose}</h1>
+          <div className="auditionScenes" role="group" aria-label={auditionCopy[lang].label}>
+            {auditionMoods.map((mood) => <button key={mood} type="button" aria-pressed={mood === auditionMood} onClick={() => setAuditionMood(mood)}>{auditionCopy[lang][mood]}</button>)}
+          </div>
+          <div className="personGrid">
+            {ids.map((id) => {
+              const p = persona(lang, id)
+              const action = id === selected && hasChosen ? ui.resume : ui.newChat
+              const sample = auditionText(lang, id, auditionMood)
+              return (
+                <article key={id} className="person" style={{ '--tint': color[id] } as CSSProperties}>
+                  <img src={'/' + id + '.png'} alt="" />
+                  <div className="caption">
+                    <strong>{p.name}</strong>
+                    <span>{p.style}</span>
+                  </div>
+                  <small>{p.bio}</small>
+                  <p>{sample}</p>
+                  <small className="voiceNote">{voiceNotes[lang][id]}</small>
+                  <div className="personActions">
+                    <Voice id={id} lang={lang} text={sample} mood={auditionMood} preview />
+                    <button
+                      type="button"
+                      className="enter"
+                      data-person={id}
+                      aria-label={`${p.name} · ${action}`}
+                      onClick={() => choose(id)}
+                    >
+                      {action}
+                      <ArrowRight />
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+          <VoiceSettings lang={lang} />
+          <small>{words[lang].local}</small>
+        </div>
+      )}
+    </main>
+  )
+}
+function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active: boolean; activation: { action: HomeAction } | null }) {
+  const t = { ...words[lang], ...persona(lang, id) }
+  const [title, opening, direction] = moments[lang][id]
+  const key = promiseKey(lang, id)
+  const [lines, setLines] = useState<Line[]>([])
+  const [savedConversation, setSavedConversation] = useState<Conversation | null>(null)
+  const [saveError, setSaveError] = useState(false)
+  const ct = conversationText[lang]
+  useEffect(() => {
+    if (!active) return
+    const refresh = () => setSavedConversation(loadConversation(lang, id))
+    refresh()
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [active, lang, id])
+  const [mode, setMode] = useState(0)
+  const [text, setText] = useState('')
+  const [note, setNote] = useState<Note | null>(null)
+  const [topic, setTopic] = useState('')
+  const handledActivation = useRef<typeof activation>(null)
+  const [panel, setPanel] = useState<
+    'note' | 'end' | 'due' | 'preview' | 'book' | 'fact' | 'letter' | 'trial' | ''
+  >('')
+  const a = copy[lang]
+  const albumKey = 'weiyu.album.' + lang + '.' + id
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [draft, setDraft] = useState('')
+  const [editing, setEditing] = useState('')
+  const [letter, setLetter] = useState('')
+  const [writing, setWriting] = useState(false)
+  const [letterError, setLetterError] = useState(false)
+  const bondKey = 'weiyu.bond.' + lang + '.' + id
+  const [bond, setBond] = useState({ days: [] as string[], moments: 0, returns: 0, lastMode: 0 })
+  const [tracking, setTracking] = useState(false)
+  const prefKey = bondKey + '.preferences'
+  const [prefs, setPrefs] = useState({ name: '', quiet: false, friend: false })
+  const [friendOnly, setFriendOnly] = useState(false)
+  const [quiet, setQuiet] = useState(false)
+  const [suppressRecall, setSuppressRecall] = useState(false)
+  function changePrefs(next: typeof prefs) {
+    if (next.name || next.friend || next.quiet) localStorage.setItem(prefKey, JSON.stringify(next))
+    else localStorage.removeItem(prefKey)
+    if (next.friend && mode === 1) setMode(0)
+    setPrefs(next)
+  }
+  const [since, setSince] = useState(0)
+  const phase = tracking ? closeness(bond) : 0
+  const bt = bondText[lang]
+  const similar = !editing && panel === 'fact' ? matches(entries, draft, true)[0] : undefined
+  function encounter(action: 'visit' | 'moment' | 'return', preferred = mode, date = today()) {
+    if (trackingEnabled(bondKey)) setBond(meet(bondKey, action, preferred, date))
+  }
+  function forgetContext() {
+    clearConversation(lang, id)
+    setSavedConversation(null)
+    request.current?.abort()
+    setPending(false)
+    setFailed(false)
+    setSince(lines.length)
+    setWriting(false)
+    setLetterError(false)
+    setPanel((old) => (old === 'letter' ? '' : old))
+    setLetter('')
+  }
+  const welcome = phase ? { en: 'Good to see you again.', zh: '又见面了。', ja: 'おかえり。', ko: '다시 왔네요.' }[lang] : t.heading
+  const lastUser =
+    lines
+      .slice(since)
+      .reverse()
+      .find((line) => line.role === 'user')?.content ?? ''
+  const happy = /开心|成功|好消息|高兴|通过了|合格|嬉し|うれし|やった|기뻐|좋은 일|해냈|합격|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(lastUser)
+  const concerned = /难过|没赶上|累|压力|哭|不安|疲れ|つらい|悲し|힘들|지쳤|걱정|슬퍼|\b(?:sad|tired|overwhelmed|worried|scared|crying|exhausted|lonely)\b/i.test(lastUser)
+  const alternate = id === 'seo' || id === 'yul' ? concerned : happy && !concerned
+  const thread = entries.find((e) => e.kind === 'fact' && !e.muted)
+  function continueThread(entry: Entry) {
+    setEnded(false)
+    setFailed(false)
+    setPanel('')
+    setSuppressRecall(false)
+    const prompt = {
+      ja: [
+        '前に話してくれた「{topic}」。そこから、ゆっくり聞くよ。',
+        '「{topic}」の続きだな。聞いてる。',
+        'あ、あの話だね！「{topic}」、続きも聞きたいな。',
+        '「{topic}」。今日はその先からだね。',
+      ],
+      ko: [
+        '전에 들려준 “{topic}”, 천천히 들을게요.',
+        '“{topic}” 얘기군요. 듣고 있어요.',
+        '아, “{topic}”! 그 뒷얘기도 듣고 싶어요.',
+        '“{topic}”, 오늘은 그다음 이야기네요.',
+      ],
+      en: [
+        'You mentioned “{topic}” before. I’m here if you want to pick it up.',
+        'Back to “{topic}.” I’m listening.',
+        'Oh, “{topic}”! I’d love to hear what happened next.',
+        '“{topic}.” Let’s pick up that story.',
+      ],
+      zh: [
+        '之前说的「{topic}」，我慢慢听。',
+        '「{topic}」的后续，我听着。',
+        '啊，「{topic}」！我也想听听后来怎样了。',
+        '「{topic}」，今天从这里接着讲。',
+      ],
+    }[lang][ids.indexOf(id)]
+    setLines([...lines, { role: 'assistant', content: prompt.replace('{topic}', () => entry.text) }])
+  }
+  function loadEntries(): Entry[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem(albumKey) ?? '[]')
+      return Array.isArray(saved) ? saved.filter((entry: Entry) => (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string') : []
+    } catch {
+      return []
+    }
+  }
+  function update(next: Entry[]) {
+    localStorage.setItem(albumKey, JSON.stringify(next))
+    setEntries(next)
+  }
+  function storeEntry(kind: Entry['kind'], value: string, replace = editing) {
+    const all = loadEntries()
+    if (replace) forgetContext()
+    const original = all.find((e) => e.id === replace)
+    const duplicate = all.find((e) => e.kind === kind && e.text === value.trim())
+    if (duplicate && !replace) {
+      setPanel('book')
+      return
+    }
+    if (replace && !original) {
+      setPanel('book')
+      return
+    }
+    const entry = {
+      muted: original?.muted,
+      id: replace || crypto.randomUUID(),
+      date: today(),
+      kind,
+      text: value.trim(),
+    }
+    update([entry, ...all.filter((e) => e.id !== entry.id && !(e.kind === kind && e.text === entry.text))])
+    setEditing('')
+    setDraft('')
+    record(lang, id, kind)
+    setPanel('book')
+  }
+  async function writeLetter() {
+    setPanel('letter')
+    setWriting(true)
+    setLetter('')
+    setEditing('')
+    setLetterError(false)
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      const facts = suppressRecall ? [] : recall(loadEntries(), lastUser)
+      const source = lines
+        .slice(since)
+        .filter((l) => l.role === 'user')
+        .slice(-4)
+        .map((l) => l.content)
+      const quote = remembered(lang, lastUser, facts, id)
+      const closing = {
+        en: [
+          'The record’s run its course. Sleep well.',
+          'That’s enough for today. Leave a little room for tomorrow. Goodnight.',
+          'One daisy for the bedside. Sweet dreams.',
+          'The last note’s faded. The quiet’s yours now. Goodnight.',
+        ],
+        zh: [
+          '唱片转完了，今晚也该让心安静下来。晚安。',
+          '今天就到这里。留一点空白给明天，晚安。',
+          '送你一朵小雏菊，愿你一夜好梦。晚安。',
+          '最后一个音落下了，接下来是属于你的安静。晚安。',
+        ],
+        ja: [
+          'レコードも一周したね。今夜はゆっくり、おやすみ。',
+          '続きは明日の余白に。おやすみ。',
+          'デイジーを一輪、いい夢のお守りに。おやすみ。',
+          '最後の一音のあとは、静かな夜を。おやすみ。',
+        ],
+        ko: [
+          '레코드가 한 바퀴 돌았네요. 편히 자요.',
+          '남은 건 내일의 여백에 두고 잘 자요.',
+          '좋은 꿈을 빌며 데이지 한 송이를 보낼게요. 잘 자요.',
+          '마지막 음이 잦아들었어요. 이제 편히 자요.',
+        ],
+      }[lang][ids.indexOf(id)]
+      const fragment = lastUser.length > 85 ? lastUser.slice(0, 85) + '…' : lastUser
+      const start =
+        quote ||
+        {
+          en: 'You told me something tonight.\n“' + fragment + '”',
+          zh: '今晚，你说「' + fragment + '」',
+          ja: '今夜、聞かせてくれた言葉。\n「' + fragment + '」',
+          ko: '오늘 밤 들려준 말이에요.\n“' + fragment + '”',
+        }[lang]
+      const fallback = {
+        en: 'I hope tomorrow starts a little easier for you.',
+        zh: '愿你明早醒来，心里比今晚轻一点。',
+        ja: '明日の朝は、少しでも心が軽くなっていますように。',
+        ko: '내일 아침엔 마음이 조금 더 가벼워지길 바라요.',
+      }[lang]
+      const wish = quote
+        ? ''
+        : await reply(
+            [{ role: 'user', content: source.join('\n').slice(-440) }],
+            lang,
+            mode,
+            voices[id],
+            AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+            [],
+            true,
+            id,
+            phase,
+          )
+      const first = wish.split(/[。！？!?.\n]/)[0].trim()
+      const valid = { en: /^(?:I hope|May)\s+.{6,120}$/i, zh: /^愿.{4,48}$/, ja: /ように$/, ko: /바라요$/ }[lang].test(first)
+      const result = [start, quote ? '' : valid ? first + (lang === 'ko' || lang === 'en' ? '.' : '。') : fallback, closing]
+        .filter(Boolean)
+        .join('\n\n')
+      if (!controller.signal.aborted) setLetter(result)
+    } catch {
+      if (!controller.signal.aborted) setLetterError(true)
+    } finally {
+      if (request.current === controller) setWriting(false)
+    }
+  }
+  function closePanel() {
+    if (writing) {
+      request.current?.abort()
+      setWriting(false)
+    }
+    setPanel('')
+  }
+  const [ended, setEnded] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const request = useRef<AbortController | null>(null)
+  const feed = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => {
+    function sync() {
+      const enabled = trackingEnabled(bondKey)
+      const saved = readBond(bondKey)
+      const settings = preferences(prefKey)
+      setPrefs(settings)
+      setBond(saved)
+      setMode(enabled && !((settings.friend || friendOnly) && saved.lastMode === 1) ? saved.lastMode : 0)
+      setTracking(enabled)
+    }
+    if (!lines.length) sync()
+    function changed(event: StorageEvent) {
+      if (!event.key || event.key.startsWith(bondKey)) sync()
+      if (!event.key || event.key === albumKey) {
+        const current = loadEntries()
+        setEntries(current)
+        const old: Entry[] = event.key ? JSON.parse(event.oldValue || '[]') : []
+        if (
+          !event.key ||
+          old.some((e) => !current.some((n) => e.id === n.id && e.text === n.text && !!e.muted === !!n.muted))
+        ) {
+          forgetContext()
+          setEditing('')
+          setDraft('')
+          setPanel((old) => (old === 'fact' ? 'book' : old))
+        }
+      }
+    }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [bondKey, lines.length])
+  useEffect(() => {
+    if (!active) return
+    function refresh() {
+      setEntries(loadEntries())
+      const saved = read(key)
+      setNote(saved)
+      if (saved && saved.due <= Date.now()) setPanel((old) => old || 'due')
+      else setPanel((old) => (old === 'due' || (!saved && old === 'preview') ? '' : old))
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('storage', refresh)
+    const timer = setInterval(refresh, 60000)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [key, active])
+  useEffect(() => {
+    if (!active || !activation || handledActivation.current === activation) return
+    handledActivation.current = activation
+    if (activation.action === 'chat') {
+      const saved = loadConversation(lang, id)
+      if (!lines.length && saved) {
+        setLines(saved.lines)
+        setSince(0)
+        setSuppressRecall(false)
+      }
+      return
+    }
+    if (activation.action === 'note') {
+      const saved = read(key)
+      setNote(saved)
+      setTopic(saved?.text ?? '')
+      setPanel(saved && saved.due <= Date.now() ? 'due' : 'note')
+    } else setPanel(activation.action)
+  }, [active, activation, key])
+  useEffect(() => {
+    if (panel && active) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [panel, active])
+  useEffect(() => {
+    if (feed.current) feed.current.scrollTop = feed.current.scrollHeight
+  }, [lines, pending, failed, active])
+  function edit(value?: string) {
+    setTopic((value ?? note?.text ?? '').slice(0, 80))
+    setPanel('note')
+  }
+  function save() {
+    const date = new Date()
+    date.setHours(24, 0, 0, 0)
+    const saved = { text: topic.trim(), due: date.getTime() }
+    localStorage.setItem(key, JSON.stringify(saved))
+    setNote(saved)
+    record(lang, id, 'promise')
+    setPanel('')
+  }
+  function forget() {
+    localStorage.removeItem(key)
+    setNote(null)
+    setPanel('')
+  }
+  async function send(value: string, retry = false, previous = lines) {
+    if (pending || !value.trim() || (retry && previous.length <= since)) return
+    const sentOn = today()
+    const history: Line[] = retry ? previous : [...previous, { role: 'user', content: value.trim() }]
+    if (!retry) {
+      record(lang, id, 'message')
+      if (lines.some((line) => line.role === 'user') && lines.at(-1)?.role === 'assistant')
+        record(lang, id, 'second')
+    }
+    setLines(history)
+    if (!retry) setText('')
+    setFailed(false)
+    setPending(true)
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      const danger =
+        /自殺|死にたい|消えたい|自傷|죽고\s*싶|자살|자해|想死|自杀|自残|不想活|\b(?:kill myself|end my life|hurt myself|want to die|don['’]t want to live)\b/i.test(value)
+      const context = history.slice(since)
+      const limit = boundary(value)
+      if (limit === 'topic') {
+        clearConversation(lang, id)
+        setSavedConversation(null)
+        setSince(history.length + 1)
+        setSuppressRecall(true)
+      }
+      if (limit === 'friend') {
+        setFriendOnly(true)
+        setMode(0)
+      }
+      if (limit === 'quiet') setQuiet(true)
+      const facts = conversationFacts(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value)
+      const settings = { ...prefs, friend: prefs.friend || friendOnly, quiet: prefs.quiet || quiet }
+      const name = prefs.name.trim()
+      const callMe =
+        name && /私の呼び方|なんて呼んでくれる|何て呼ぶ|내 별명|뭐라고 부를|怎么称呼我|你叫我什么|\bwhat (?:do|would|should) you call me\b/i.test(value)
+          ? { en: 'I call you ' + name + '.', ja: name + '、だよね。', ko: name + '! 그렇게 부를게요.', zh: '我叫你' + name + '呀。' }[lang]
+          : ''
+      const content = danger
+        ? t.crisis
+        : boundaryReply(lang, id, value) ||
+          callMe ||
+          cue(lang, id, context) ||
+          remembered(lang, value, facts, id) ||
+          (await reply(
+            context,
+            lang,
+            mode,
+            history.length === 2 && history[0].content === opening ? direction : '',
+            AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
+            facts,
+            false,
+            id,
+            phase,
+            retry && lines.at(-1)?.role === 'assistant' ? lines.at(-1)?.content : '',
+            settings,
+          ))
+      if (!controller.signal.aborted) {
+        setLines([...history, { role: 'assistant', content }])
+        if (!retry && !danger && tracking)
+          encounter(
+            history.length === 2 && history[0].content === opening ? 'moment' : 'visit',
+            limit === 'friend' ? 0 : mode,
+            sentOn,
+          )
+        record(lang, id, 'reply')
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setLines(history)
+        setFailed(true)
+      }
+    } finally {
+      if (!controller.signal.aborted) setPending(false)
+    }
+  }
+  function reset() {
+    request.current?.abort()
+    setLines([])
+    setText('')
+    setPending(false)
+    setFailed(false)
+    setPanel('')
+    setSince(0)
+    setQuiet(false)
+    setFriendOnly(false)
+    setSuppressRecall(false)
+    setLetter('')
+    setDraft('')
+    setTopic('')
+  }
+  if (!active) return null
+  return (
+    <>
+      <div className="actions" data-expression={alternate ? 'alternate' : 'base'}>
+        <button onClick={() => setPanel('book')}>
+          <BookOpen />
+          {a.book}
+          {entries.length > 0 && <i />}
+        </button>
+        <button onClick={() => edit()}>
+          <BookHeart />
+          {t.note}
+          {note && <i />}
+        </button>
+        <button onClick={() => setPanel('end')}>
+          <Moon />
+          {t.end}
+        </button>
+      </div>
+      <div className="feed" ref={feed} aria-live="polite">
+        {ended ? (
+          <div className="hello">
+            <Moon />
+            <h2>{t.done}</h2>
+            <button onClick={() => setEnded(false)}>{t.again}</button>
+          </div>
+        ) : !lines.length ? (
+          <div className="hello">
+            <h2>
+              {prefs.name.trim() && prefs.name.trim() + (lang === 'ko' || lang === 'en' ? ', ' : '、')}
+              {welcome}
+            </h2>
+            <p>
+              {prefs.quiet
+                ? { en: 'I’m listening. Take your time.', ja: '今日は、ゆっくり聞くよ。', ko: '오늘은 천천히 들을게요.', zh: '今天我慢慢听。' }[
+                    lang
+                  ]
+                : phase
+                  ? greeting(lang, id, phase)
+                  : t.intro}
+            </p>
+            {(entries.length > 0 || phase > 0) && (
+              <button className="returning" onClick={() => setPanel('book')}>
+                <BookHeart />
+                {a.phase[phase]} · {a.book} {entries.length}
+              </button>
+            )}
+            {phase > 0 && thread && (
+              <button className="thread" onClick={() => continueThread(thread)}>
+                <BookHeart />
+                {bt.continue} · {thread.date}
+                <ArrowRight />
+              </button>
+            )}
+            {savedConversation && <button className="thread" onClick={() => {
+              setLines(savedConversation.lines)
+              setSince(0)
+              setSuppressRecall(false)
+            }}><BookHeart />{ct.resume}<ArrowRight /></button>}
+            <button className="moment" onClick={() => setLines([{ role: 'assistant', content: opening }])}>
+              <Moon />
+              {title}
+              <ArrowRight />
+            </button>
+            <div className="scenarioIdeas"><small>{ct.scenarios}</small><div className="ideas">
+              {scenarios[lang][id].map((text) => <button type="button" key={text} onClick={() => send(text)}>{text}</button>)}
+            </div></div>
+            <div className="ideas">
+              {t.ideas.map((s) => (
+                <button key={s} onClick={() => send(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          lines.map((line, i) => (
+            <div key={i} className={line.role}>
+              {line.role === 'assistant' && <span className="avatar" />}
+              <div>
+                <p>{line.content}</p>
+                {line.role === 'user' &&
+                  (i === lines.length - 1 || (i === lines.length - 2 && lines.at(-1)?.role === 'assistant')) &&
+                  suggestsMemory(line.content) &&
+                  !entries.some((entry) => entry.kind === 'fact' && entry.text === line.content.trim()) && (
+                    <button
+                      className="memorySuggestion"
+                      onClick={() => {
+                        setDraft(line.content.slice(0, 160))
+                        setEditing('')
+                        setPanel('fact')
+                      }}
+                    >
+                      <BookmarkPlus size={14} />
+                      {{ en: 'Remember this for next time?', ja: 'このこと、覚えておく？', ko: '이 이야기를 기억해 둘까요?', zh: '要记住这件事吗？' }[lang]}
+                    </button>
+                  )}
+                <details key={i === lines.length - 1 ? 'latest' : 'older'} open={i === lines.length - 1}>
+                  <summary aria-label={{ en: 'Message actions', ja: 'メッセージの操作', ko: '메시지 메뉴', zh: '消息操作' }[lang]}>
+                    ···
+                  </summary>
+                  {line.role === 'user' ? (
+                    <div className="tools">
+                      <button
+                        className="pin"
+                        onClick={() => {
+                          setDraft(line.content.slice(0, 160))
+                          setEditing('')
+                          setPanel('fact')
+                        }}
+                      >
+                        <BookmarkPlus />
+                        {a.keep}
+                      </button>
+                      <button className="pin" onClick={() => edit(line.content)}>
+                        <Bookmark />
+                        {t.pin}
+                      </button>
+                    </div>
+                  ) : (
+                    (!pending || i !== lines.length - 1) && (
+                      <div className="tools">
+                        <Voice id={id} lang={lang} text={line.content} mood={voiceMood(line.content, lines[i - 1]?.role === 'user' ? lines[i - 1].content : '')} />
+                        {i === lines.length - 1 &&
+                          i > since &&
+                          !boundary(lines[i - 1]?.content ?? '') &&
+                          !cue(lang, id, lines.slice(since, i)) &&
+                          lines[i - 1]?.role === 'user' &&
+                          line.content !== t.crisis &&
+                          !remembered(lang, lines[i - 1].content, []) && (
+                            <button
+                              className="pin"
+                              onClick={() => send(lines[i - 1].content, true, lines.slice(0, i))}
+                            >
+                              <RefreshCw />
+                              {a.again}
+                            </button>
+                          )}
+                      </div>
+                    )
+                  )}
+                </details>
+              </div>
+            </div>
+          ))
+        )}
+        {pending && (
+          <small>
+            {t.name} · {labels[lang].typing}
+          </small>
+        )}
+        {failed && (
+          <button onClick={() => send(lines[lines.length - 1].content, true)}>
+            {t.error} {t.retry}
+          </button>
+        )}
+      </div>
+      {!ended && (
+        <footer>
+          <div className="modes">
+            {t.modes.map((s, i) => {
+              const Icon = [Headphones, Heart, Lightbulb][i]
+              return (
+                <button
+                  key={s}
+                  disabled={i === 1 && (prefs.friend || friendOnly)}
+                  aria-pressed={mode === i}
+                  onClick={() => setMode(i)}
+                >
+                  <Icon />
+                  {s}
+                </button>
+              )
+            })}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              send(text)
+            }}
+          >
+            <textarea
+              rows={2}
+              maxLength={450}
+              placeholder={t.placeholder}
+              aria-label={t.placeholder}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  send(text)
+                }
+              }}
+            />
+            <Dictate lang={lang} append={(s) => setText((old) => (old + s).slice(0, 450))} />
+            <button aria-label={t.send} disabled={!text.trim() || pending}>
+              <Send />
+            </button>
+          </form>
+          <small>
+            {lines.slice(since).some((line) => line.role === 'user') && lines.at(-1)?.role === 'assistant' && !pending && !failed && <><button type="button" className="feedback" onClick={() => setPanel('book')}>{ct.title}</button> ·{' '}</>}
+            {t.local} ·{' '}
+            <button className="feedback" onClick={() => setPanel('trial')}>
+              {a.feedback}
+            </button>
+          </small>
+        </footer>
+      )}
+      <dialog ref={dialog} onCancel={closePanel}>
+        <button className="close" aria-label={t.close} onClick={closePanel}>
+          <X />
+        </button>
+        <h3>
+          {
+            {
+              end: t.end,
+              preview: t.preview,
+              note: t.note,
+              due: t.note,
+              book: a.book,
+              fact: a.keep,
+              letter: a.letter,
+              trial: a.feedback,
+              '': '',
+            }[panel]
+          }
+        </h3>
+        {panel === 'trial' && <Trial id={id} lang={lang} />}
+        {panel === 'fact' && (
+          <>
+            <small>{a.hint}</small>
+            <textarea
+              className="fact"
+              aria-label={a.keep}
+              maxLength={160}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            {similar && (
+              <article>
+                <small>{bt.replace}</small>
+                <p>{similar.text}</p>
+                <button className="main" onClick={() => storeEntry('fact', draft, similar.id)}>
+                  {bt.change}
+                </button>
+              </article>
+            )}
+            <button
+              className={similar ? '' : 'main'}
+              disabled={!draft.trim()}
+              onClick={() => storeEntry('fact', draft)}
+            >
+              {similar ? bt.more : a.save}
+            </button>
+          </>
+        )}
+        {panel === 'book' && (
+          <>
+            <VoiceSettings lang={lang} />
+            <p>
+              {t.name} · {a.phase[phase]}
+            </p>
+            <details className="bond conversationArchive" open={!!savedConversation}>
+              <summary>{ct.title}</summary>
+              <small>{ct.description}</small>
+              {savedConversation && <article><small>{ct.saved} · {new Date(savedConversation.savedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang)}</small><p>{savedConversation.lines.filter((line) => line.role === 'user').at(-1)?.content}</p>
+              <button type="button" onClick={() => { if (window.confirm(ct.confirm)) { clearConversation(lang, id); setSavedConversation(null) } }}>{ct.remove}</button></article>}
+              <button type="button" disabled={pending || failed || !lines.slice(since).some((line) => line.role === 'user') || lines.at(-1)?.role !== 'assistant'} onClick={() => {
+                try { setSavedConversation(saveConversation(lang, id, lines.slice(since))); setSaveError(false) }
+                catch { setSaveError(true) }
+              }}><BookmarkPlus />{ct.save}</button>
+              {saveError && <small role="alert">{ct.error}</small>}
+            </details>
+            <details className="bond preferences">
+              <summary>{bt.settings}</summary>
+              <small>{bt.hintName}</small>
+              <label>
+                {bt.name}
+                <input
+                  maxLength={18}
+                  value={prefs.name}
+                  onChange={(e) => changePrefs({ ...prefs, name: e.target.value })}
+                />
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={prefs.friend}
+                  onChange={(e) => changePrefs({ ...prefs, friend: e.target.checked })}
+                />
+                {bt.friend}
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={prefs.quiet}
+                  onChange={(e) => changePrefs({ ...prefs, quiet: e.target.checked })}
+                />
+                {bt.quiet}
+              </label>
+            </details>
+            <details className="bond">
+              <summary>{tracking ? bt.days + ' · ' + bond.days.length : bt.on}</summary>
+              <small>
+                {bt.days} {bond.days.length}　{bt.moments} {bond.moments}　{bt.returns} {bond.returns}
+              </small>
+              <small>{bt.hint}</small>
+              <button
+                onClick={() => {
+                  if (tracking) {
+                    localStorage.setItem(bondKey + '.off', '1')
+                    setMode(0)
+                  } else {
+                    localStorage.setItem(bondKey + '.on', '1')
+                    localStorage.removeItem(bondKey + '.off')
+                  }
+                  setTracking(!tracking)
+                }}
+              >
+                {tracking ? bt.off : bt.on}
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm(bt.clear + '?')) {
+                    if (tracking) localStorage.setItem(bondKey + '.on', '1')
+                    localStorage.removeItem(bondKey)
+                    setBond(readBond(bondKey))
+                    setMode(0)
+                  }
+                }}
+              >
+                {bt.clear}
+              </button>
+            </details>
+            <small>{a.hint}</small>
+            <button
+              className="main"
+              onClick={() => {
+                setDraft('')
+                setEditing('')
+                setPanel('fact')
+              }}
+            >
+              <BookmarkPlus />
+              {a.keep}
+            </button>
+            {!entries.length && <p>{a.empty}</p>}
+            {entries.map((entry) => (
+              <article key={entry.id}>
+                <small>
+                  {entry.date} · {entry.kind === 'letter' ? a.letter : a.keep}
+                </small>
+                <p>{entry.text}</p>
+                <div className="tools">
+                  {entry.kind === 'fact' ? (
+                    <button
+                      onClick={() => {
+                        setDraft(entry.text)
+                        setEditing(entry.id)
+                        setPanel('fact')
+                      }}
+                    >
+                      {a.edit}
+                    </button>
+                  ) : (
+                    <Voice lang={lang} id={id} text={entry.text} mood="night" />
+                  )}
+                  <button
+                    onClick={() => {
+                      if (confirm(a.del + '?')) {
+                        forgetContext()
+                        update(loadEntries().filter((e) => e.id !== entry.id))
+                      }
+                    }}
+                  >
+                    {a.del}
+                  </button>
+                  {entry.kind === 'fact' && (
+                    <button
+                      onClick={() => {
+                        forgetContext()
+                        update(loadEntries().map((e) => (e.id === entry.id ? { ...e, muted: !e.muted } : e)))
+                      }}
+                    >
+                      {entry.muted ? bt.resume : bt.pause}
+                    </button>
+                  )}
+                </div>
+                {entry.kind === 'fact' && !entry.muted && (
+                  <button disabled={pending} onClick={() => continueThread(entry)}>
+                    {bt.continue}
+                  </button>
+                )}
+              </article>
+            ))}
+            {entries.length > 0 && (
+              <button
+                onClick={() => {
+                  if (confirm(a.discard)) {
+                    forgetContext()
+                    update([])
+                  }
+                }}
+              >
+                {a.del} · {a.book}
+              </button>
+            )}
+          </>
+        )}
+        {panel === 'letter' && (
+          <>
+            <article className="paper">
+              <small>
+                {today()} · {t.name}
+              </small>
+              <p>{letter || (writing ? a.writing : '')}</p>
+            </article>
+            {letterError ? (
+              <button onClick={writeLetter}>{t.retry}</button>
+            ) : (
+              !writing && (
+                <>
+                  <Voice lang={lang} id={id} text={letter} mood="night" />
+                  <button className="main" onClick={() => storeEntry('letter', letter)}>
+                    {a.collect}
+                  </button>
+                  <button
+                    onClick={() => {
+                      reset()
+                      setEnded(true)
+                    }}
+                  >
+                    {t.clear}
+                  </button>
+                </>
+              )
+            )}
+          </>
+        )}
+        {panel === 'note' && (
+          <>
+            <p>{t.hint}</p>
+            <input
+              maxLength={80}
+              value={topic}
+              placeholder={t.topic}
+              onChange={(e) => setTopic(e.target.value)}
+            />
+            <button className="main" disabled={!topic.trim()} onClick={save}>
+              {t.save}
+            </button>
+            {note && (
+              <>
+                <button onClick={() => setPanel('preview')}>{t.preview}</button>
+                <button onClick={forget}>{t.remove}</button>
+              </>
+            )}
+          </>
+        )}
+        {panel === 'end' && (
+          <>
+            {!lastUser ? (
+              <>
+                <p>{{ en: 'Tell me a little about your day first, then I can write you a letter for tonight.', ja: '今日のことを少し話してから、今夜の手紙を受け取れます。', ko: '오늘 이야기를 조금 나눈 뒤, 오늘 밤의 편지를 받을 수 있어요.', zh: '先分享一点今天的故事，再收下只属于今晚的来信。' }[lang]}</p>
+                <button className="main" onClick={closePanel}>{a.try}</button>
+              </>
+            ) : (
+              <>
+                <p>{a.end}</p>
+                {lines.length > since && !lines.some((l) => l.content === t.crisis) && (
+                  <button disabled={pending} onClick={writeLetter}>
+                    <Mail />
+                    {a.write}
+                  </button>
+                )}
+                <button
+                  className="main"
+                  onClick={() => {
+                    reset()
+                    setEnded(true)
+                  }}
+                >
+                  {t.clear}
+                </button>
+              </>
+            )}
+          </>
+        )}
+        {(panel === 'due' || panel === 'preview') && note && (
+          <>
+            <p>
+              {panel === 'due' && (
+                <>
+                  「{note.text}」<br />
+                </>
+              )}
+              {panel === 'preview' ? t.context.replace('{topic}', () => note.text) : t.ask}
+            </p>
+            <button
+              className="main"
+              disabled={pending}
+              onClick={() => {
+                if (panel === 'preview') {
+                  closePanel()
+                  return
+                }
+                setEnded(false)
+                setPanel('')
+                setFailed(false)
+                setLines([
+                  ...lines,
+                  { role: 'assistant', content: t.context.replace('{topic}', () => note.text) },
+                ])
+                if (panel === 'due') {
+                  setSuppressRecall(false)
+                  record(lang, id, 'accepted')
+                  encounter('return')
+                  forget()
+                }
+              }}
+            >
+              {panel === 'preview' ? t.close : t.yes}
+            </button>
+            <button
+              onClick={() => {
+                if (panel === 'preview') setPanel('note')
+                else {
+                  record(lang, id, 'skipped')
+                  forget()
+                }
+              }}
+            >
+              {panel === 'preview' ? t.back : t.skip}
+            </button>
+          </>
+        )}
+      </dialog>
+    </>
+  )
+}

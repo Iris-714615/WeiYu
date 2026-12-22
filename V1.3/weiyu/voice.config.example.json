@@ -1,0 +1,77 @@
+{
+  "api_key": "",
+  "voices": {
+    "ja": {
+      "nagi": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "ren": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "yul": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "seo": {
+        "speaker": "",
+        "resource_id": ""
+      }
+    },
+    "ko": {
+      "nagi": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "ren": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "yul": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "seo": {
+        "speaker": "",
+        "resource_id": ""
+      }
+    },
+    "zh": {
+      "nagi": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "ren": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "yul": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "seo": {
+        "speaker": "",
+        "resource_id": ""
+      }
+    },
+    "en": {
+      "nagi": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "ren": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "yul": {
+        "speaker": "",
+        "resource_id": ""
+      },
+      "seo": {
+        "speaker": "",
+        "resource_id": ""
+      }
+    }
+  }
+}

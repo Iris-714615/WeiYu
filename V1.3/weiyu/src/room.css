@@ -1,0 +1,934 @@
+.night {
+  --peach: #ffcfaa;
+  --muted: #b0b4c1;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  height: 100dvh;
+  background: radial-gradient(ellipse at top left, #293245, #171926 68%);
+  color: #f8f2e9;
+  font:
+    15px / 1.7 "Yu Gothic UI",
+    "Malgun Gothic",
+    "Microsoft YaHei",
+    sans-serif;
+  color-scheme: dark;
+}
+.night * {
+  box-sizing: border-box;
+}
+.night aside {
+  position: relative;
+  background:
+    linear-gradient(#09132466, transparent 24%, transparent 57%, #090e1dda),
+    var(--portrait) center 30% / cover;
+}
+.night .brand,
+.night .profile {
+  position: absolute;
+  left: 8%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.night .brand {
+  top: 5%;
+  font:
+    26px Georgia,
+    serif;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 10px black;
+}
+.night .brand small {
+  font: italic 18px Georgia;
+  color: #fce4cf;
+  letter-spacing: 1px;
+}
+.night .profile {
+  bottom: 7%;
+  display: block;
+}
+.night h1,
+.night h2,
+.night h3 {
+  font-family: Georgia, "Yu Mincho", "Songti SC", serif;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0;
+}
+.night h1 {
+  font-size: 52px;
+}
+.night .profile span,
+.night button,
+.night label,
+.night header,
+.night .actions,
+.night .modes,
+.night form,
+.night .ideas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.night section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: min(100%, 860px);
+  margin: auto;
+  height: 100%;
+  padding: 0 8%;
+}
+.night header {
+  padding: 25px 0 20px;
+  border-bottom: 1px solid #ffffff18;
+  gap: 13px;
+}
+.night header strong {
+  font-size: 19px;
+  font-weight: 500;
+}
+.night small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.night .avatar {
+  display: block;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--portrait) 53% 18% / 215%;
+}
+.night label {
+  margin-left: auto;
+  color: #d5d4da;
+}
+.night select {
+  background: #1c1f2d;
+  border: 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.night button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  justify-content: center;
+  line-height: 1.5;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.night button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.night .actions {
+  justify-content: space-between;
+  padding: 10px 0;
+  color: var(--muted);
+}
+.night i {
+  width: 6px;
+  height: 6px;
+  background: var(--peach);
+  border-radius: 50%;
+}
+.night .feed {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #484959 transparent;
+  padding: 8px 4px;
+}
+.night button.moment {
+  color: var(--peach);
+  padding: 10px 0;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.night .hello {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px 0 36px;
+}
+.night h2 {
+  font-size: clamp(30px, 3vw, 48px);
+  color: var(--peach);
+  letter-spacing: 2px;
+}
+.night p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.night .hello p {
+  font-size: 18px;
+  line-height: 2;
+  margin: 18px 0 26px;
+}
+.night .ideas,
+.night .modes {
+  flex-wrap: wrap;
+}
+.night .ideas button,
+.night .modes button {
+  border-radius: 24px;
+  padding: 9px 15px;
+  border: 1px solid #ffffff27;
+  color: #d7d6dc;
+  font-size: 13px;
+}
+.night .ideas button:hover,
+.night .modes [aria-pressed="true"] {
+  background: #ffbf9018;
+  border-color: #ffc79877;
+  color: var(--peach);
+}
+.night .user,
+.night .assistant {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.night .user {
+  justify-content: flex-end;
+}
+.night .feed > div:not(.hello) > div {
+  max-width: 82%;
+}
+.night .user p,
+.night .assistant p {
+  padding: 12px 18px;
+  background: #2b3041;
+  border-radius: 3px 19px 19px;
+}
+.night .user p {
+  background: #644840;
+  border-radius: 19px 3px 19px 19px;
+}
+.night .pin {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.night .pin svg {
+  width: 13px;
+}
+.night footer {
+  padding: 16px 0 18px;
+}
+.night form,
+.night input {
+  margin: 14px 0 9px;
+  padding: 14px 16px;
+  border: 1px solid #ffffff29;
+  background: #ffffff08;
+  border-radius: 20px;
+  width: 100%;
+}
+.night form:focus-within {
+  border-color: #ffcca184;
+}
+.night textarea {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  resize: none;
+  color: white;
+  outline: none;
+  border: 0;
+  font: inherit;
+}
+.night form button,
+.night .main {
+  border-radius: 50%;
+  background: var(--peach);
+  color: #30201d;
+  width: 43px;
+  height: 43px;
+}
+.night button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.night footer small {
+  text-align: center;
+}
+.night dialog {
+  margin: auto;
+  width: min(90%, 400px);
+  background: #252838;
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  color: white;
+  padding: 30px;
+}
+.night dialog::backdrop {
+  background: #090b17b8;
+  backdrop-filter: blur(5px);
+}
+.night h3 {
+  font-size: 24px;
+  color: var(--peach);
+  margin-bottom: 20px;
+}
+.night dialog button {
+  width: 100%;
+  margin-top: 6px;
+}
+.night button.close {
+  position: absolute;
+  right: 18px;
+  top: 10px;
+  width: 36px;
+}
+.night .main {
+  width: 100%;
+  border-radius: 14px;
+  margin: 20px 0 8px;
+}
+.night button:hover {
+  filter: brightness(1.18);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .night {
+    grid-template-columns: 100%;
+    grid-template-rows: 25dvh 1fr;
+  }
+  .night aside {
+    background-position: 50% 15%;
+  }
+  .night .brand {
+    top: 15%;
+    left: 5%;
+    font-size: 19px;
+  }
+  .night .brand small,
+  .night .profile,
+  .night header .avatar {
+    display: none;
+  }
+  .night section {
+    padding: 0 5%;
+    position: relative;
+  }
+  .night header {
+    position: absolute;
+    top: -55px;
+    left: 0;
+    width: 100%;
+    padding: 0 5%;
+    border: 0;
+    height: 55px;
+    background: linear-gradient(transparent, #101320bb);
+  }
+  .night header small {
+    display: inline;
+    margin-left: 10px;
+    color: white;
+  }
+  .night label {
+    background: #171926cc;
+    border-radius: 15px;
+    padding: 3px 8px;
+  }
+  .night select {
+    background: transparent;
+    font-size: 12px;
+  }
+  .night .actions {
+    padding: 4px 0;
+  }
+  .night .hello {
+    padding: 6px 0;
+  }
+  .night .hello p {
+    font-size: 16px;
+    margin: 8px 0 14px;
+    line-height: 1.7;
+  }
+  .night footer {
+    padding: 8px 0 max(6px, env(safe-area-inset-bottom));
+  }
+  .night .modes,
+  .night .ideas {
+    gap: 5px;
+  }
+  .night .modes button,
+  .night .ideas button {
+    font-size: 12px;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+  .night form {
+    margin: 9px 0 5px;
+    padding: 9px 12px;
+  }
+  .night textarea {
+    font-size: 16px;
+  }
+  .night .modes svg {
+    display: none;
+  }
+  .night .modes button {
+    flex: 1;
+    padding: 7px 3px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 600px) and (max-width: 760px) {
+  .night {
+    grid-template-rows: 55px 1fr;
+  }
+  .night .brand {
+    display: none;
+  }
+}
+.night button.switcher {
+  margin-left: 10px;
+  border: 1px solid #ffffff36;
+  border-radius: 24px;
+  padding: 7px 13px;
+  color: var(--peach);
+}
+.night.choosing {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top, #303144, #171927 70%);
+}
+.night .chatRoom[hidden] {
+  display: none;
+}
+.night .gallery {
+  width: min(1200px, 100%);
+  margin: auto;
+  padding: 24px 34px;
+}
+.night .gallery button.returnChat {
+  color: var(--peach);
+  white-space: nowrap;
+  min-height: 44px;
+}
+.night .personActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 16px;
+  margin-top: auto;
+  gap: 6px;
+}
+.night .personActions button {
+  margin: 0;
+  min-height: 44px;
+  padding: 5px 8px;
+}
+.night .personActions button.enter {
+  border-top: 1px solid #ffffff20;
+}
+.galleryTop,
+.night .caption,
+.night .enter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.galleryTop {
+  color: #ffdfbc;
+  font:
+    20px Georgia,
+    serif;
+}
+.galleryTop em {
+  font-size: 16px;
+}
+.night .gallery h1 {
+  text-align: center;
+  font-size: 32px;
+  color: #fff2e3;
+  margin: 12px 0 4px;
+}
+.night .gallery > p,
+.night .gallery > small {
+  text-align: center;
+  color: #c4c4d0;
+}
+.night .personGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0 16px;
+}
+.night .person {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ffffff06;
+  border: 1px solid #ffffff20;
+  margin: 0;
+  padding: 0 0 16px;
+  text-align: left;
+  transition: border-color 0.2s;
+}
+.night .person:hover,
+.night .person:focus-within {
+  border-color: var(--tint);
+  text-decoration: none;
+}
+.person img {
+  width: 100%;
+  height: clamp(170px, 35vh, 350px);
+  object-fit: cover;
+  object-position: 50% 23%;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.night .caption {
+  position: relative;
+  margin: -36px 16px 5px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.caption strong {
+  font:
+    26px Georgia,
+    serif;
+  color: white;
+  text-shadow: 0 1px 8px #000;
+}
+.caption span {
+  color: var(--tint);
+  font-size: 12px;
+  text-shadow: 0 1px 5px #000;
+}
+.night .person small,
+.night .person p,
+.night .enter {
+  padding: 0 16px;
+}
+.night .person p {
+  margin: 14px 0 18px;
+  line-height: 1.65;
+  color: #ede9eb;
+}
+.night .enter {
+  color: var(--tint);
+  margin-top: auto;
+  justify-content: space-between;
+}
+.night .modes [aria-pressed="true"] {
+  color: var(--peach);
+  background: color-mix(in srgb, var(--peach) 10%, transparent);
+  border-color: color-mix(in srgb, var(--peach) 45%, transparent);
+}
+.night .user p {
+  background: color-mix(in srgb, var(--peach) 22%, #251f2b);
+}
+@media (max-width: 900px) {
+  .night .personGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .night .gallery {
+    padding: 12px;
+  }
+  .night .gallery h1 {
+    font-size: 23px;
+    margin: 5px 0;
+  }
+  .night .gallery > p {
+    font-size: 13px;
+  }
+  .person img {
+    height: clamp(118px, 18dvh, 200px);
+  }
+  .night .personActions {
+    padding: 0 9px;
+  }
+  .night .person small,
+  .night .person p,
+  .night .enter {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .night .caption {
+    margin: -24px 9px 3px;
+  }
+  .caption strong {
+    font-size: 20px;
+  }
+  .caption span {
+    font-size: 11px;
+  }
+  .night .person p {
+    margin: 7px 0 9px;
+    line-height: 1.45;
+  }
+  .night .person {
+    padding-bottom: 9px;
+  }
+  .night button.switcher {
+    font-size: 12px;
+    margin: 0;
+    padding: 5px 9px;
+    background: #171926b0;
+  }
+  .night header {
+    gap: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .night header small {
+    display: none;
+  }
+  .night .galleryTop {
+    font-size: 16px;
+  }
+}
+.night:has([data-expression="alternate"]) {
+  --portrait: var(--reaction) !important;
+}
+.night aside {
+  transition: background-image 0.45s ease;
+}
+.night .tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.night .user .tools {
+  justify-content: flex-end;
+}
+.night .tools button,
+.night button.speak,
+.night button.feedback {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 12px;
+  gap: 5px;
+  color: #c0c5d3;
+  width: auto;
+}
+.night .tools svg,
+.night .speak svg {
+  width: 14px;
+  height: 14px;
+}
+.night button.feedback {
+  display: inline;
+  color: var(--peach);
+}
+.night form button.mic {
+  background: transparent;
+  color: var(--peach);
+  width: 30px;
+}
+.night dialog {
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.night textarea.fact,
+.night article,
+.night fieldset {
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 14px;
+  background: #10152255;
+  width: 100%;
+}
+.night textarea.fact {
+  min-height: 120px;
+  resize: vertical;
+}
+.night article p {
+  margin: 10px 0;
+}
+.night .paper {
+  color: #48342c;
+  background: linear-gradient(115deg, #fff5df, #ffdfc4);
+  padding: 24px;
+  font:
+    17px / 2 Georgia,
+    "Yu Mincho",
+    serif;
+}
+.night .paper small {
+  color: #845634;
+}
+.night .survey button[aria-pressed="true"] {
+  background: #ffffff17;
+  border-radius: 14px;
+  color: var(--peach);
+}
+.night .returning {
+  color: var(--peach);
+}
+.night button:focus-visible,
+.night textarea.fact:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .night .actions button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .night .actions svg {
+    width: 15px;
+  }
+  .night .feed > div:not(.hello) > div {
+    max-width: 87%;
+  }
+  .night .user .tools {
+    gap: 10px;
+  }
+  .night form {
+    gap: 4px;
+  }
+  .night dialog:not(.gallery) {
+    padding: 22px;
+  }
+  .night .tools button {
+    min-height: 34px;
+  }
+}
+.night .tools {
+  border: 0;
+  background: none;
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.night form {
+  position: relative;
+}
+.night .mic[aria-pressed="true"] {
+  background: #773536;
+  color: white;
+}
+.night .recordState {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #3f4053;
+  color: white;
+}
+.night .feed {
+  overscroll-behavior: contain;
+}
+.night .feed .user .pin,
+.night .feed .assistant .pin {
+  margin: 0;
+}
+@media (max-width: 380px) {
+  .night .modes button {
+    font-size: 11px;
+  }
+  .night .actions button {
+    font-size: 11px;
+  }
+  .night .tools {
+    gap: 6px;
+  }
+}
+.night .bond {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #ffffff1c;
+  background: #171c2c75;
+  font-size: 14px;
+}
+.night .bond summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--peach);
+}
+.night .bond summary::after {
+  content: "＋";
+  float: right;
+}
+.night .bond[open] summary::after {
+  content: "−";
+}
+.night .bond small {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.night .bond label {
+  display: block;
+  margin-top: 14px;
+}
+.night .bond input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.night .bond input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  accent-color: var(--peach);
+  vertical-align: middle;
+}
+.night .bond button {
+  font-size: 13px;
+  min-height: 36px;
+}
+.night .modes button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.night .feed details summary {
+  list-style: none;
+  cursor: pointer;
+  color: #b8bfd4;
+  font-size: 16px;
+  line-height: 26px;
+  padding: 0 10px;
+}
+.night .feed .user details summary {
+  text-align: right;
+}
+.night .feed details[open] summary {
+  color: var(--peach);
+}
+.night .hello h2 {
+  overflow-wrap: anywhere;
+}
+.night .hello button.thread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px auto;
+  font-size: 13px;
+  color: var(--peach);
+}
+.night .thread svg {
+  width: 16px;
+}
+.night .preferences label {
+  background: transparent;
+  padding: 0;
+}
+
+/* Returning home: a private, glanceable view of each companion. */
+.night .companionHome {
+  max-width: 840px;
+  width: 100%;
+  margin: auto;
+  padding: 26px 30px 34px;
+  color: #f8f2e9;
+}
+.night .homeIntro { margin: 32px 0 22px; }
+.night .homeIntro h1 { font-size: clamp(28px, 4.2vw, 42px); }
+.night .homeIntro p { color: var(--muted); margin: 8px 0 0; }
+.night .homeFeature {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
+  border: 1px solid #ffffff26;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(120deg, #ffffff09, #ffffff03);
+  min-height: 270px;
+}
+.homePortrait { position: relative; overflow: hidden; min-height: 265px; }
+.homePortrait img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; }
+.night .homeFeatureBody { display: flex; flex-direction: column; align-items: flex-start; padding: 29px; gap: 10px; justify-content: center; }
+.night .homeFeatureBody h2 { font-size: clamp(27px, 3.5vw, 38px); line-height: 1.15; color: var(--home-accent); }
+.night .homeFeatureBody p { margin: 0; color: var(--muted); }
+.night .homeStatus { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 12px; margin: 2px 0 10px; }
+.homeStatus span:first-child { color: var(--home-accent); }
+.homeStatus span:last-child { color: var(--muted); }
+.night button.homePrimary {
+  min-height: 48px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--home-accent) 58%, transparent);
+  border-radius: 12px;
+  background: var(--home-accent);
+  color: #151724;
+  font-weight: 600;
+  justify-content: space-between;
+}
+.night .homeActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.night .homeActions button { padding: 14px; border: 1px solid #ffffff1d; border-radius: 14px; background: #ffffff06; min-height: 104px; flex-wrap: wrap; text-align: left; justify-content: flex-start; align-content: center; }
+.night .homeActions button strong { flex: 1 1 100%; font-weight: 500; }
+.night .homeActions button span { color: var(--muted); font-size: 12px; }
+.night .homeActions button svg:last-child { margin-left: auto; }
+.night .homeActions button.promiseDue { border-color: var(--peach); color: var(--peach); }
+.night .homeOtherHeader { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 30px 0 12px; }
+.night .homeOtherHeader h2 { font-size: 18px; }
+.night .homeOtherHeader button { color: var(--peach); min-height: 44px; }
+.night .homeOthers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.night button.homeOther { border: 1px solid #ffffff20; background: #ffffff06; border-radius: 14px; padding: 9px; min-height: 80px; text-align: left; justify-content: flex-start; }
+.night .homeOther img { border-radius: 9px; height: 72px; width: 56px; object-fit: cover; object-position: top center; flex: none; }
+.night .homeOther span { min-width: 0; flex: 1; }
+.night .homeOther strong { display: block; }
+.night .homeOther small { font-size: 11px; overflow-wrap: anywhere; }
+.night .homePrivacy { margin-top: 16px; }
+.night .voiceSettings { border-top: 1px solid #ffffff20; padding: 10px 0; margin-top: 22px; }
+.night .voiceSettings summary { list-style: none; display: flex; gap: 8px; align-items: center; cursor: pointer; color: var(--muted); min-height: 42px; }
+.night .voiceSettings summary span { margin-left: auto; color: var(--peach); }
+.night .voiceSettings p { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 12px; color: var(--muted); background: transparent; padding: 0; }
+.night button.voiceToggle { color: var(--peach); width: 100%; border: 1px solid #ffffff26; border-radius: 8px; min-height: 44px; }
+.night .voiceProviderLabel { font-size: 10px; padding: 0; margin-left: 3px; }
+.night .homeLink { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ffffff20; flex: none; }
+.night .homeLink svg { width: 18px; height: 18px; }
+@media (max-width: 600px) {
+  .night .companionHome { padding: 16px 14px 24px; }
+  .night .homeIntro { margin: 22px 0 16px; }
+  .night .homeFeature { grid-template-columns: 38% minmax(0,1fr); min-height: 220px; border-radius: 17px; }
+  .homePortrait { min-height: 220px; }
+  .night .homeFeatureBody { padding: 14px 12px; gap: 7px; }
+  .night .homeFeatureBody p { font-size: 12px; }
+  .night .homeStatus { margin: 0 0 6px; gap: 5px; }
+  .night button.homePrimary { padding: 7px; min-height: 44px; font-size: 13px; gap: 5px; }
+  .night .homeActions { grid-template-columns: 1fr; gap: 7px; }
+  .night .homeActions button { min-height: 56px; padding: 10px 12px; }
+  .night .homeActions button strong { flex: 1; }
+  .night .homeOthers { grid-template-columns: 1fr; gap: 7px; }
+  .night .homeOther img { width: 50px; height: 56px; }
+  .night button.homeOther { min-height: 66px; }
+  .night .homeOtherHeader { margin: 20px 0 8px; }
+  .night .chatRoom header .homeLink { width: 32px; height: 32px; }
+}
+
+.night .feed .memorySuggestion {
+  margin: 4px 0 0 auto;
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--peach) 38%, transparent);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--peach);
+}.night .scenarioIdeas { width: 100%; margin: 12px 0 2px; }
+.night .scenarioIdeas > small { color: var(--muted); display: block; margin-bottom: 8px; }
+.night .scenarioIdeas .ideas { margin-top: 0; }
+.night .conversationArchive > small { display: block; margin: 8px 0; }
+.night .voiceSettings .voiceToggle { margin: 4px 8px 4px 0; }
+.night .voiceSettings .voiceToggle svg { vertical-align: middle; margin-right: 5px; }
+
+.night .auditionScenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.night .auditionScenes button { color: var(--muted); font-size: 13px; border: 1px solid #ffffff26; border-radius: 999px; padding: 6px 14px; min-height: 36px; }
+.night .auditionScenes button[aria-pressed="true"] { color: var(--peach); border-color: var(--peach); background: #ffffff10; }
