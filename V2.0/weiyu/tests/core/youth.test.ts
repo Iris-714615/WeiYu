@@ -61,3 +61,15 @@ test("周报跨年按周一分隔，不泄露原话、场景与反馈",()=>{
   assert.ok(!/私密|反馈|我的话/.test(report));
   assert.ok(weekly([item],now,false).includes("练习 0 次"));
 });
+import {usage} from "../../src/lib/limits";
+test("切换对话保留用量，十分钟后重置时长，跨日重新计数",()=>{
+  const now=new Date(2026,1,1,10);
+  const old=usage(null,now,5,true);
+  const next=usage(old,new Date(+now+9*60000),0,true);
+  assert.equal(next.start,+now);
+  assert.equal(next.count,7);
+  const rested=usage(next,new Date(+now+19*60000),0);
+  assert.notEqual(rested.start,next.start);
+  assert.equal(rested.count,7);
+  assert.equal(usage(rested,shift(now,1),0).count,0);
+});

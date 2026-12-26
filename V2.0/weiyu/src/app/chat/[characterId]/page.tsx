@@ -1,5 +1,5 @@
 "use client";
-import {useLimit} from "@/lib/limits";
+import {useLimit,noteSend} from "@/lib/limits";
 import {useState,useRef,useEffect} from "react";
 import {useParams,notFound} from "next/navigation";
 import {getCharacterById} from "@/config/characters";
@@ -49,6 +49,8 @@ function Session({id,name}:{id:string;name:string}){
       return;
     }
     if(limit.stop)return;
+    const check=noteSend();
+    if(check.stop){setNotice(check.text);return}
     setNotice("");
     persist([...current.current,message("user",text),message("assistant",local.reply)]);
   }
