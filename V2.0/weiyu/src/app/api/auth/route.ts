@@ -1,7 +1,11 @@
-﻿﻿﻿﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { session } from "@/lib/session";
+export function GET(){
+  return NextResponse.json({user:session()},{headers:{"Cache-Control":"private, no-store"}});
+}
 import { sendWelcomeEmail } from "@/lib/email";
 
 const prisma = new PrismaClient();

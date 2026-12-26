@@ -32,9 +32,8 @@ export default function LoginPage() {
         setError(data?.message || "登录失败，请稍后重试");
         return;
       }
-      localStorage.setItem("weiyu-user", JSON.stringify(data.user));
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      router.replace(redirect && ["/settings","/companion","/memories","/practice","/chat"].includes(redirect) ? redirect : "/discover");
+      location.replace(redirect && ["/settings","/companion","/memories","/practice","/chat"].includes(redirect) ? redirect : "/discover");
     } catch {
       setError("网络连接失败，请检查网络后重试");
     } finally {

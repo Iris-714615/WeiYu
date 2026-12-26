@@ -53,8 +53,7 @@ export default function Register() {
       const data = await response.json();
 
       if (data.success) {
-        localStorage.setItem("weiyu-user", JSON.stringify(data.user));
-        router.push("/discover");
+        location.replace("/discover");
       } else {
         setError(data.message || "注册失败");
       }

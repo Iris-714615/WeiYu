@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import {session} from "@/lib/session";
+import {IdentityProvider} from "@/components/Account";
 
 export const metadata: Metadata = {
   title: "未语青少年版｜表达练习场",
@@ -29,7 +31,7 @@ export default function RootLayout({
       <body className="bg-ios-bg text-ios-text antialiased min-h-dvh">
         {/* 手机框架容器：移动端全宽，桌面端居中 */}
         <div className="mx-auto max-w-mobile min-h-dvh relative shadow-lg">
-          {children}
+          <IdentityProvider user={session()}>{children}</IdentityProvider>
         </div>
       </body>
     </html>

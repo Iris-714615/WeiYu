@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useState, useEffect } from "react";
+import {useAccount} from "@/components/Account";
+import { type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
@@ -76,19 +77,7 @@ export function GlassHeader({
   showAuth = false,
 }: GlassHeaderProps) {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("weiyu-user");
-    if (stored) {
-      try {
-        setUser(JSON.parse(stored));
-      } catch {
-        setUser(null);
-      }
-    }
-  }, []);
-
+  const user=useAccount();
   const handleBack = () => {
     if (onBack) {
       onBack();
@@ -107,18 +96,15 @@ export function GlassHeader({
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/auth", {
+      const res=await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "logout" }),
       });
-      localStorage.removeItem("weiyu-user");
-      setUser(null);
-      router.push("/discover");
+      if(!res.ok || !(await res.json()).success)throw Error();
+      location.replace("/discover");
     } catch {
-      localStorage.removeItem("weiyu-user");
-      setUser(null);
-      router.push("/discover");
+      window.alert("退出失败，请检查网络后重试。");
     }
   };
 
@@ -128,7 +114,7 @@ export function GlassHeader({
     if (user) {
       return (
         <div className="flex items-center gap-3">
-          <span className="text-sm text-ios-text/70">{user.username}</span>
+          <span className="max-w-20 truncate text-sm text-ios-text/70">{user.username}</span>
           <button
             onClick={handleLogout}
             className="text-xs text-ios-accent px-2 py-1 rounded-full bg-ios-accent/10 hover:bg-ios-accent/20 transition-colors"

@@ -32,6 +32,6 @@ export default function Settings(){
     </details>
     <button className="block w-full p-3 text-red-800" onClick={logout}>退出登录</button>
     {error&&<p role="alert">{error}</p>}
-    <p className="text-center text-xs">未语青少年版 v2.1.0</p><TabBar/>
+    <p className="text-center text-xs">未语青少年版 v2.1.1</p><TabBar/>
   </main>;
 }
