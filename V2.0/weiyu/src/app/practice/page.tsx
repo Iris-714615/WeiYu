@@ -12,7 +12,7 @@ import {classifyYouthRisk} from "@/lib/youth-safety";
 import {exercise,modeFrom,options} from "@/lib/workshop";
 
 const people=["同学","家长","老师"];
-const feelings=["委屈","紧张","失落","生气","困惑","开心"];
+const feelings=["委屈","紧张","失落","生气","困惑","开心","担心","孤单","失望","平静"];
 const needs=["先听我说完","给我一点时间","一起想想办法","下次先问问我","给我一个提示"];
 const prompts=[
   "找一位信任的人，说一件今天让你开心的小事。",
@@ -42,6 +42,7 @@ export default function PracticePage(){
   const [draft,write]=useState("");
   const [sample,show]=useState("");
   const [person,who]=useState("同学");
+  const [strength,rate]=useState(3);
   const [feeling,feel]=useState("委屈");
   const [need,want]=useState("先听我说完");
   const [edited,revise]=useState<Record<string,string>>({});
@@ -81,7 +82,7 @@ export default function PracticePage(){
   const dayIndex=Number(stats.today.slice(-2))%prompts.length;
   const text=rest?"慢慢呼一口气。想一件可以留给明天的事，在心里说“今天先到这里”。把屏幕放下，准备休息。":prompts[dayIndex];
   const lines=mode==="emotion"?[
-    {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我感到"+feeling+"，希望你能"+need+"。"}
+    {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我现在"+(strength>3?"很":strength<3?"有一点":"感到")+feeling+"，希望"+(person==="老师"?"您":"你")+"能"+need+"。"}
   ]:result.lines;
   return <main className="min-h-dvh px-4 pt-8 pb-28 space-y-4 bg-[#fff9f6]">
     <div className="flex items-center justify-between"><h1 className="font-bold text-3xl">表达练习场</h1><a href="/practice/scenes" className="text-sm text-rose-900 py-2">场景库 →</a></div>
@@ -106,6 +107,12 @@ export default function PracticePage(){
         </div>
         {!role&&<>
           <Choices title="这时的感受" values={feelings} value={feeling} onPick={v=>{reset();feel(v);}}/>
+          {mode==="emotion"&&<div className="mt-5 rounded-2xl p-4 bg-teal-50">
+            <label className="text-sm font-semibold">现在有多{feeling}？ {strength} / 5
+              <input className="w-full my-3 accent-teal-800" type="range" min={1} max={5} value={strength} onChange={e=>{reset();rate(Number(e.target.value))}}/>
+            </label>
+            <p className="text-sm leading-6">{strength>=4&&feeling!=="开心"&&feeling!=="平静"?"感觉很强烈时，可以先踩稳地面，慢慢呼气。等准备好再开口。":"不用急着改变这种感受。你最希望对方做哪件小事？"}</p>
+          </div>}
           <Choices title="我希望对方…" values={Array.from(new Set([need,...needs]))} value={need} onPick={v=>{reset();want(v);}}/>
         </>}
         {!generated&&!risk&&<button className={action} disabled={!result.lines.length&&!result.risk.requiresHumanSupport} onClick={()=>set(true)}>
