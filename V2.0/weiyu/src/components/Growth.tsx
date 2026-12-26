@@ -55,7 +55,7 @@ export function Growth() {
                   style={{ height: n ? Math.max(5, (n * 40) / Math.max(...stats.days)) : 2 }}
                 />
               </div>
-              <span>{i === 6 ? "今天" : i === 5 ? "昨天" : 6 - i + "天前"}</span>
+              <span className="text-center">{i === 6 ? "今天" : i === 5 ? "昨天" : 6 - i + "天前"}</span>
             </div>
           ))}
         </div>

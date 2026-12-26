@@ -1,6 +1,6 @@
 /**
  * LLM API 中间层
- * 
+ *
  * 密钥从服务器端获取，永远不会出现在浏览器里
  * 前端只请求自己的 API Route，不直接碰第三方接口
  */
@@ -34,7 +34,7 @@ export function isApiConfigured(): boolean {
 
 /**
  * 调用 OpenAI Chat API
- * 
+ *
  * @param messages - 对话消息数组
  * @param options - 可选配置
  * @returns AI 回复内容
@@ -63,7 +63,7 @@ export async function chatCompletion(
 
 /**
  * 流式调用 OpenAI Chat API
- * 
+ *
  * @param messages - 对话消息数组
  * @param options - 可选配置
  * @returns 流式回复

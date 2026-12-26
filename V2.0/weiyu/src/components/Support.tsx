@@ -42,7 +42,7 @@ export function Support({ urgent = false, level }: { urgent?: boolean; level?: s
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(words);
-            set("已复制，请发给你信任的" + adult);
+            set("已复制，请发给" + adult);
           } catch {
             set("可以直接把这句话给大人看");
           }

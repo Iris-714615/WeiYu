@@ -117,7 +117,7 @@ export function GlassHeader({
           <span className="max-w-20 truncate text-sm text-ios-text/70">{user.username}</span>
           <button
             onClick={handleLogout}
-            className="text-xs text-ios-accent px-2 py-1 rounded-full bg-ios-accent/10 hover:bg-ios-accent/20 transition-colors"
+            className="text-sm min-h-9 text-rose-900 px-3 py-1 rounded-full bg-ios-accent/10 hover:bg-ios-accent/20 transition-colors"
           >
             退出
           </button>
@@ -129,13 +129,13 @@ export function GlassHeader({
       <div className="flex items-center gap-2">
         <button
           onClick={handleLogin}
-          className="text-xs text-ios-text/70 hover:text-ios-text transition-colors"
+          className="min-h-10 px-1 text-sm text-stone-700 hover:text-ios-text transition-colors"
         >
           登录
         </button>
         <button
           onClick={handleRegister}
-          className="text-xs text-ios-accent px-2 py-1 rounded-full bg-ios-accent/10 hover:bg-ios-accent/20 transition-colors"
+          className="text-sm min-h-9 text-rose-900 px-3 py-1 rounded-full bg-ios-accent/10 hover:bg-ios-accent/20 transition-colors"
         >
           注册
         </button>

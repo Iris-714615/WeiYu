@@ -85,11 +85,11 @@ export async function validateCredentials(username: string, password: string): P
     where: { username },
     select: { id: true, username: true, email: true, nickname: true, passwordHash: true },
   });
-  
+
   if (!user) return null;
-  
+
   const isValid = await verifyPassword(password, user.passwordHash);
   if (!isValid) return null;
-  
+
   return { id: user.id, username: user.username, email: user.email, nickname: user.nickname };
 }

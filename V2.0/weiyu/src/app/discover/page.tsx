@@ -11,14 +11,14 @@ import { Support } from "@/components/Support";
 function Landscape() {
   return (
     <svg
-      className="absolute right-0 bottom-0 w-full sm:w-[66%]"
+      className="absolute right-0 bottom-0 w-full overflow-visible sm:w-[66%]"
       viewBox="0 0 440 204"
       fill="none"
       aria-hidden="true"
     >
       <circle cx="369" cy="81" r="56" fill="#fff2c8" />
-      <path d="M0 176Q84 132 194 172T440 122V204H0Z" fill="#efb6a3" />
-      <path d="M0 193Q85 163 175 186T440 139V204H0Z" fill="#ce7980" />
+      <path d="M-96 210Q-42 198 0 176Q84 132 194 172T440 122V210H-96Z" fill="#efb6a3" />
+      <path d="M-56 211Q-34 205 0 193Q85 163 175 186T440 139V211H-56Z" fill="#ce7980" />
       <path
         d="M140 199C289 190 300 118 254 123S265 195 369 62"
         stroke="#983f58"
@@ -90,8 +90,8 @@ export default function Discover() {
             className="flex items-center justify-between gap-3 rounded-2xl border border-[#f2ded8] bg-white p-4"
           >
             <div>
-              <p className="font-bold">本周练习 {stats.week} 次</p>
-              <p className="mt-1 text-xs text-stone-600">最近七天 · 从左到右</p>
+              <p className="font-bold">近七天练习 {stats.last7} 次</p>
+              <p className="mt-1 text-xs text-stone-600">查看我的成长 →</p>
             </div>
             <div
               className="flex h-10 gap-1.5 items-end"

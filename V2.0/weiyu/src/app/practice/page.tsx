@@ -11,12 +11,13 @@ import { useProgress, finish, reflect, outcomes, type Mode } from "@/lib/progres
 import { highestRisk } from "@/lib/youth-safety";
 import { exercise, modeFrom, options } from "@/lib/workshop";
 
-const people = ["同学", "家长", "老师"];
-const feelings = ["委屈", "紧张", "失落", "生气", "困惑", "开心", "担心", "孤单", "失望", "平静"];
-const needs = ["先听我说完", "给我一点时间", "一起想想办法", "下次先问问我", "给我一个提示"];
 import { Bedtime } from "@/components/Bedtime";
 import { Daily } from "@/components/Daily";
 import { responseTo } from "@/lib/rehearsal";
+const people = ["同学", "家长", "老师"];
+const feelings = ["委屈", "紧张", "失落", "生气", "困惑", "开心", "担心", "孤单", "失望", "平静"];
+const needs = ["先听我说完", "给我一点时间", "一起想想办法", "下次先问问我", "给我一个提示"];
+
 function Choices({
   title,
   values,

@@ -80,8 +80,8 @@ export async function sendDailyLoveLetter(toEmail: string, userName: string, con
             </p>
           </div>
           <div style="text-align: center; margin-top: 20px;">
-            <a 
-              href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}" 
+            <a
+              href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}"
               style="display: inline-block; padding: 12px 24px; background: #7C6CFF; color: white; text-decoration: none; border-radius: 8px; font-weight: 500;"
             >
               来和我聊聊吧

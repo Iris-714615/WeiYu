@@ -1,9 +1,9 @@
 import { classifyYouthRisk } from "./youth-safety";
 
 export const options = [
-  ["expression", "说清楚一件事", "换三种说法，选一句像自己的"],
+  ["expression", "说清楚一件事", "换三种说法，选一句"],
   ["emotion", "整理情绪", "从感受找到真正的需要"],
-  ["roleplay", "演练沟通", "跟同学、家长或老师练一回"],
+  ["roleplay", "演练沟通", "模拟对话，练习接话"],
   ["daily", "今日一小步", "在生活中试一句"],
   ["rest", "睡前放下", "让今天停在这里"],
 ] as const;
