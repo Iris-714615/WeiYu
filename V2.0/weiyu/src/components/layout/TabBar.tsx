@@ -109,7 +109,10 @@ export function TabBar() {
   if (isChatDetail) return null;
 
   return (
-    <nav aria-label="主要导航" className="glass-tab safe-bottom fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[820px]">
+    <nav
+      aria-label="主要导航"
+      className="glass-tab safe-bottom fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[820px]"
+    >
       <div className="flex items-center justify-around h-[60px] px-1">
         {TABS.map((tab) => {
           const isActive = pathname === tab.path || pathname.startsWith(tab.path + "/");
@@ -117,7 +120,7 @@ export function TabBar() {
 
           return (
             <button
-              aria-current={isActive?"page":undefined}
+              aria-current={isActive ? "page" : undefined}
               key={tab.path}
               onClick={() => router.push(tab.path)}
               className="relative flex flex-col items-center justify-center flex-1 h-full -mt-0.5"
@@ -132,14 +135,8 @@ export function TabBar() {
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
                     className="flex flex-col items-center"
                   >
-                    <Icon
-                      className="text-ios-accent"
-                      width={24}
-                      height={24}
-                    />
-                    <span className="text-xs font-medium text-ios-accent mt-0.5">
-                      {tab.label}
-                    </span>
+                    <Icon className="text-ios-accent" width={24} height={24} />
+                    <span className="text-xs font-medium text-ios-accent mt-0.5">{tab.label}</span>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -150,14 +147,8 @@ export function TabBar() {
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
                     className="flex flex-col items-center"
                   >
-                    <Icon
-                      className="text-stone-600"
-                      width={24}
-                      height={24}
-                    />
-                    <span className="text-xs font-medium text-stone-600 mt-0.5">
-                      {tab.label}
-                    </span>
+                    <Icon className="text-stone-600" width={24} height={24} />
+                    <span className="text-xs font-medium text-stone-600 mt-0.5">{tab.label}</span>
                   </motion.div>
                 )}
               </AnimatePresence>

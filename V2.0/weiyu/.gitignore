@@ -36,6 +36,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel-data/
+.vercel-cache/
+.prisma-cache/
+.env.*
+!.env.example
 
 # prisma
 prisma/migrations/

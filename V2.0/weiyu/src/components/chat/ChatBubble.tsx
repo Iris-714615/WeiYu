@@ -42,9 +42,7 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
         transition={{ duration: 0.3 }}
         className="flex justify-center px-4 my-1.5"
       >
-        <span className="text-[11px] text-stone-600 text-center px-3 py-1">
-          {message.content}
-        </span>
+        <span className="text-[11px] text-stone-600 text-center px-3 py-1">{message.content}</span>
       </motion.div>
     );
   }
@@ -67,10 +65,7 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
         damping: 28,
         delay: isLast ? 0.05 : 0,
       }}
-      className={cn(
-        "flex px-4 my-[4px]",
-        isUser ? "justify-end" : "justify-start"
-      )}
+      className={cn("flex px-4 my-[4px]", isUser ? "justify-end" : "justify-start")}
     >
       <div className={cn("flex flex-col max-w-[80%]", isUser ? "items-end" : "items-start")}>
         {/* 气泡 */}
@@ -79,7 +74,7 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
             "relative px-3.5 py-2.5 text-[17px] leading-[1.4] break-words",
             isUser
               ? "bg-ios-accent/30 backdrop-blur-xl rounded-[18px] rounded-br-[6px] text-ios-text"
-              : "bg-ios-text/[0.06] backdrop-blur-xl rounded-[18px] rounded-bl-[6px] text-ios-text"
+              : "bg-ios-text/[0.06] backdrop-blur-xl rounded-[18px] rounded-bl-[6px] text-ios-text",
           )}
         >
           {message.content}
@@ -93,9 +88,9 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
               onClick={() => onSave(message)}
               className="text-[11px] text-ios-accent/70 hover:text-ios-accent transition-colors"
               aria-pressed={!!message.memory}
-              aria-label={message.memory?"取消收藏这条消息":"收藏这条消息"}
+              aria-label={message.memory ? "取消收藏这条消息" : "收藏这条消息"}
             >
-              {message.memory?"取消收藏":"收藏"}
+              {message.memory ? "取消收藏" : "收藏"}
             </button>
           )}
         </div>

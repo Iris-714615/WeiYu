@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MemoryCard, type MemoryItem } from "@/components/cards/MemoryCard";
 import { TabBar } from "@/components/layout/TabBar";
-import { getSavedMemories,readChatState,writeChatState } from "@/lib/chat-storage";
+import { getSavedMemories, readChatState, writeChatState } from "@/lib/chat-storage";
 
 // ─── 记忆页 ───
 
@@ -35,13 +35,9 @@ export default function MemoriesPage() {
         transition={{ type: "spring", stiffness: 250, damping: 28 }}
         className="px-5 pt-12 pb-2"
       >
-        <h1 className="text-[34px] font-bold tracking-[0.37px] text-ios-text">
-          记忆碎片
-        </h1>
+        <h1 className="text-[34px] font-bold tracking-[0.37px] text-ios-text">记忆碎片</h1>
         <p className="text-[15px] text-stone-600 mt-1">
-          {memories.length > 0
-            ? `${memories.length} 条被珍藏的片段`
-            : "收藏你珍贵的聊天片段"}
+          {memories.length > 0 ? `${memories.length} 条被珍藏的片段` : "收藏你珍贵的聊天片段"}
         </p>
       </motion.div>
 
@@ -80,11 +76,26 @@ export default function MemoriesPage() {
             <div className="absolute left-[62px] top-0 bottom-0 w-[0.5px] bg-ios-text/[0.06]" />
 
             {memories.map((memory, index) => (
-              <MemoryCard key={memory.characterId+"-"+memory.id} memory={memory} index={index} remove={()=>{
-                const id=memory.characterId;
-                const state=id&&readChatState(id);
-                if(!id||!state||!writeChatState(id,{...state,messages:state.messages.map(m=>m.id===memory.id?{...m,memory:false}:m)}))alert("未能取消收藏，请刷新后重试。");
-              }} />
+              <MemoryCard
+                key={memory.characterId + "-" + memory.id}
+                memory={memory}
+                index={index}
+                remove={() => {
+                  const id = memory.characterId;
+                  const state = id && readChatState(id);
+                  if (
+                    !id ||
+                    !state ||
+                    !writeChatState(id, {
+                      ...state,
+                      messages: state.messages.map((m) =>
+                        m.id === memory.id ? { ...m, memory: false } : m,
+                      ),
+                    })
+                  )
+                    alert("未能取消收藏，请刷新后重试。");
+                }}
+              />
             ))}
           </div>
         )}

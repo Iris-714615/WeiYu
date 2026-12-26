@@ -1,9 +1,4 @@
-/**
- * Middleware - 认证中间件
- *
- * 检查用户登录状态，实现登录状态差异化体验。
- * 未登录可以"看"，登录了才能"用"。
- */
+// 本机练习允许游客访问，其他路径需校验会话。
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose/jwt/verify";
@@ -48,8 +43,11 @@ export async function middleware(request: NextRequest) {
 
   try {
     if (JWT_SECRET.length < 32) throw new Error();
-    const {payload}=await jwtVerify(token.value,new TextEncoder().encode(JWT_SECRET),{algorithms:["HS256"],requiredClaims:["exp","userId"]});
-    if(typeof payload.userId!=="string" || !payload.userId) throw new Error();
+    const { payload } = await jwtVerify(token.value, new TextEncoder().encode(JWT_SECRET), {
+      algorithms: ["HS256"],
+      requiredClaims: ["exp", "userId"],
+    });
+    if (typeof payload.userId !== "string" || !payload.userId) throw new Error();
     return NextResponse.next();
   } catch {
     const url = new URL("/auth/login", request.url);

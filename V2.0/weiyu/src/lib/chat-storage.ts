@@ -1,4 +1,4 @@
-import {device} from "./device";
+import { device } from "./device";
 import type { MemoryItem } from "@/components/cards/MemoryCard";
 
 export interface StoredChatMessage {
@@ -30,9 +30,11 @@ export function readChatState(characterId: string): StoredChatState | null {
         (message): message is StoredChatMessage =>
           Boolean(message) &&
           typeof message === "object" &&
-          typeof message.id === "string" && typeof message.createdAt === "string" && Number.isFinite(Date.parse(message.createdAt)) &&
+          typeof message.id === "string" &&
+          typeof message.createdAt === "string" &&
+          Number.isFinite(Date.parse(message.createdAt)) &&
           typeof message.content === "string" &&
-          (message.role === "user" || message.role === "assistant" || message.role === "system")
+          (message.role === "user" || message.role === "assistant" || message.role === "system"),
       ),
       relation: parsed.relation,
       greetingSent: parsed.greetingSent,

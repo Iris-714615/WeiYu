@@ -99,13 +99,16 @@ export function ChatInput({ onSend, quickReplies = [], disabled = false }: ChatI
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
-            aria-label="聊天内容" placeholder="想练习哪句话？"
+            aria-label="聊天内容"
+            placeholder="想练习哪句话？"
             maxLength={500}
             disabled={disabled}
             className="w-full h-[40px] px-4 text-[17px] text-ios-text bg-ios-text/[0.08] rounded-[20px] border border-ios-text/[0.06] placeholder:text-ios-text/25 focus:outline-none focus:border-ios-text/[0.14] focus:bg-ios-text/[0.1] transition-all disabled:opacity-50"
           />
           {text.length > 450 && (
-            <span className="absolute right-3 -top-5 text-[10px] text-ios-text/40">{text.length}/500</span>
+            <span className="absolute right-3 -top-5 text-[10px] text-ios-text/40">
+              {text.length}/500
+            </span>
           )}
         </div>
 
@@ -117,17 +120,13 @@ export function ChatInput({ onSend, quickReplies = [], disabled = false }: ChatI
           whileTap={{ scale: 0.92 }}
           animate={{
             scale: hasText ? 1 : 0.95,
-            backgroundColor: hasText
-              ? "rgba(144,46,78,1)"
-              : "rgba(255,255,255,0.06)",
-            boxShadow: hasText
-              ? "0 0 16px rgba(124,108,255,0.4)"
-              : "0 0 0px rgba(124,108,255,0)",
+            backgroundColor: hasText ? "rgba(144,46,78,1)" : "rgba(255,255,255,0.06)",
+            boxShadow: hasText ? "0 0 16px rgba(124,108,255,0.4)" : "0 0 0px rgba(124,108,255,0)",
           }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
           className={cn(
             "w-[40px] h-[40px] rounded-full flex items-center justify-center flex-shrink-0",
-            hasText ? "text-white" : "text-ios-text/20"
+            hasText ? "text-white" : "text-ios-text/20",
           )}
         >
           <SendArrow />

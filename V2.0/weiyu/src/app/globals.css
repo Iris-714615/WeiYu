@@ -5,14 +5,14 @@
 /* ─── 浅粉爱心风格 ─── */
 
 :root {
-  --bg-primary: #FFF0F3;
+  --bg-primary: #fff0f3;
   --card-bg: rgba(255, 255, 255, 0.78);
   --border-subtle: rgba(200, 150, 160, 0.15);
   --border-strong: rgba(200, 150, 160, 0.25);
-  --text-primary: #3D1F2C;
+  --text-primary: #3d1f2c;
   --text-secondary: rgba(61, 31, 44, 0.55);
   --text-tertiary: rgba(61, 31, 44, 0.3);
-  --accent: #FF6B8A;
+  --accent: #ff6b8a;
   --bubble-user: rgba(255, 107, 138, 0.18);
   --bubble-ai: rgba(255, 240, 243, 0.92);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -38,8 +38,9 @@ body {
   padding: 0;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial,
+    sans-serif;
   font-size: 17px;
   line-height: 1.47;
   min-height: 100dvh;
@@ -48,14 +49,29 @@ body {
   position: relative;
 }
 
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(61,31,44,0.1); border-radius: 4px; }
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(61, 31, 44, 0.1);
+  border-radius: 4px;
+}
 
-.hide-scrollbar::-webkit-scrollbar { display: none; }
-.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
-::selection { background: rgba(255,107,138,0.2); color: var(--text-primary); }
+::selection {
+  background: rgba(255, 107, 138, 0.2);
+  color: var(--text-primary);
+}
 
 /* ─── 毛玻璃 (浅粉版) ─── */
 @layer components {
@@ -69,7 +85,7 @@ body {
     -webkit-backdrop-filter: blur(40px);
     border: 1px solid rgba(200, 150, 160, 0.15);
     border-radius: 16px;
-    box-shadow: 0 2px 20px rgba(255,107,138,0.04);
+    box-shadow: 0 2px 20px rgba(255, 107, 138, 0.04);
   }
   .glass-nav {
     background: rgba(255, 245, 247, 0.88);
@@ -83,54 +99,171 @@ body {
     -webkit-backdrop-filter: blur(40px);
     border-top: 0.5px solid rgba(200, 150, 160, 0.12);
   }
-  .send-glow { box-shadow: 0 0 16px rgba(255,107,138,0.35); }
+  .send-glow {
+    box-shadow: 0 0 16px rgba(255, 107, 138, 0.35);
+  }
 }
 
 /* ─── 动画 ─── */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes typingDot { 0%,60%,100% { opacity:0.3;transform:scale(0.8); } 30% { opacity:1;transform:scale(1); } }
-@keyframes glowBreath { 0%,100% { opacity:0.4;transform:scale(0.96); } 50% { opacity:0.8;transform:scale(1.04); } }
-@keyframes onlinePulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,107,138,0.3); } 50% { box-shadow:0 0 0 6px rgba(255,107,138,0); } }
-@keyframes float { 0%,100% { transform:translateY(0px); } 50% { transform:translateY(-10px); } }
-@keyframes wavePulse { 0%,100% { opacity:0.3; } 50% { opacity:0.75; } }
-@keyframes msgIn { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
-.msg-enter { animation: msgIn 0.3s ease-out forwards; }
-
-@layer utilities {
-  .text-balance { text-wrap: balance; }
-  .safe-top { padding-top: var(--safe-top); }
-  .safe-bottom { padding-bottom: var(--safe-bottom); }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes typingDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes glowBreath {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.04);
+  }
+}
+@keyframes onlinePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 138, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 107, 138, 0);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes wavePulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.msg-enter {
+  animation: msgIn 0.3s ease-out forwards;
 }
 
-:focus-visible { outline: 3px solid #963756; outline-offset: 3px; }
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .safe-top {
+    padding-top: var(--safe-top);
+  }
+  .safe-bottom {
+    padding-bottom: var(--safe-bottom);
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #963756;
+  outline-offset: 3px;
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .app-shell {
   max-width: 820px;
   background: #fff9f6;
-  box-shadow: 0 0 68px rgba(98,49,60,.06);
+  box-shadow: 0 0 68px rgba(98, 49, 60, 0.06);
 }
-body {background: #f6edea}
-.app-shell main {padding-bottom: calc(6rem + var(--safe-bottom))}
-.app-shell .glass-tab {background: rgba(255,251,249,.96)}
-.app-shell :is(button,a,summary,input,textarea,select):focus-visible {
+body {
+  background: #f6edea;
+}
+.app-shell main {
+  padding-bottom: calc(6rem + var(--safe-bottom));
+}
+.app-shell .glass-tab {
+  background: rgba(255, 251, 249, 0.96);
+}
+.app-shell :is(button, a, summary, input, textarea, select):focus-visible {
   outline: 3px solid #783049;
   outline-offset: 3px;
 }
-.app-shell :is(input,textarea)::placeholder {color: #76646b}
-.app-shell :is(button,a,summary,select) {touch-action: manipulation}
-.app-shell button:disabled {cursor: default}
-.app-shell button[aria-pressed],.app-shell summary {min-height: 40px}
-.app-shell summary {align-content:center}
-@media(min-width: 640px){
-  .app-shell > main:not(.library) {max-width:710px;margin:auto;padding-top:3rem}
-  .glass-tab nav {border-radius:20px}
+.app-shell :is(input, textarea)::placeholder {
+  color: #76646b;
 }
-@media(max-width: 380px){
-  .app-shell .glass-nav > div {padding-inline:8px}
-  .app-shell .glass-nav .min-w-\[60px\] {min-width: 26px}
-  .app-shell h1 {font-size:1.55rem}
+.app-shell :is(button, a, summary, select) {
+  touch-action: manipulation;
+}
+.app-shell button:disabled {
+  cursor: default;
+}
+.app-shell button[aria-pressed],
+.app-shell summary {
+  min-height: 40px;
+}
+.app-shell summary {
+  align-content: center;
+}
+@media (min-width: 640px) {
+  .app-shell > main:not(.library) {
+    max-width: 710px;
+    margin: auto;
+    padding-top: 3rem;
+  }
+  nav.glass-tab {
+    border-radius: 20px 20px 0 0;
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .glass-nav > div {
+    padding-inline: 8px;
+  }
+  .app-shell .glass-nav .min-w-\[60px\] {
+    min-width: 26px;
+  }
+  .app-shell h1 {
+    font-size: 1.55rem;
+  }
 }

@@ -3,8 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { session } from "@/lib/session";
-export function GET(){
-  return NextResponse.json({user:session()},{headers:{"Cache-Control":"private, no-store"}});
+export function GET() {
+  return NextResponse.json({ user: session() }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 const prisma = new PrismaClient();
@@ -19,19 +19,16 @@ async function verifyTurnstileToken(token: string): Promise<boolean> {
   }
 
   try {
-    const response = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          secret: TURNSTILE_SECRET_KEY,
-          response: token,
-        }),
-      }
-    );
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        secret: TURNSTILE_SECRET_KEY,
+        response: token,
+      }),
+    });
 
     const data = await response.json();
     return data.success === true;
@@ -48,7 +45,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "无效的操作" }, { status: 400 });
     }
 
-    if (action !== "logout" && JWT_SECRET.length < 32) return NextResponse.json({success:false,message:"登录服务尚未配置"},{status:503});
+    if (action !== "logout" && JWT_SECRET.length < 32)
+      return NextResponse.json({ success: false, message: "登录服务尚未配置" }, { status: 503 });
     if (action === "register") {
       if (typeof username !== "string" || !/^[\w\u4e00-\u9fa5-]{2,20}$/.test(username.trim())) {
         return NextResponse.json({ success: false, message: "用户名需为 2-20 个字符" }, { status: 400 });
@@ -60,29 +58,22 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, message: "密码长度需为 6-72 位" }, { status: 400 });
       }
       if (!turnstileToken && process.env.NODE_ENV === "production") {
-        return NextResponse.json(
-          { success: false, message: "请完成人机验证" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "请完成人机验证" }, { status: 400 });
       }
 
-      const isVerified = turnstileToken ? await verifyTurnstileToken(turnstileToken) : process.env.NODE_ENV !== "production";
+      const isVerified = turnstileToken
+        ? await verifyTurnstileToken(turnstileToken)
+        : process.env.NODE_ENV !== "production";
       if (!isVerified && process.env.NODE_ENV === "production") {
-        return NextResponse.json(
-          { success: false, message: "人机验证失败，请重试" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "人机验证失败，请重试" }, { status: 400 });
       }
 
       const existingUser = await prisma.user.findFirst({
-        where: { OR: [{ username:username.trim() }, { email:email.trim().toLowerCase() }] },
+        where: { OR: [{ username: username.trim() }, { email: email.trim().toLowerCase() }] },
       });
 
       if (existingUser) {
-        return NextResponse.json(
-          { success: false, message: "用户名或邮箱已存在" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "用户名或邮箱已存在" }, { status: 400 });
       }
 
       const passwordHash = await bcrypt.hash(password, 12);
@@ -91,11 +82,9 @@ export async function POST(request: NextRequest) {
         select: { id: true, username: true, email: true, nickname: true },
       });
 
-      const token = jwt.sign(
-        { userId: user.id, username: user.username },
-        JWT_SECRET,
-        { expiresIn: JWT_EXPIRES_IN }
-      );
+      const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, {
+        expiresIn: JWT_EXPIRES_IN,
+      });
 
       const response = NextResponse.json({
         success: true,
@@ -110,11 +99,14 @@ export async function POST(request: NextRequest) {
         sameSite: "lax",
       });
 
-
-
       return response;
     } else if (action === "login") {
-      if (typeof username !== "string" || typeof password !== "string" || !username.trim() || !password) {
+      if (
+        typeof username !== "string" ||
+        typeof password !== "string" ||
+        !username.trim() ||
+        !password
+      ) {
         return NextResponse.json({ success: false, message: "请输入用户名和密码" }, { status: 400 });
       }
       const user = await prisma.user.findUnique({
@@ -123,25 +115,17 @@ export async function POST(request: NextRequest) {
       });
 
       if (!user) {
-        return NextResponse.json(
-          { success: false, message: "用户名或密码错误" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "用户名或密码错误" }, { status: 400 });
       }
 
       const isValid = await bcrypt.compare(password, user.passwordHash);
       if (!isValid) {
-        return NextResponse.json(
-          { success: false, message: "用户名或密码错误" },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, message: "用户名或密码错误" }, { status: 400 });
       }
 
-      const loginToken = jwt.sign(
-        { userId: user.id, username: user.username },
-        JWT_SECRET,
-        { expiresIn: JWT_EXPIRES_IN }
-      );
+      const loginToken = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, {
+        expiresIn: JWT_EXPIRES_IN,
+      });
 
       const loginResponse = NextResponse.json({
         success: true,
@@ -165,7 +149,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: false, message: "无效的操作" }, { status: 400 });
   } catch (error) {
-    if (error instanceof SyntaxError) return NextResponse.json({success:false,message:"请求格式错误"},{status:400});
+    if (error instanceof SyntaxError)
+      return NextResponse.json({ success: false, message: "请求格式错误" }, { status: 400 });
     return NextResponse.json({ success: false, message: "服务器内部错误" }, { status: 500 });
   }
 }

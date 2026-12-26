@@ -1,6 +1,6 @@
 "use client";
 
-import {useAccount} from "@/components/Account";
+import { useAccount } from "@/components/Account";
 import { type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -77,7 +77,7 @@ export function GlassHeader({
   showAuth = false,
 }: GlassHeaderProps) {
   const router = useRouter();
-  const user=useAccount();
+  const user = useAccount();
   const handleBack = () => {
     if (onBack) {
       onBack();
@@ -96,12 +96,12 @@ export function GlassHeader({
 
   const handleLogout = async () => {
     try {
-      const res=await fetch("/api/auth", {
+      const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "logout" }),
       });
-      if(!res.ok || !(await res.json()).success)throw Error();
+      if (!res.ok || !(await res.json()).success) throw Error();
       location.replace("/discover");
     } catch {
       window.alert("退出失败，请检查网络后重试。");
@@ -171,21 +171,22 @@ export function GlassHeader({
               {title}
             </span>
           )}
-          {subtitle && (
-            <div className="text-[11px] text-ios-text/40 mt-[-1px]">{subtitle}</div>
-          )}
+          {subtitle && <div className="text-[11px] text-ios-text/40 mt-[-1px]">{subtitle}</div>}
         </div>
 
         {/* 右侧 */}
         <div className="flex items-center justify-end min-w-[60px]">
-          {showAuth ? renderAuthButtons() : (rightContent ?? (showBack ? (
-            <button
-              className="flex items-center justify-center w-8 h-8 text-ios-text/50 active:opacity-50 transition-opacity"
-              aria-label="更多"
-            >
-              <MoreIcon />
-            </button>
-          ) : null))}
+          {showAuth
+            ? renderAuthButtons()
+            : (rightContent ??
+              (showBack ? (
+                <button
+                  className="flex items-center justify-center w-8 h-8 text-ios-text/50 active:opacity-50 transition-opacity"
+                  aria-label="更多"
+                >
+                  <MoreIcon />
+                </button>
+              ) : null))}
         </div>
       </div>
     </motion.header>

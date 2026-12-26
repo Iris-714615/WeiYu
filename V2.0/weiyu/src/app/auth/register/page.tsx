@@ -16,53 +16,56 @@ export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setError("");
 
-    if (turnstileSiteKey && !turnstileToken) {
-      setError("请完成人机验证");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("两次输入的密码不一致");
-      return;
-    }
-
-    if (password.length < 6) {
-      setError("密码长度至少为6位");
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const response = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "register",
-          username,
-          email,
-          password,
-          turnstileToken,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        location.replace("/discover");
-      } else {
-        setError(data.message || "注册失败");
+      if (turnstileSiteKey && !turnstileToken) {
+        setError("请完成人机验证");
+        return;
       }
-    } catch (err) {
-      setError("网络错误，请稍后重试");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [username, email, password, confirmPassword, turnstileToken, router]);
+
+      if (password !== confirmPassword) {
+        setError("两次输入的密码不一致");
+        return;
+      }
+
+      if (password.length < 6) {
+        setError("密码长度至少为6位");
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const response = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "register",
+            username,
+            email,
+            password,
+            turnstileToken,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          location.replace("/discover");
+        } else {
+          setError(data.message || "注册失败");
+        }
+      } catch (err) {
+        setError("网络错误，请稍后重试");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [username, email, password, confirmPassword, turnstileToken, router],
+  );
 
   return (
     <div className="min-h-dvh bg-ios-bg flex items-center justify-center p-4">
@@ -86,9 +89,7 @@ export default function Register() {
         <div className="bg-ios-text/[0.03] backdrop-blur-xl rounded-2xl border border-ios-text/[0.06] p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">
-                用户名
-              </label>
+              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">用户名</label>
               <input
                 type="text"
                 value={username}
@@ -100,9 +101,7 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">
-                邮箱
-              </label>
+              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">邮箱</label>
               <input
                 type="email"
                 value={email}
@@ -114,9 +113,7 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">
-                密码
-              </label>
+              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">密码</label>
               <input
                 type="password"
                 value={password}
@@ -128,9 +125,7 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">
-                确认密码
-              </label>
+              <label className="block text-sm font-medium text-ios-text/70 mb-1.5">确认密码</label>
               <input
                 type="password"
                 value={confirmPassword}

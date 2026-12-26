@@ -6,10 +6,6 @@ export async function generateStaticParams() {
   }));
 }
 
-export default function ChatLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ChatLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

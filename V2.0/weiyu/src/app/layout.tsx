@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import {session} from "@/lib/session";
-import {IdentityProvider} from "@/components/Account";
+import { session } from "@/lib/session";
+import { IdentityProvider } from "@/components/Account";
 
 export const metadata: Metadata = {
   title: "未语青少年版｜表达练习场",
@@ -21,11 +21,7 @@ export const viewport: Viewport = {
   themeColor: "#FFF0F3",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body className="bg-ios-bg text-ios-text antialiased min-h-dvh">

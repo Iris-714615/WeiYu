@@ -12,18 +12,15 @@ function isRateLimited(key: string) {
   const recent = (requestLog.get(key) ?? []).filter((timestamp) => now - timestamp < 60_000);
   if (recent.length >= 30) return true;
   if (requestLog.size >= 5000 && !requestLog.has(key)) {
-    for (const [id,times] of requestLog) if (now-(times.at(-1)??0)>=60000) requestLog.delete(id);
-    if(requestLog.size>=5000) return true;
+    for (const [id, times] of requestLog) if (now - (times.at(-1) ?? 0) >= 60000) requestLog.delete(id);
+    if (requestLog.size >= 5000) return true;
   }
   recent.push(now);
   requestLog.set(key, recent);
   return recent.length > 30;
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { characterId: string } }
-) {
+export async function POST(request: NextRequest, { params }: { params: { characterId: string } }) {
   const { characterId } = params;
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const clientKey = forwarded || "anonymous";
@@ -38,9 +35,10 @@ export async function POST(
     return NextResponse.json({ error: "请求格式不正确" }, { status: 400 });
   }
 
-  const message = typeof body === "object" && body !== null && "message" in body
-    ? (body as { message?: unknown }).message
-    : undefined;
+  const message =
+    typeof body === "object" && body !== null && "message" in body
+      ? (body as { message?: unknown }).message
+      : undefined;
   if (typeof message !== "string" || !message.trim()) {
     return NextResponse.json({ error: "消息不能为空" }, { status: 400 });
   }
@@ -48,12 +46,22 @@ export async function POST(
     return NextResponse.json({ error: `消息不能超过 ${MAX_MESSAGE_LENGTH} 个字` }, { status: 400 });
   }
 
-
   const character = CHARACTERS.find((c) => c.id === characterId);
   if (!character) {
     return NextResponse.json({ error: "Character not found" }, { status: 404 });
   }
 
-  const { reply, safety } = coach(message, characterId, (body as {night?:unknown}).night === true);
-  return NextResponse.json({ reply, characterId, safety: { level: safety.level, label: safety.label, requiresHumanSupport: safety.requiresHumanSupport } }, { headers: { "Cache-Control": "no-store" } });
+  const { reply, safety } = coach(message, characterId, (body as { night?: unknown }).night === true);
+  return NextResponse.json(
+    {
+      reply,
+      characterId,
+      safety: {
+        level: safety.level,
+        label: safety.label,
+        requiresHumanSupport: safety.requiresHumanSupport,
+      },
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

@@ -32,7 +32,7 @@ const EMOTION_EMOJI: Record<string, string> = {
 interface MemoryCardProps {
   memory: MemoryItem;
   index: number;
-  remove?:()=>void;
+  remove?: () => void;
 }
 
 /**
@@ -81,10 +81,12 @@ export function MemoryCard({ memory, index, remove }: MemoryCardProps) {
             </span>
           </div>
           {/* 聊天片段 */}
-          <p className="text-[15px] text-ios-text/80 leading-relaxed">
-            &ldquo;{memory.content}&rdquo;
-          </p>
-          {remove&&<button className="text-sm underline mt-3 text-rose-900" onClick={remove}>取消收藏</button>}
+          <p className="text-[15px] text-ios-text/80 leading-relaxed">&ldquo;{memory.content}&rdquo;</p>
+          {remove && (
+            <button className="text-sm underline mt-3 text-rose-900" onClick={remove}>
+              取消收藏
+            </button>
+          )}
         </div>
       </div>
     </motion.div>
