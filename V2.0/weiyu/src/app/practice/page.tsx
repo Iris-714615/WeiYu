@@ -20,11 +20,7 @@ const prompts=[
   "向帮助过你的人说一句具体的谢谢。",
   "试着告诉家人，今天你想自己决定哪一件小事。",
 ];
-const replies:Record<string,string>={
-  同学:"我刚才没注意到。下次你希望我怎么做？",
-  家长:"我想听听你的想法。你希望我先听，还是一起想办法？",
-  老师:"谢谢你告诉我。我们可以先从哪一小步开始？",
-};
+import {responseTo} from "@/lib/rehearsal";
 function Choices({title,values,value,onPick}:{title:string;values:string[];value:string;onPick:(v:string)=>void}){
   return <fieldset className="mt-4">
     <legend className="text-sm font-semibold">{title}</legend>
@@ -48,6 +44,7 @@ export default function PracticePage(){
   const [edited,revise]=useState<Record<string,string>>({});
   const [generated,set]=useState(false);
   const [recorded,record]=useState(false);
+  const [turns,advance]=useState<string[]>([]);
   const [feedback,answer]=useState("");
   const [warning,warn]=useState("");
   const stats=useProgress();
@@ -63,7 +60,7 @@ export default function PracticePage(){
     window.addEventListener("popstate",sync);
     return ()=>window.removeEventListener("popstate",sync);
   },[]);
-  function reset(){revise({});set(false);record(false);warn("");answer("");}
+  function reset(){advance([]);revise({});set(false);record(false);warn("");answer("");}
   function change(m:Mode,text=""){
     reset(); choose(m);write(text);if(!text){pickScene("");want(needs[0]!);}
     window.history.replaceState(null,"","/practice?mode="+m);
@@ -72,7 +69,10 @@ export default function PracticePage(){
   const daily=mode==="daily",rest=mode==="rest",role=mode==="roleplay";
   const task=daily||rest;
   const editRisk=Object.values(edited).map(classifyYouthRisk).find(s=>s.requiresHumanSupport);
-  const risk=!task && (result.risk.requiresHumanSupport||!!editRisk);
+  const turnRisk=role?classifyYouthRisk(feedback):undefined;
+  const risk=!task && (result.risk.requiresHumanSupport||!!editRisk||!!turnRisk?.requiresHumanSupport);
+  const conversation=[draft,...turns];
+  const round=conversation.length;
   const done=daily?stats.daily:rest?stats.rested:recorded;
   function complete(){
     if(done||risk||(!task&&(!generated||!result.lines.length)))return;
@@ -119,13 +119,18 @@ export default function PracticePage(){
           {role?"开始演练":mode==="emotion"?"整理成一句话":"看看三种说法"}
         </button>}
       </>}
-      {risk&&<div role="alert" className="mt-3 text-base leading-7">{editRisk?.reply??result.risk.reply}</div>}
+      {risk&&<div role="alert" className="mt-3 text-base leading-7">{turnRisk?.reply??editRisk?.reply??result.risk.reply}</div>}
       {generated&&!result.risk.requiresHumanSupport&&!task&&<div className="mt-4 space-y-3" aria-live="polite">
         {role?<div className="rounded-2xl bg-teal-50 p-4 leading-7">
           <p className="text-xs text-teal-900">模拟回应 · {person}</p>
-          <p>{replies[person]}</p>
-          <Choices title="选一句接下去" values={needs} value={feedback} onPick={answer}/>
-          {feedback&&<p className="mt-4">你可以接着说“我希望你能{feedback}。” 这句话把需要说具体了。试着用自己的语气再念一遍。</p>}
+          {conversation.map((line,i)=><div key={i} className="pt-3 break-words">
+            <p className="text-stone-700">我 · {line}</p>
+            <p className="font-medium">{i===2?"演练回顾":person+" · 模拟"}　{responseTo(person,i+1,line).reply}</p>
+          </div>)}
+          {round<3?<><Choices title={"第 "+(round+1)+" / 3 轮 · 选一句或自己写"} values={round===1?["我希望你能"+need+"。","请先听我说完。"]:["可以明天再确认吗？","我希望过几分钟再谈。"]} value={feedback} onPick={answer}/>
+            <textarea aria-label="我的下一句" maxLength={300} rows={2} className="w-full mt-3 rounded-xl p-3" value={feedback} onChange={e=>answer(e.target.value)}/>
+            <button className={action} disabled={!feedback.trim()||risk} onClick={()=>{advance([...turns,feedback.trim()]);answer("")}}>{round===1?"接着练":"查看回顾"}</button>
+          </>:<p className="mt-4 text-sm">三轮结束。现实中对方的反应可能不同，你可以随时停下来。</p>}
         </div>:lines.map(line=>{
           const text=edited[line.label]??line.text;
           return <article key={line.label} className="rounded-2xl bg-[#fff4ef] p-4">
@@ -138,7 +143,7 @@ export default function PracticePage(){
           </article>
         })}
       </div>}
-      {(task||(generated&&!risk&&(!role||feedback)))&&<button className={action} disabled={done} onClick={complete}>
+      {(task||(generated&&!risk&&(!role||round===3)))&&<button className={action} disabled={done} onClick={complete}>
         {done?"已记录 ✓":daily?"我完成了":rest?"结束今天的练习":"记录这次练习"}
       </button>}
       {warning&&<p role="alert">{warning}</p>}

@@ -32,3 +32,9 @@ test("多条件搜索和空结果",()=>{
   assert.equal(findScenes("小学阶段","","志愿").length,0);
   assert.equal(findScenes("高中阶段","","").length,12);
 });
+import {responseTo} from "../../src/lib/rehearsal";
+test("演练第三轮收束，所有轮次优先中止风险",()=>{
+  assert.ok(responseTo("同学",3,"明天再聊").done);
+  assert.notEqual(responseTo("老师",1,"你好").reply,responseTo("同学",1,"你好").reply);
+  for(const i of [1,2,3])for(const text of ["撑不住了","我被打了","我想死"])assert.equal(responseTo("家长",i,text).reply,"");
+});
