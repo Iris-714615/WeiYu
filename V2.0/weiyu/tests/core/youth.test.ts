@@ -26,3 +26,9 @@ test("分龄场景数量、类别与安全",()=>{
   for(const s of scenes)assert.ok(!classifyYouthRisk(s.fact+s.need).requiresHumanSupport);
 });
 
+import {findScenes} from "../../src/lib/scenes";
+test("多条件搜索和空结果",()=>{
+  assert.equal(findScenes("初中阶段","边界表达"," 外号 ").length,1);
+  assert.equal(findScenes("小学阶段","","志愿").length,0);
+  assert.equal(findScenes("高中阶段","","").length,12);
+});

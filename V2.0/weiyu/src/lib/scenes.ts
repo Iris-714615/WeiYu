@@ -35,3 +35,8 @@ const rows=[
 export const scenes=rows.map(([id,band,category,title,person,fact,need])=>({id,band,category,title,person,fact,need}));
 export const bands=Array.from(new Set(scenes.map(s=>s.band)));
 export const topics=Array.from(new Set(scenes.map(s=>s.category)));
+export function findScenes(band:string,topic:string,query:string){
+  const term=query.normalize("NFKC").trim().toLowerCase();
+  return scenes.filter(s=>s.band===band && (!topic||s.category===topic) &&
+    [s.title,s.fact,s.person,s.need,s.category].some(v=>v.toLowerCase().includes(term)));
+}
