@@ -14,6 +14,7 @@ import {exercise,modeFrom,options} from "@/lib/workshop";
 const people=["同学","家长","老师"];
 const feelings=["委屈","紧张","失落","生气","困惑","开心","担心","孤单","失望","平静"];
 const needs=["先听我说完","给我一点时间","一起想想办法","下次先问问我","给我一个提示"];
+import {Bedtime} from "@/components/Bedtime";
 import {Daily} from "@/components/Daily";
 import {responseTo} from "@/lib/rehearsal";
 function Choices({title,values,value,onPick}:{title:string;values:string[];value:string;onPick:(v:string)=>void}){
@@ -74,11 +75,10 @@ export default function PracticePage(){
     if(finish(mode,new Date(),scene?.id)){record(true);warn("");}
     else warn("这次没能记录，请检查浏览器存储权限或刷新查看。");
   }
-  const text=rest?"慢慢呼一口气。想一件可以留给明天的事，在心里说“今天先到这里”。把屏幕放下，准备休息。":"";
   const lines=mode==="emotion"?[
     {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我现在"+(strength>3?"很":strength<3?"有一点":"感到")+feeling+"，希望"+(person==="老师"?"您":"你")+"能"+need+"。"}
   ]:result.lines;
-  return <main className="min-h-dvh px-4 pt-8 pb-28 space-y-4 bg-[#fff9f6]">
+  return <main className={"min-h-dvh px-4 pt-8 pb-28 space-y-4 "+(rest?"bg-[#e3e4f1] text-[#303553]":"bg-[#fff9f6]")}>
     <div className="flex items-center justify-between"><h1 className="font-bold text-3xl">表达练习场</h1><a href="/practice/scenes" className="text-sm text-rose-900 py-2">场景库 →</a></div>
     <p className="text-sm leading-6 text-stone-600">AI 练习助手使用本地模板。请省略真实姓名、学校和联系方式。只有手动保存的句子才会进入本机句子本。</p>
     <div className="flex flex-wrap gap-2">
@@ -87,7 +87,7 @@ export default function PracticePage(){
     </div>
     <section className="rounded-3xl bg-white p-5 shadow-sm">
       {task?<><h2 className="text-xl font-semibold">{rest?"睡前放下":"今天的小任务"}</h2>
-        {daily?<Daily date={stats.today} done={done}/>:<p className="my-4 leading-8">{text}</p>}
+        {daily?<Daily date={stats.today} done={done}/>:<Bedtime done={done}/>}
         {daily&&<p className="text-sm text-stone-600">有合适的机会再试。可以跳过，明天再来。</p>}</>:<>
         {scene?<div className="rounded-2xl p-3 bg-teal-50 text-sm">{scene.category} · {scene.title}
           <button className="ml-3 underline" onClick={()=>{want(needs[0]!);change(mode)}}>退出场景</button>
@@ -143,7 +143,7 @@ export default function PracticePage(){
       {warning&&<p role="alert">{warning}</p>}
     </section>
     <Support key={String(risk)} urgent={risk}/>
-    {!risk&&!(rest&&done)&&<>
+    {!risk&&!rest&&<>
       <Notebook/>
       <div id="progress" className="scroll-mt-5">
         <p className="mb-3 text-sm">累计 {stats.total} 次 · 连续 {stats.streak} 天</p><Growth/>
