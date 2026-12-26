@@ -34,6 +34,7 @@ export default function SceneLibrary(){
         <h2 className="mt-2 font-semibold">{s.title}</h2>
         <p className="my-2 text-sm leading-6">{s.fact}。</p>
         <details className="text-sm text-teal-900"><summary className="cursor-pointer py-2">试试这样开口</summary>我希望{ s.person==="老师"?"您":"你" }能{s.need}。</details>
+        <Link className="inline-block mt-3 border-t pt-3 text-sm text-rose-900 font-semibold" href={"/practice?scene="+s.id}>带入练习 →</Link>
       </article>)}
     </section>
     <Support/><TabBar/>

@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {scenes} from "@/lib/scenes";
 import {TabBar} from "@/components/layout/TabBar";
 import {Support} from "@/components/Support";
 import {StagePicker} from "@/components/StagePicker";
@@ -34,6 +35,8 @@ function Choices({title,values,value,onPick}:{title:string;values:string[];value
 }
 const action="mt-4 w-full rounded-2xl bg-[#843951] py-3 text-white font-medium disabled:opacity-55";
 export default function PracticePage(){
+  const [sceneId,pickScene]=useState("");
+  const scene=scenes.find(s=>s.id===sceneId);
   const [mode,choose]=useState<Mode>("expression");
   const [draft,write]=useState("");
   const [sample,show]=useState("");
@@ -46,14 +49,20 @@ export default function PracticePage(){
   const [warning,warn]=useState("");
   const stats=useProgress();
   useEffect(()=>{
-    const sync=()=>{choose(modeFrom(new URLSearchParams(location.search).get("mode")));reset();write("");};
+    const sync=()=>{
+      const params=new URLSearchParams(location.search);
+      const item=scenes.find(s=>s.id===params.get("scene"));
+      pickScene(item?.id??"");
+      choose(modeFrom(params.get("mode")));reset();write(item?.fact??"");
+      who(item?.person??"同学");want(item?.need??needs[0]!);
+    };
     sync();
     window.addEventListener("popstate",sync);
     return ()=>window.removeEventListener("popstate",sync);
   },[]);
   function reset(){set(false);record(false);warn("");answer("");}
   function change(m:Mode,text=""){
-    reset(); choose(m);write(text);
+    reset(); choose(m);write(text);if(!text)pickScene("");
     window.history.replaceState(null,"","/practice?mode="+m);
   }
   const result=exercise(draft,person,feeling,need);
@@ -82,17 +91,19 @@ export default function PracticePage(){
       {task?<><h2 className="text-xl font-semibold">{rest?"睡前放下":"今天的小任务"}</h2>
         <p className="my-4 leading-8">{text}</p>
         {daily&&<p className="text-sm text-stone-600">有合适的机会再试。可以跳过，明天再来。</p>}</>:<>
-        <StagePicker onSample={show}/>
+        {scene?<div className="rounded-2xl p-3 bg-teal-50 text-sm">{scene.category} · {scene.title}
+          <button className="ml-3 underline" onClick={()=>{want(needs[0]!);change(mode)}}>退出场景</button>
+        </div>:<StagePicker onSample={show}/>}
         <Choices title="想和谁说？" values={people} value={person} onPick={v=>{reset();who(v);}}/>
         <label className="mt-4 block text-sm font-semibold" htmlFor="draft">{role?"想对"+person+"说的第一句":"发生了什么？"}</label>
         <textarea id="draft" rows={3} className="mt-2 w-full rounded-xl border border-rose-200 p-3 text-base" maxLength={300}
           placeholder={sample} value={draft} onChange={e=>{reset();write(e.target.value);}}/>
         <div className="flex justify-between text-xs text-stone-600">
-          <button className="py-1 underline" onClick={()=>{reset();write(sample);}}>试用示例</button><span>{draft.length}/300</span>
+          <button className="py-1 underline" onClick={()=>{reset();write(scene?.fact??sample);}}>试用示例</button><span>{draft.length}/300</span>
         </div>
         {!role&&<>
           <Choices title="这时的感受" values={feelings} value={feeling} onPick={v=>{reset();feel(v);}}/>
-          <Choices title="我希望对方…" values={needs} value={need} onPick={v=>{reset();want(v);}}/>
+          <Choices title="我希望对方…" values={Array.from(new Set([need,...needs]))} value={need} onPick={v=>{reset();want(v);}}/>
         </>}
         {!generated&&!risk&&<button className={action} disabled={!result.lines.length&&!result.risk.requiresHumanSupport} onClick={()=>set(true)}>
           {role?"开始演练":mode==="emotion"?"整理成一句话":"看看三种说法"}
