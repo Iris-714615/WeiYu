@@ -8,6 +8,7 @@ import {Growth} from "@/components/Growth";
 import {Notebook,SaveLine} from "@/components/Notebook";
 import {Privacy} from "@/components/Privacy";
 import {useProgress,finish,type Mode} from "@/lib/progress";
+import {classifyYouthRisk} from "@/lib/youth-safety";
 import {exercise,modeFrom,options} from "@/lib/workshop";
 
 const people=["同学","家长","老师"];
@@ -43,6 +44,7 @@ export default function PracticePage(){
   const [person,who]=useState("同学");
   const [feeling,feel]=useState("委屈");
   const [need,want]=useState("先听我说完");
+  const [edited,revise]=useState<Record<string,string>>({});
   const [generated,set]=useState(false);
   const [recorded,record]=useState(false);
   const [feedback,answer]=useState("");
@@ -60,7 +62,7 @@ export default function PracticePage(){
     window.addEventListener("popstate",sync);
     return ()=>window.removeEventListener("popstate",sync);
   },[]);
-  function reset(){set(false);record(false);warn("");answer("");}
+  function reset(){revise({});set(false);record(false);warn("");answer("");}
   function change(m:Mode,text=""){
     reset(); choose(m);write(text);if(!text){pickScene("");want(needs[0]!);}
     window.history.replaceState(null,"","/practice?mode="+m);
@@ -68,7 +70,8 @@ export default function PracticePage(){
   const result=exercise(draft,person,feeling,need);
   const daily=mode==="daily",rest=mode==="rest",role=mode==="roleplay";
   const task=daily||rest;
-  const risk=!task && result.risk.requiresHumanSupport;
+  const editRisk=Object.values(edited).map(classifyYouthRisk).find(s=>s.requiresHumanSupport);
+  const risk=!task && (result.risk.requiresHumanSupport||!!editRisk);
   const done=daily?stats.daily:rest?stats.rested:recorded;
   function complete(){
     if(done||risk||(!task&&(!generated||!result.lines.length)))return;
@@ -96,10 +99,10 @@ export default function PracticePage(){
         </div>:<StagePicker onSample={show}/>}
         <Choices title="想和谁说？" values={people} value={person} onPick={v=>{reset();who(v);}}/>
         <label className="mt-4 block text-sm font-semibold" htmlFor="draft">{role?"想对"+person+"说的第一句":"发生了什么？"}</label>
-        <textarea id="draft" rows={3} className="mt-2 w-full rounded-xl border border-rose-200 p-3 text-base" maxLength={300}
+        <textarea id="draft" rows={3} className="mt-2 w-full rounded-xl border border-rose-200 p-3 text-base" maxLength={role?500:300}
           placeholder={sample} value={draft} onChange={e=>{reset();write(e.target.value);}}/>
         <div className="flex justify-between text-xs text-stone-600">
-          <button className="py-1 underline" onClick={()=>{reset();write(scene?.fact??sample);}}>试用示例</button><span>{draft.length}/300</span>
+          <button className="py-1 underline" onClick={()=>{reset();write(scene?.fact??sample);}}>试用示例</button><span>{draft.length}/{role?500:300}</span>
         </div>
         {!role&&<>
           <Choices title="这时的感受" values={feelings} value={feeling} onPick={v=>{reset();feel(v);}}/>
@@ -109,18 +112,24 @@ export default function PracticePage(){
           {role?"开始演练":mode==="emotion"?"整理成一句话":"看看三种说法"}
         </button>}
       </>}
-      {risk&&<div role="alert" className="mt-3 text-base leading-7">{result.risk.reply}</div>}
-      {generated&&!risk&&!task&&<div className="mt-4 space-y-3" aria-live="polite">
+      {risk&&<div role="alert" className="mt-3 text-base leading-7">{editRisk?.reply??result.risk.reply}</div>}
+      {generated&&!result.risk.requiresHumanSupport&&!task&&<div className="mt-4 space-y-3" aria-live="polite">
         {role?<div className="rounded-2xl bg-teal-50 p-4 leading-7">
           <p className="text-xs text-teal-900">模拟回应 · {person}</p>
           <p>{replies[person]}</p>
           <Choices title="选一句接下去" values={needs} value={feedback} onPick={answer}/>
           {feedback&&<p className="mt-4">你可以接着说“我希望你能{feedback}。” 这句话把需要说具体了。试着用自己的语气再念一遍。</p>}
-        </div>:lines.map(line=><article key={line.label} className="rounded-2xl bg-[#fff4ef] p-4 break-words">
-          <h3 className="text-sm font-bold text-rose-900">{line.label}</h3><p className="mt-2 leading-7">{line.text}</p>
-          <SaveLine text={line.text}/>
-          <button className="text-sm underline" onClick={()=>change("roleplay",line.text)}>用这句话演练</button>
-        </article>)}
+        </div>:lines.map(line=>{
+          const text=edited[line.label]??line.text;
+          return <article key={line.label} className="rounded-2xl bg-[#fff4ef] p-4">
+            <label className="block text-sm font-bold text-rose-900">{line.label} · 可以改成自己的话
+              <textarea rows={4} maxLength={500} value={text} className="mt-2 w-full rounded-xl p-3 text-base font-normal text-stone-800" onChange={e=>revise({...edited,[line.label]:e.target.value})}/>
+            </label>
+            {text!==line.text&&<button className="text-sm underline py-2" onClick={()=>revise({...edited,[line.label]:line.text})}>恢复原句</button>}
+            {!risk&&!!text.trim()&&<><SaveLine key={text} text={text.trim()}/>
+              <button className="text-sm underline py-2" onClick={()=>change("roleplay",text.trim())}>用这句话演练</button></>}
+          </article>
+        })}
       </div>}
       {(task||(generated&&!risk&&(!role||feedback)))&&<button className={action} disabled={done} onClick={complete}>
         {done?"已记录 ✓":daily?"我完成了":rest?"结束今天的练习":"记录这次练习"}

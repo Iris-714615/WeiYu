@@ -15,11 +15,12 @@ export function exercise(text:string,person:string,feeling:string,need:string){
   if(risk.requiresHumanSupport) return {risk,lines:[]};
   const fact=text.trim().replace(/[。？！!?]+$/,"");
   if(!fact) return {risk,lines:[]};
-  const start=person==="老师"?"老师，您有空吗？":person==="家长"?"我想跟家里人聊一件事。":"有件事想跟你说。";
-  const words="我有些"+feeling+"，我希望"+need+"。";
+  const you=person==="老师"?"您":"你";
+  const opening=person==="老师"?"老师，您现在方便吗？":person==="家长"?"我想留几分钟和你聊聊。":"我有件事想和你商量。";
+  const heart="我感到"+feeling;
   return {risk,lines:[
-    {label:"温和版",text:start+fact+"。"+words+"可以吗？"},
-    {label:"直接版",text:fact+"。我感到"+feeling+"。能不能"+need+"？"},
-    {label:"保护自己版",text:"我想先说完。"+fact+"。"+words+"如果现在不方便，我想晚点再谈。"},
+    {label:"温和版",text:opening+fact+"。"+heart+"，"+you+"愿意"+need+"吗？"},
+    {label:"直接版",text:fact+"。"+heart+"，请"+you+need+"。"},
+    {label:"保护自己版",text:heart+"，想先把话说完。"+fact+"。我希望"+you+"能"+need+"。如果现在不方便，我们可以稍后再谈。"},
   ]};
 }
