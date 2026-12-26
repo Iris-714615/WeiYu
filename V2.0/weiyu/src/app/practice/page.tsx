@@ -7,7 +7,7 @@ import {StagePicker} from "@/components/StagePicker";
 import {Growth} from "@/components/Growth";
 import {Notebook,SaveLine} from "@/components/Notebook";
 import {Privacy} from "@/components/Privacy";
-import {useProgress,finish,type Mode} from "@/lib/progress";
+import {useProgress,finish,reflect,outcomes,type Mode} from "@/lib/progress";
 import {classifyYouthRisk} from "@/lib/youth-safety";
 import {exercise,modeFrom,options} from "@/lib/workshop";
 
@@ -140,6 +140,11 @@ export default function PracticePage(){
       {(task||(generated&&!risk&&(!role||round===3)))&&<button className={action} disabled={done} onClick={complete}>
         {done?"已记录 ✓":daily?"我完成了":rest?"结束今天的练习":"记录这次练习"}
       </button>}
+      {daily&&done&&<div className="mt-4">
+        <Choices title="这次尝试怎么样？（可跳过）" values={outcomes} value={stats.entries.find(e=>e.mode==="daily"&&e.date===stats.today)?.outcome??""}
+          onPick={v=>warn(reflect(v)?"":"暂时无法保存回顾。")}/>
+        <p className="text-sm mt-3">只在本机记录选项。愿意试一试就值得肯定。</p>
+      </div>}
       {warning&&<p role="alert">{warning}</p>}
     </section>
     <Support key={String(risk)} urgent={risk}/>
