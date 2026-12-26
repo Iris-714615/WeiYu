@@ -16,3 +16,13 @@ test("风险提示覆盖混排和现实威胁，日常用语避免误报",()=>{
   for(const text of ["妈妈打我电话","想死你了","给我打电话"])assert.equal(classifyYouthRisk(text).level,"L0");
 });
 
+import {scenes,bands,topics} from "../../src/lib/scenes";
+test("分龄场景数量、类别与安全",()=>{
+  assert.deepEqual(bands.map(b=>scenes.filter(s=>s.band===b).length),[8,12,12]);
+  assert.equal(new Set(scenes.map(s=>s.id)).size,32);
+  for(const band of bands){
+    assert.equal(new Set(scenes.filter(s=>s.band===band).map(s=>s.category)).size,8);
+  }
+  for(const s of scenes)assert.ok(!classifyYouthRisk(s.fact+s.need).requiresHumanSupport);
+});
+

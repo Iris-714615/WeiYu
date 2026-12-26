@@ -72,7 +72,7 @@ export default function PracticePage(){
     {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我感到"+feeling+"，希望你能"+need+"。"}
   ]:result.lines;
   return <main className="min-h-dvh px-4 pt-8 pb-28 space-y-4 bg-[#fff9f6]">
-    <h1 className="font-bold text-3xl">表达练习场</h1>
+    <div className="flex items-center justify-between"><h1 className="font-bold text-3xl">表达练习场</h1><a href="/practice/scenes" className="text-sm text-rose-900 py-2">场景库 →</a></div>
     <p className="text-sm leading-6 text-stone-600">AI 练习助手使用本地模板。请省略真实姓名、学校和联系方式。只有手动保存的句子才会进入本机句子本。</p>
     <div className="flex flex-wrap gap-2">
       {options.map(([id,title])=><button key={id} aria-pressed={mode===id} onClick={()=>{if(mode!==id)change(id);}}

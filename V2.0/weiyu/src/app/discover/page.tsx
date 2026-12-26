@@ -49,6 +49,7 @@ export default function Discover(){
           {stats.days.map((n,i)=><span key={i} className={"w-2 rounded-full "+(n?"bg-[#ba5269]":"bg-[#efdeda]")} style={{height:n?8+30*n/Math.max(...stats.days,1):5}}/>)}
         </div>
       </section>
+      <Link className="flex mb-5 items-center justify-between rounded-2xl p-4 bg-[#e0eee8] text-teal-950" href="/practice/scenes"><span><strong>从生活场景开始</strong><span className="mt-1 block text-xs">小学到高中 · 32 个开口示例</span></span><span>→</span></Link>
       <h2 className="mb-3 text-xl font-bold">今天想先练什么？</h2>
       <div className="grid grid-cols-2 gap-3">
         {options.slice(0,4).map(([key,title,desc],i)=><Link key={key} href={"/practice?mode="+key}
