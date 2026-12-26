@@ -99,7 +99,7 @@ export function ChatInput({ onSend, quickReplies = [], disabled = false }: ChatI
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="说点什么..."
+            aria-label="聊天内容" placeholder="想练习哪句话？"
             maxLength={500}
             disabled={disabled}
             className="w-full h-[40px] px-4 text-[17px] text-ios-text bg-ios-text/[0.08] rounded-[20px] border border-ios-text/[0.06] placeholder:text-ios-text/25 focus:outline-none focus:border-ios-text/[0.14] focus:bg-ios-text/[0.1] transition-all disabled:opacity-50"

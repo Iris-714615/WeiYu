@@ -29,8 +29,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className="bg-ios-bg text-ios-text antialiased min-h-dvh">
-        {/* 手机框架容器：移动端全宽，桌面端居中 */}
-        <div className="mx-auto max-w-mobile min-h-dvh relative shadow-lg">
+        <div className="app-shell mx-auto min-h-dvh relative">
           <IdentityProvider user={session()}>{children}</IdentityProvider>
         </div>
       </body>

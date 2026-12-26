@@ -34,6 +34,6 @@ export default function Settings(){
     </details>
     {user?<button className="block w-full p-3 text-red-800" onClick={logout}>退出 {user.username}</button>:<Link className="block py-3 underline" href="/auth/login">游客模式 · 登录账号</Link>}
     {error&&<p role="alert">{error}</p>}
-    <p className="text-center text-xs">未语青少年版 v2.2.8</p><TabBar/>
+    <p className="text-center text-xs">未语青少年版 v2.2.9</p><TabBar/>
   </main>;
 }

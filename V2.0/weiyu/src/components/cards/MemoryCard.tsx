@@ -58,7 +58,7 @@ export function MemoryCard({ memory, index, remove }: MemoryCardProps) {
       {/* 时间线 */}
       <div className="flex flex-col items-center flex-shrink-0">
         {/* 日期 */}
-        <span className="text-[11px] text-ios-text/30 w-12 text-right pt-1">
+        <span className="text-[11px] text-stone-600 w-12 text-right pt-1">
           {formatDate(memory.date)}
         </span>
         {/* 时间线圆点 */}
@@ -75,7 +75,7 @@ export function MemoryCard({ memory, index, remove }: MemoryCardProps) {
           {/* 情绪标签 */}
           <div className="flex items-center gap-2 mb-2.5">
             <span className="text-lg">{emoji}</span>
-            <span className="text-[11px] text-ios-text/30">
+            <span className="text-[11px] text-stone-600">
               {memory.characterName && `${memory.characterEmoji ?? ""} ${memory.characterName} · `}
               当时的心情
             </span>

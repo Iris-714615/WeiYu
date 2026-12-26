@@ -113,8 +113,8 @@ export default function ChatListPage() {
                 />
               </svg>
             </div>
-            <p className="text-[17px] text-ios-text/40">{chats.length === 0 ? "还没有对话" : "没有找到匹配的对话"}</p>
-            <p className="text-[13px] text-ios-text/20 mt-1">{chats.length === 0 ? "从一次沟通练习开始吧" : "换个关键词试试"}</p>
+            <p className="text-[17px] text-stone-600">{chats.length === 0 ? "还没有对话" : "没有找到匹配的对话"}</p>
+            <p className="text-[13px] text-stone-600 mt-1">{chats.length === 0 ? "从一次沟通练习开始吧" : "换个关键词试试"}</p>
             <button
               onClick={() => query ? setQuery("") : router.push("/discover")}
               className="mt-5 rounded-full bg-ios-accent px-5 py-2 text-sm text-white active:scale-95 transition-transform"
@@ -154,12 +154,12 @@ export default function ChatListPage() {
                       <span className="text-[17px] font-medium text-ios-text">
                         {character.name}
                       </span>
-                      <span className="text-[11px] text-ios-text/25 flex-shrink-0 ml-2">
+                      <span className="text-[11px] text-stone-600 flex-shrink-0 ml-2">
                         {formatLastActive(chat.lastActive)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-[15px] text-ios-text/40 truncate flex-1">
+                      <p className="text-[15px] text-stone-600 truncate flex-1">
                         {chat.lastMessage}
                       </p>
                       {chat.unread && (

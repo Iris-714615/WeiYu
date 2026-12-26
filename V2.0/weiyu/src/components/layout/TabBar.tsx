@@ -87,9 +87,9 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { path: "/discover", label: "首页", icon: CompassIcon },
-  { path: "/practice", label: "练习", icon: MessageIcon },
+  { path: "/practice", label: "练习", icon: BookmarkIcon },
   { path: "/companion", label: "成长", icon: HeartIcon },
-  { path: "/chat", label: "聊天", icon: BookmarkIcon },
+  { path: "/chat", label: "聊天", icon: MessageIcon },
   { path: "/settings", label: "我的", icon: PersonIcon },
 ];
 
@@ -109,7 +109,7 @@ export function TabBar() {
   if (isChatDetail) return null;
 
   return (
-    <nav className="glass-tab safe-bottom fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-mobile">
+    <nav aria-label="主要导航" className="glass-tab safe-bottom fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[820px]">
       <div className="flex items-center justify-around h-[60px] px-1">
         {TABS.map((tab) => {
           const isActive = pathname === tab.path || pathname.startsWith(tab.path + "/");
@@ -137,7 +137,7 @@ export function TabBar() {
                       width={24}
                       height={24}
                     />
-                    <span className="text-[10px] font-medium text-ios-accent mt-0.5">
+                    <span className="text-xs font-medium text-ios-accent mt-0.5">
                       {tab.label}
                     </span>
                   </motion.div>
@@ -155,7 +155,7 @@ export function TabBar() {
                       width={24}
                       height={24}
                     />
-                    <span className="text-[10px] font-medium text-stone-600 mt-0.5">
+                    <span className="text-xs font-medium text-stone-600 mt-0.5">
                       {tab.label}
                     </span>
                   </motion.div>

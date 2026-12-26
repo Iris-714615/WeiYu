@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <p className="text-4xl mb-3" aria-hidden="true">🌙</p>
           <h1 className="text-3xl font-bold text-ios-text mb-2">欢迎回来</h1>
-          <p className="text-ios-text/50">说不出口的话，先练一遍</p>
+          <p className="text-stone-600">说不出口的话，先练一遍</p>
         </div>
 
         <div className="bg-ios-text/[0.03] backdrop-blur-xl rounded-2xl border border-ios-text/[0.06] p-6">
@@ -67,11 +67,11 @@ export default function LoginPage() {
             </motion.button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-ios-text/50">
+          <p className="mt-6 text-center text-sm text-stone-600">
             还没有账号？
             <button onClick={() => router.push("/auth/register")} className="text-ios-accent ml-1 hover:underline">创建账号</button>
           </p>
-          <button onClick={() => router.push("/discover")} className="w-full mt-3 text-xs text-ios-text/35 hover:text-ios-text/60">先逛逛，不登录也可以看看</button>
+          <button onClick={() => router.push("/discover")} className="w-full mt-3 text-xs text-stone-600 hover:text-ios-text/60">先逛逛，不登录也可以看看</button>
         </div>
       </motion.div>
     </main>

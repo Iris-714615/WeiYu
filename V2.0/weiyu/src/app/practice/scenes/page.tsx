@@ -19,7 +19,7 @@ export default function SceneLibrary(){
   const [fresh,setFresh]=useState(false);
   const matched=findScenes(band,topic,query);
   const list=matched.filter(s=>!fresh||!completed.has(s.id));
-  return <main className="min-h-dvh px-5 pt-8 pb-28 bg-[#fff9f6]">
+  return <main className="library min-h-dvh px-5 pt-8 pb-28 bg-[#fff9f6]">
     <Link href="/practice" className="text-sm text-rose-900">← 回到练习场</Link>
     <h1 className="my-4 text-3xl font-bold">生活场景库</h1>
     <div className="flex flex-wrap gap-2 mb-4">{bands.map(b=>

@@ -42,7 +42,7 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
         transition={{ duration: 0.3 }}
         className="flex justify-center px-4 my-1.5"
       >
-        <span className="text-[11px] text-ios-text/30 text-center px-3 py-1">
+        <span className="text-[11px] text-stone-600 text-center px-3 py-1">
           {message.content}
         </span>
       </motion.div>
@@ -86,7 +86,7 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
         </div>
 
         <div className="flex items-center gap-2 mt-1 px-1">
-          {showTime && timeStr && <span className="text-[11px] text-ios-text/25">{timeStr}</span>}
+          {showTime && timeStr && <span className="text-[11px] text-stone-600">{timeStr}</span>}
           {onSave && (
             <button
               type="button"

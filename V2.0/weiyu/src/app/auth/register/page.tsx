@@ -80,7 +80,7 @@ export default function Register() {
           >
             未语
           </motion.h1>
-          <p className="text-ios-text/50">创建新账号</p>
+          <p className="text-stone-600">创建新账号</p>
         </div>
 
         <div className="bg-ios-text/[0.03] backdrop-blur-xl rounded-2xl border border-ios-text/[0.06] p-6">
@@ -151,7 +151,7 @@ export default function Register() {
                 />
               </div>
             ) : (
-              <p className="text-xs text-ios-text/35 text-center">开发环境已跳过人机验证</p>
+              <p className="text-xs text-stone-600 text-center">开发环境已跳过人机验证</p>
             )}
 
             {error && (
@@ -181,7 +181,7 @@ export default function Register() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
           >
-            <span className="text-ios-text/50">已有账号？</span>
+            <span className="text-stone-600">已有账号？</span>
             <button
               onClick={() => router.push("/auth/login")}
               className="text-ios-accent ml-1 hover:underline"

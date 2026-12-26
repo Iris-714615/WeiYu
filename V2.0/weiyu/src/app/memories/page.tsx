@@ -38,7 +38,7 @@ export default function MemoriesPage() {
         <h1 className="text-[34px] font-bold tracking-[0.37px] text-ios-text">
           记忆碎片
         </h1>
-        <p className="text-[15px] text-ios-text/35 mt-1">
+        <p className="text-[15px] text-stone-600 mt-1">
           {memories.length > 0
             ? `${memories.length} 条被珍藏的片段`
             : "收藏你珍贵的聊天片段"}
@@ -69,8 +69,8 @@ export default function MemoriesPage() {
                 />
               </svg>
             </div>
-            <p className="text-[17px] text-ios-text/40">还没有保存的记忆</p>
-            <p className="text-[13px] text-ios-text/20 mt-1 text-center max-w-[260px]">
+            <p className="text-[17px] text-stone-600">还没有保存的记忆</p>
+            <p className="text-[13px] text-stone-600 mt-1 text-center max-w-[260px]">
               点击聊天消息下方的“收藏”，那些温暖的瞬间会被留在这里
             </p>
           </motion.div>
