@@ -1,4 +1,5 @@
 "use client";
+import {device} from "../lib/device";
 import { useEffect, useState } from "react";
 
 const examples = {
@@ -14,13 +15,13 @@ export function StagePicker({onSample}:{onSample:(s:string)=>void}) {
     onSample(examples[next as keyof typeof examples]);
   }
   useEffect(()=>{
-    try { select(localStorage.getItem("weiyu-age-band") || "初中阶段"); }
+    try { select(device.getItem("weiyu-age-band") || "初中阶段"); }
     catch { select("初中阶段"); }
   },[]);
   return <label className="flex items-center justify-between text-sm">练习示例
     <select className="rounded-xl bg-white p-2" value={band} onChange={e=>{
       select(e.target.value);
-      try { localStorage.setItem("weiyu-age-band",e.target.value); } catch {}
+      try { device.setItem("weiyu-age-band",e.target.value); } catch {}
     }}>{Object.keys(examples).map(item=><option key={item}>{item}</option>)}</select>
   </label>;
 }

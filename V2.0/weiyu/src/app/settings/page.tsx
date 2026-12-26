@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useAccount} from "@/components/Account";
 import Link from "next/link";
 import {StagePicker} from "@/components/StagePicker";
 import {Privacy} from "@/components/Privacy";
@@ -7,6 +8,7 @@ import {TabBar} from "@/components/layout/TabBar";
 import {useProgress} from "@/lib/progress";
 import {getSavedMemories} from "@/lib/chat-storage";
 export default function Settings(){
+  const user=useAccount();
   const stats=useProgress();
   const [memories,set]=useState(0);
   const [error,warn]=useState("");
@@ -30,8 +32,8 @@ export default function Settings(){
     <details className="bg-white rounded-2xl p-4"><summary className="cursor-pointer">关于未语</summary>
       <p className="mt-2 text-sm leading-6">练习用自己的话表达感受和需要。这里使用预设话术，不能代替老师、医生或紧急求助服务。</p>
     </details>
-    <button className="block w-full p-3 text-red-800" onClick={logout}>退出登录</button>
+    {user?<button className="block w-full p-3 text-red-800" onClick={logout}>退出 {user.username}</button>:<Link className="block py-3 underline" href="/auth/login">游客模式 · 登录账号</Link>}
     {error&&<p role="alert">{error}</p>}
-    <p className="text-center text-xs">未语青少年版 v2.1.1</p><TabBar/>
+    <p className="text-center text-xs">未语青少年版 v2.1.2</p><TabBar/>
   </main>;
 }

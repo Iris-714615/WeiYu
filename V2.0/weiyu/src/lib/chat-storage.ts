@@ -1,3 +1,4 @@
+import {device} from "./device";
 import type { MemoryItem } from "@/components/cards/MemoryCard";
 
 export interface StoredChatMessage {
@@ -20,7 +21,7 @@ const stateKey = (characterId: string) => `weiyu-${characterId}-state`;
 export function readChatState(characterId: string): StoredChatState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(stateKey(characterId));
+    const raw = device.getItem(stateKey(characterId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredChatState>;
     if (!Array.isArray(parsed.messages)) return null;
@@ -44,7 +45,7 @@ export function readChatState(characterId: string): StoredChatState | null {
 export function writeChatState(characterId: string, state: StoredChatState) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(stateKey(characterId), JSON.stringify(state));
+    device.setItem(stateKey(characterId), JSON.stringify(state));
     window.dispatchEvent(new CustomEvent("weiyu:chat-updated", { detail: { characterId } }));
     return true;
   } catch {

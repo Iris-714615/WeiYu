@@ -1,3 +1,4 @@
+import {device} from "./device";
 import { useState, useEffect } from "react";
 export const modes = ["expression","emotion","roleplay","daily","rest"] as const;
 export type Mode = typeof modes[number];
@@ -11,7 +12,7 @@ export function shift(d:Date,n:number) {
   return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
 }
 export function read(key:string):unknown {
-  try { return JSON.parse(localStorage.getItem(key)||"null"); } catch {return null;}
+  try { return JSON.parse(device.getItem(key)||"null"); } catch {return null;}
 }
 function load() {
   const stored=read(progressKey);
@@ -44,7 +45,7 @@ export function finish(mode:Mode,now=new Date()) {
   data.entries.push({date,mode});
   if(data.entries.length>5000) data.offset+=data.entries.splice(0,1000).length;
   try {
-    localStorage.setItem(progressKey,JSON.stringify(data));
+    device.setItem(progressKey,JSON.stringify(data));
     window.dispatchEvent(new Event("weiyu:practice-updated"));
     return true;
   } catch { return false; }

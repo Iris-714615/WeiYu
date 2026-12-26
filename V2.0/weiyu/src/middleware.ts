@@ -16,6 +16,9 @@ export async function middleware(request: NextRequest) {
   const publicPaths = [
     "/",
     "/discover",
+    "/companion",
+    "/settings",
+    "/memories",
     "/chat",
     "/practice",
     "/api/chat",

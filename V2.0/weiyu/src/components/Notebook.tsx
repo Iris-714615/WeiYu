@@ -1,4 +1,5 @@
 "use client";
+import {device} from "../lib/device";
 import {useEffect,useState} from "react";
 import {read} from "@/lib/progress";
 
@@ -9,7 +10,7 @@ function lines():string[]{
 }
 function write(next:string[]){
   try{
-    localStorage.setItem(key,JSON.stringify(next));
+    device.setItem(key,JSON.stringify(next));
     window.dispatchEvent(new Event("weiyu:lines"));
     return true;
   }catch{return false;}

@@ -1,9 +1,11 @@
 "use client";
+import {setOwner} from "@/lib/device";
 import {createContext,useContext,useEffect,type ReactNode} from "react";
 type Identity={id:string;username:string;expires:number}|null;
 const Account=createContext<Identity>(null);
 export const useAccount=()=>useContext(Account);
 export function IdentityProvider({user,children}:{user:Identity;children:ReactNode}){
+  setOwner(user?.id??null);
   useEffect(()=>{
     try{localStorage.removeItem("weiyu-user")}catch{}
     const verify=async()=>{
