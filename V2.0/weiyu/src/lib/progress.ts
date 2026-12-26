@@ -29,7 +29,18 @@ export function summarize(entries:Entry[],now:Date,offset=0,legacyDates:string[]
   const unique=new Set(dates);
   let streak=0;
   while(unique.has(day(shift(now,-streak)))) streak++;
+  const last7=dates.filter(d=>d>=day(shift(now,-6))&&d<=today);
+  const previous=dates.filter(d=>d>=day(shift(now,-13))&&d<=day(shift(now,-7))).length;
+  const types=new Set(entries.map(e=>e.mode));
+  const badges=[
+    [entries.length+offset>0,"第一次开口"],
+    [types.size===5,"五种练习都试过"],
+    [types.has("daily"),"走进生活"],
+    [new Set(last7).size>=3,"七天里练了三天"]
+  ] as const;
   return {
+    last7:last7.length,previous,activeDays:new Set(last7).size,
+    badges:badges.filter(([done])=>done).map(([,name])=>name),
     today,streak,total:entries.length+offset,
     daily:entries.some(e=>e.date===today && e.mode==="daily"),
     rested:entries.some(e=>e.date===today && e.mode==="rest"),

@@ -44,3 +44,11 @@ test("各学段任务轮换与跨月连续",()=>{
   assert.equal(new Set(bands.flatMap(b=>[0,1,2,3].map(n=>taskFor(b,date,n)))).size,12);
   assert.equal(taskFor("高中阶段",date,1),taskFor("高中阶段","2026-02-01",0));
 });
+import {summarize,shift,day} from "../../src/lib/progress";
+test("七日对比和徽章按实际活跃日期计算",()=>{
+  const now=new Date(2026,0,3);
+  const stats=summarize([-14,-13,-7,-6,-5,0,0].map(n=>({mode:"daily" as const,date:day(shift(now,n))})),now);
+  assert.deepEqual([stats.last7,stats.previous,stats.activeDays],[4,2,3]);
+  assert.ok(stats.badges.includes("走进生活"));
+  assert.equal(stats.badges.length,3);
+});
