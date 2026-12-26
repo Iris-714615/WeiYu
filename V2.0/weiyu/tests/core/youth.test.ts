@@ -9,3 +9,10 @@ test("游客旧记录与两个账号互不混用",()=>{
     assert.equal(keys[0],"weiyu-stage");
   }finally{setOwner(null);Reflect.deleteProperty(globalThis,"window")}
 });
+import {classifyYouthRisk} from "../../src/lib/youth-safety";
+test("风险提示覆盖混排和现实威胁，日常用语避免误报",()=>{
+  for(const text of ["活 不 下 去 了","我不想再活了","我想🌧死","I want to kill myself","打我电话，我正在被打"])assert.equal(classifyYouthRisk(text).level,"L4");
+  for(const text of ["有人跟踪我","他逼我发照片"])assert.equal(classifyYouthRisk(text).level,"L3");
+  for(const text of ["妈妈打我电话","想死你了","给我打电话"])assert.equal(classifyYouthRisk(text).level,"L0");
+});
+
