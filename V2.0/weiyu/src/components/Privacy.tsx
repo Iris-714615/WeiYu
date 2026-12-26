@@ -11,9 +11,10 @@ export const dataKeys=[progressKey,"weiyu-practice-count","weiyu-practice-histor
 
 export function Privacy(){
   const [notice,set]=useState("");
+  const [includeChat,include]=useState(false);
   function download(){
     try{
-      const data=Object.fromEntries(dataKeys.map(k=>[k,device.getItem(k)]).filter(([,v])=>v!=null));
+      const data=Object.fromEntries(dataKeys.filter(k=>includeChat||(!k.endsWith('-state')&&!/lines|history|last-practice/.test(k))).map(k=>[k,device.getItem(k)]).filter(([,v])=>v!=null));
       const link=document.createElement("a");
       link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
       link.download="weiyu-local.json";
@@ -30,7 +31,8 @@ export function Privacy(){
     }catch{set("清除未完成，请检查浏览器设置。");}
   }
   return <section className="space-y-3 text-sm leading-6">
-    <p>普通聊天文字会发到本站获取回复。聊天、收藏和练习进度保存在此浏览器，按账号区分，不跨设备同步。旧版未区分账号的记录保留在游客区。共用浏览器的人可以看到这些记录。导出文件包含聊天原文，不含账号凭据。</p>
+    <p>聊天页面在本机生成回复。聊天、收藏和练习进度保存在此浏览器，按账号区分，不跨设备同步。旧版未区分账号的记录保留在游客区。共用浏览器的人可以看到这些记录。导出默认排除聊天与句子本。</p>
+    <label className="block"><input type="checkbox" checked={includeChat} onChange={e=>include(e.target.checked)}/> 导出时也包含聊天原文与保存的句子</label>
     <button className="block rounded-xl bg-rose-50 text-rose-900 p-3 w-full" onClick={download}>导出本机数据</button>
     <button className="block rounded-xl border border-red-200 text-red-700 p-3 w-full" onClick={clear}>清除本机数据</button>
     <p role="status">{notice}</p>

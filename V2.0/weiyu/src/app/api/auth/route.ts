@@ -6,7 +6,6 @@ import { session } from "@/lib/session";
 export function GET(){
   return NextResponse.json({user:session()},{headers:{"Cache-Control":"private, no-store"}});
 }
-import { sendWelcomeEmail } from "@/lib/email";
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "";
@@ -76,7 +75,7 @@ export async function POST(request: NextRequest) {
       }
 
       const existingUser = await prisma.user.findFirst({
-        where: { OR: [{ username }, { email }] },
+        where: { OR: [{ username:username.trim() }, { email:email.trim().toLowerCase() }] },
       });
 
       if (existingUser) {
@@ -93,7 +92,7 @@ export async function POST(request: NextRequest) {
       });
 
       const token = jwt.sign(
-        { userId: user.id, username: user.username, email: user.email },
+        { userId: user.id, username: user.username },
         JWT_SECRET,
         { expiresIn: JWT_EXPIRES_IN }
       );
@@ -111,13 +110,7 @@ export async function POST(request: NextRequest) {
         sameSite: "lax",
       });
 
-      setTimeout(async () => {
-        try {
-          await sendWelcomeEmail(user.email, user.username);
-        } catch (emailError) {
-          console.error("Failed to send welcome email:", emailError);
-        }
-      }, 0);
+
 
       return response;
     } else if (action === "login") {
@@ -145,7 +138,7 @@ export async function POST(request: NextRequest) {
       }
 
       const loginToken = jwt.sign(
-        { userId: user.id, username: user.username, email: user.email },
+        { userId: user.id, username: user.username },
         JWT_SECRET,
         { expiresIn: JWT_EXPIRES_IN }
       );
@@ -172,7 +165,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: false, message: "无效的操作" }, { status: 400 });
   } catch (error) {
-    console.error("Auth error:", error);
+    if (error instanceof SyntaxError) return NextResponse.json({success:false,message:"请求格式错误"},{status:400});
     return NextResponse.json({ success: false, message: "服务器内部错误" }, { status: 500 });
   }
 }
