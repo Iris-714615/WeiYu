@@ -1,0 +1,129 @@
+"use client";
+import {useEffect,useState} from "react";
+import {TabBar} from "@/components/layout/TabBar";
+import {Support} from "@/components/Support";
+import {StagePicker} from "@/components/StagePicker";
+import {Growth} from "@/components/Growth";
+import {Notebook,SaveLine} from "@/components/Notebook";
+import {Privacy} from "@/components/Privacy";
+import {useProgress,finish,type Mode} from "@/lib/progress";
+import {exercise,modeFrom,options} from "@/lib/workshop";
+
+const people=["同学","家长","老师"];
+const feelings=["委屈","紧张","失落","生气","困惑","开心"];
+const needs=["先听我说完","给我一点时间","一起想想办法","下次先问问我","给我一个提示"];
+const prompts=[
+  "找一位信任的人，说一件今天让你开心的小事。",
+  "遇到没听清的话，试着说“能再讲一遍吗？”",
+  "向帮助过你的人说一句具体的谢谢。",
+  "试着告诉家人，今天你想自己决定哪一件小事。",
+];
+const replies:Record<string,string>={
+  同学:"我刚才没注意到。下次你希望我怎么做？",
+  家长:"我想听听你的想法。你希望我先听，还是一起想办法？",
+  老师:"谢谢你告诉我。我们可以先从哪一小步开始？",
+};
+function Choices({title,values,value,onPick}:{title:string;values:string[];value:string;onPick:(v:string)=>void}){
+  return <fieldset className="mt-4">
+    <legend className="text-sm font-semibold">{title}</legend>
+    <div className="mt-2 flex flex-wrap gap-2">
+      {values.map(item=><button key={item} aria-pressed={value===item} onClick={()=>onPick(item)}
+        className={"rounded-full px-3 py-2 text-sm "+(value===item?"bg-[#843951] text-white":"bg-[#f7f1ef]")}>{item}</button>)}
+    </div>
+  </fieldset>;
+}
+const action="mt-4 w-full rounded-2xl bg-[#843951] py-3 text-white font-medium disabled:opacity-55";
+export default function PracticePage(){
+  const [mode,choose]=useState<Mode>("expression");
+  const [draft,write]=useState("");
+  const [sample,show]=useState("");
+  const [person,who]=useState("同学");
+  const [feeling,feel]=useState("委屈");
+  const [need,want]=useState("先听我说完");
+  const [generated,set]=useState(false);
+  const [recorded,record]=useState(false);
+  const [feedback,answer]=useState("");
+  const [warning,warn]=useState("");
+  const stats=useProgress();
+  useEffect(()=>{
+    const sync=()=>{choose(modeFrom(new URLSearchParams(location.search).get("mode")));reset();write("");};
+    sync();
+    window.addEventListener("popstate",sync);
+    return ()=>window.removeEventListener("popstate",sync);
+  },[]);
+  function reset(){set(false);record(false);warn("");answer("");}
+  function change(m:Mode,text=""){
+    reset(); choose(m);write(text);
+    window.history.replaceState(null,"","/practice?mode="+m);
+  }
+  const result=exercise(draft,person,feeling,need);
+  const daily=mode==="daily",rest=mode==="rest",role=mode==="roleplay";
+  const task=daily||rest;
+  const risk=!task && result.risk.requiresHumanSupport;
+  const done=daily?stats.daily:rest?stats.rested:recorded;
+  function complete(){
+    if(done||risk||(!task&&(!generated||!result.lines.length)))return;
+    if(finish(mode)){record(true);warn("");}
+    else warn("这次没能记录，请检查浏览器存储权限或刷新查看。");
+  }
+  const dayIndex=Number(stats.today.slice(-2))%prompts.length;
+  const text=rest?"慢慢呼一口气。想一件可以留给明天的事，在心里说“今天先到这里”。把屏幕放下，准备休息。":prompts[dayIndex];
+  const lines=mode==="emotion"?[
+    {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我感到"+feeling+"，希望你能"+need+"。"}
+  ]:result.lines;
+  return <main className="min-h-dvh px-4 pt-8 pb-28 space-y-4 bg-[#fff9f6]">
+    <h1 className="font-bold text-3xl">表达练习场</h1>
+    <p className="text-sm leading-6 text-stone-600">AI 练习助手使用本地模板。请省略真实姓名、学校和联系方式。只有手动保存的句子才会进入本机句子本。</p>
+    <div className="flex flex-wrap gap-2">
+      {options.map(([id,title])=><button key={id} aria-pressed={mode===id} onClick={()=>{if(mode!==id)change(id);}}
+        className={"text-sm rounded-full px-3 py-2 "+(mode===id?"bg-[#843951] text-white":"bg-[#f4e9e5]")}>{title}</button>)}
+    </div>
+    <section className="rounded-3xl bg-white p-5 shadow-sm">
+      {task?<><h2 className="text-xl font-semibold">{rest?"睡前放下":"今天的小任务"}</h2>
+        <p className="my-4 leading-8">{text}</p>
+        {daily&&<p className="text-sm text-stone-600">有合适的机会再试。可以跳过，明天再来。</p>}</>:<>
+        <StagePicker onSample={show}/>
+        <Choices title="想和谁说？" values={people} value={person} onPick={v=>{reset();who(v);}}/>
+        <label className="mt-4 block text-sm font-semibold" htmlFor="draft">{role?"想对"+person+"说的第一句":"发生了什么？"}</label>
+        <textarea id="draft" rows={3} className="mt-2 w-full rounded-xl border border-rose-200 p-3 text-base" maxLength={300}
+          placeholder={sample} value={draft} onChange={e=>{reset();write(e.target.value);}}/>
+        <div className="flex justify-between text-xs text-stone-600">
+          <button className="py-1 underline" onClick={()=>{reset();write(sample);}}>试用示例</button><span>{draft.length}/300</span>
+        </div>
+        {!role&&<>
+          <Choices title="这时的感受" values={feelings} value={feeling} onPick={v=>{reset();feel(v);}}/>
+          <Choices title="我希望对方…" values={needs} value={need} onPick={v=>{reset();want(v);}}/>
+        </>}
+        {!generated&&!risk&&<button className={action} disabled={!result.lines.length&&!result.risk.requiresHumanSupport} onClick={()=>set(true)}>
+          {role?"开始演练":mode==="emotion"?"整理成一句话":"看看三种说法"}
+        </button>}
+      </>}
+      {risk&&<div role="alert" className="mt-3 text-base leading-7">{result.risk.reply}</div>}
+      {generated&&!risk&&!task&&<div className="mt-4 space-y-3" aria-live="polite">
+        {role?<div className="rounded-2xl bg-teal-50 p-4 leading-7">
+          <p className="text-xs text-teal-900">模拟回应 · {person}</p>
+          <p>{replies[person]}</p>
+          <Choices title="选一句接下去" values={needs} value={feedback} onPick={answer}/>
+          {feedback&&<p className="mt-4">你可以接着说“我希望你能{feedback}。” 这句话把需要说具体了。试着用自己的语气再念一遍。</p>}
+        </div>:lines.map(line=><article key={line.label} className="rounded-2xl bg-[#fff4ef] p-4 break-words">
+          <h3 className="text-sm font-bold text-rose-900">{line.label}</h3><p className="mt-2 leading-7">{line.text}</p>
+          <SaveLine text={line.text}/>
+          <button className="text-sm underline" onClick={()=>change("roleplay",line.text)}>用这句话演练</button>
+        </article>)}
+      </div>}
+      {(task||(generated&&!risk&&(!role||feedback)))&&<button className={action} disabled={done} onClick={complete}>
+        {done?"已记录 ✓":daily?"我完成了":rest?"结束今天的练习":"记录这次练习"}
+      </button>}
+      {warning&&<p role="alert">{warning}</p>}
+    </section>
+    <Support key={String(risk)} urgent={risk}/>
+    {!risk&&!(rest&&done)&&<>
+      <Notebook/>
+      <div id="progress" className="scroll-mt-5">
+        <p className="mb-3 text-sm">累计 {stats.total} 次 · 连续 {stats.streak} 天</p><Growth/>
+      </div>
+      <details className="rounded-2xl bg-white p-4 text-sm"><summary className="cursor-pointer">隐私与本机数据</summary><Privacy/></details>
+    </>}
+    <TabBar/>
+  </main>;
+}
