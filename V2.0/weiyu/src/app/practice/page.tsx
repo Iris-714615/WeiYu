@@ -14,12 +14,7 @@ import {exercise,modeFrom,options} from "@/lib/workshop";
 const people=["同学","家长","老师"];
 const feelings=["委屈","紧张","失落","生气","困惑","开心","担心","孤单","失望","平静"];
 const needs=["先听我说完","给我一点时间","一起想想办法","下次先问问我","给我一个提示"];
-const prompts=[
-  "找一位信任的人，说一件今天让你开心的小事。",
-  "遇到没听清的话，试着说“能再讲一遍吗？”",
-  "向帮助过你的人说一句具体的谢谢。",
-  "试着告诉家人，今天你想自己决定哪一件小事。",
-];
+import {Daily} from "@/components/Daily";
 import {responseTo} from "@/lib/rehearsal";
 function Choices({title,values,value,onPick}:{title:string;values:string[];value:string;onPick:(v:string)=>void}){
   return <fieldset className="mt-4">
@@ -79,8 +74,7 @@ export default function PracticePage(){
     if(finish(mode,new Date(),scene?.id)){record(true);warn("");}
     else warn("这次没能记录，请检查浏览器存储权限或刷新查看。");
   }
-  const dayIndex=Number(stats.today.slice(-2))%prompts.length;
-  const text=rest?"慢慢呼一口气。想一件可以留给明天的事，在心里说“今天先到这里”。把屏幕放下，准备休息。":prompts[dayIndex];
+  const text=rest?"慢慢呼一口气。想一件可以留给明天的事，在心里说“今天先到这里”。把屏幕放下，准备休息。":"";
   const lines=mode==="emotion"?[
     {label:"把感受和需要连起来",text:draft.trim().replace(/[。！？]+$/,"")+"。我现在"+(strength>3?"很":strength<3?"有一点":"感到")+feeling+"，希望"+(person==="老师"?"您":"你")+"能"+need+"。"}
   ]:result.lines;
@@ -93,7 +87,7 @@ export default function PracticePage(){
     </div>
     <section className="rounded-3xl bg-white p-5 shadow-sm">
       {task?<><h2 className="text-xl font-semibold">{rest?"睡前放下":"今天的小任务"}</h2>
-        <p className="my-4 leading-8">{text}</p>
+        {daily?<Daily date={stats.today} done={done}/>:<p className="my-4 leading-8">{text}</p>}
         {daily&&<p className="text-sm text-stone-600">有合适的机会再试。可以跳过，明天再来。</p>}</>:<>
         {scene?<div className="rounded-2xl p-3 bg-teal-50 text-sm">{scene.category} · {scene.title}
           <button className="ml-3 underline" onClick={()=>{want(needs[0]!);change(mode)}}>退出场景</button>

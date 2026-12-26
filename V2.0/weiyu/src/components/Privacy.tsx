@@ -4,7 +4,7 @@ import {useState} from "react";
 import {CHARACTERS} from "@/config/characters";
 import {progressKey} from "@/lib/progress";
 
-export const dataKeys=[progressKey,"weiyu-practice-count","weiyu-practice-history",
+export const dataKeys=[progressKey,"weiyu-task","weiyu-practice-count","weiyu-practice-history",
   "weiyu-practice-dates","weiyu-last-practice","weiyu-saved-lines","weiyu-growth-scores",
   "weiyu-start-date","weiyu-stage","weiyu-current-character","weiyu-age-band",
   ...CHARACTERS.map(c=>"weiyu-"+c.id+"-state")];

@@ -38,3 +38,9 @@ test("演练第三轮收束，所有轮次优先中止风险",()=>{
   assert.notEqual(responseTo("老师",1,"你好").reply,responseTo("同学",1,"你好").reply);
   for(const i of [1,2,3])for(const text of ["撑不住了","我被打了","我想死"])assert.equal(responseTo("家长",i,text).reply,"");
 });
+import {taskFor} from "../../src/lib/tasks";
+test("各学段任务轮换与跨月连续",()=>{
+  const date="2026-01-31";
+  assert.equal(new Set(bands.flatMap(b=>[0,1,2,3].map(n=>taskFor(b,date,n)))).size,12);
+  assert.equal(taskFor("高中阶段",date,1),taskFor("高中阶段","2026-02-01",0));
+});
