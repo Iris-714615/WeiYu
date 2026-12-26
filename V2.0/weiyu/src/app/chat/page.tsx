@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CHARACTERS } from "@/config/characters";
 import { formatLastActive } from "@/lib/utils";
 import { TabBar } from "@/components/layout/TabBar";
-import { readChatState } from "@/lib/chat-storage";
+import { readChatState,writeChatState } from "@/lib/chat-storage";
 
 interface ChatPreview {
   characterId: string;
@@ -34,6 +34,7 @@ function Avatar({ emoji, color }: { emoji: string; color: string }) {
 
 export default function ChatListPage() {
   const router = useRouter();
+  const [notice,tell]=useState("");
   const [chats, setChats] = useState<ChatPreview[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [query, setQuery] = useState("");
@@ -91,7 +92,7 @@ export default function ChatListPage() {
         )}</div>
       </motion.div>
 
-      {/* 聊天列表 */}
+      <div className="px-5 py-2 text-sm"><a href="/memories" className="underline">查看聊天收藏</a><p role="status">{notice}</p></div>
       <div className="px-4">
         {isLoaded && chats.length > 0 && <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索角色或消息" aria-label="搜索角色或消息" className="mb-3 w-full rounded-xl border border-ios-text/[0.07] bg-ios-text/[0.03] px-4 py-2.5 text-sm text-ios-text outline-none placeholder:text-ios-text/30 focus:border-ios-accent/40" />}
         {visibleChats.length === 0 && isLoaded ? (
@@ -132,8 +133,8 @@ export default function ChatListPage() {
               if (!character) return null;
 
               return (
+                <div key={chat.characterId} className="bg-white">
                 <motion.button
-                  key={chat.characterId}
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{
@@ -183,6 +184,10 @@ export default function ChatListPage() {
                     />
                   </svg>
                 </motion.button>
+                <button className="block ml-auto px-4 py-2 text-sm text-rose-900" onClick={()=>{
+                  if(!confirm("删除与"+character.name+"的本机对话和关联收藏？删除后无法恢复。"))return;
+                  tell(writeChatState(character.id,{messages:[]})?"已删除这段对话和关联收藏。":"本机删除失败，请检查存储权限。");
+                }}>删除对话</button></div>
               );
             })}
           </motion.div>

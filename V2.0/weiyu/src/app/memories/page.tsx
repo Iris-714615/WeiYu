@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MemoryCard, type MemoryItem } from "@/components/cards/MemoryCard";
 import { TabBar } from "@/components/layout/TabBar";
-import { getSavedMemories } from "@/lib/chat-storage";
+import { getSavedMemories,readChatState,writeChatState } from "@/lib/chat-storage";
 
 // ─── 记忆页 ───
 
@@ -80,7 +80,11 @@ export default function MemoriesPage() {
             <div className="absolute left-[62px] top-0 bottom-0 w-[0.5px] bg-ios-text/[0.06]" />
 
             {memories.map((memory, index) => (
-              <MemoryCard key={memory.id} memory={memory} index={index} />
+              <MemoryCard key={memory.characterId+"-"+memory.id} memory={memory} index={index} remove={()=>{
+                const id=memory.characterId;
+                const state=id&&readChatState(id);
+                if(!id||!state||!writeChatState(id,{...state,messages:state.messages.map(m=>m.id===memory.id?{...m,memory:false}:m)}))alert("未能取消收藏，请刷新后重试。");
+              }} />
             ))}
           </div>
         )}

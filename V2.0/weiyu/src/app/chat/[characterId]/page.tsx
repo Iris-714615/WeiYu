@@ -8,6 +8,7 @@ import {ChatInput} from "@/components/chat/ChatInput";
 import {GlassHeader} from "@/components/layout/GlassHeader";
 import {Support} from "@/components/Support";
 import {generateTempId,isLateNight} from "@/lib/utils";
+import {deviceKey} from "@/lib/device";
 import {readChatState,writeChatState,type StoredChatMessage} from "@/lib/chat-storage";
 import {coach} from "@/lib/coach";
 
@@ -29,10 +30,16 @@ function Session({id,name}:{id:string;name:string}){
   const [notice,setNotice]=useState("");
   const end=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    const old=readChatState(id)?.messages;
+    function reload(event?:StorageEvent){
+      if(event&&event.key!==null&&event.key!==deviceKey("weiyu-"+id+"-state"))return;
+      const old=readChatState(id)?.messages;
     current.current=old?.length?old:[message("assistant","今天想练习哪句话？可以只说一件小事。")];
     setList(current.current);
     setReady(true);
+    }
+    reload();
+    window.addEventListener("storage",reload);
+    return ()=>window.removeEventListener("storage",reload);
   },[id]);
   useEffect(()=>{end.current?.scrollIntoView({block:"nearest"});},[list.length]);
   function persist(next:StoredChatMessage[]){
@@ -62,8 +69,8 @@ function Session({id,name}:{id:string;name:string}){
       <a className="underline" href="/discover">结束这次练习</a>
     </main>:<>
       <div className="flex-1 min-h-0 overflow-y-auto" role="log">
-        {list.map(m=><ChatBubble key={m.id} message={m} showTime onSave={m.memory?undefined:()=>{
-          persist(current.current.map(a=>a.id===m.id?{...a,memory:true}:a));
+        {list.map(m=><ChatBubble key={m.id} message={m} showTime onSave={()=>{
+          persist(current.current.map(a=>a.id===m.id?{...a,memory:!a.memory}:a));
         }}/>)}
         <div ref={end}/>
       </div>

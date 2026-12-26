@@ -10,6 +10,7 @@ export interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
   createdAt?: string;
+  memory?: boolean;
 }
 
 // ─── 气泡组件 ───
@@ -91,9 +92,10 @@ export function ChatBubble({ message, showTime = false, isLast = false, onSave }
               type="button"
               onClick={() => onSave(message)}
               className="text-[11px] text-ios-accent/70 hover:text-ios-accent transition-colors"
-              aria-label="收藏这条消息"
+              aria-pressed={!!message.memory}
+              aria-label={message.memory?"取消收藏这条消息":"收藏这条消息"}
             >
-              收藏
+              {message.memory?"取消收藏":"收藏"}
             </button>
           )}
         </div>

@@ -69,6 +69,7 @@ export function getSavedMemories(): MemoryItem[] {
     for (const message of state.messages) {
       if (!message.memory || !message.createdAt) continue;
       memories.push({
+        characterId,
         id: message.id,
         date: message.createdAt,
         content: message.content,

@@ -10,6 +10,7 @@ export interface MemoryItem {
   date: string;
   content: string;
   emotion: string;
+  characterId?: string;
   characterName?: string;
   characterEmoji?: string;
 }
@@ -31,6 +32,7 @@ const EMOTION_EMOJI: Record<string, string> = {
 interface MemoryCardProps {
   memory: MemoryItem;
   index: number;
+  remove?:()=>void;
 }
 
 /**
@@ -38,7 +40,7 @@ interface MemoryCardProps {
  *
  * 时间线布局，显示被标记的聊天片段和情绪标签
  */
-export function MemoryCard({ memory, index }: MemoryCardProps) {
+export function MemoryCard({ memory, index, remove }: MemoryCardProps) {
   const emoji = EMOTION_EMOJI[memory.emotion] ?? "💭";
 
   return (
@@ -68,7 +70,7 @@ export function MemoryCard({ memory, index }: MemoryCardProps) {
       </div>
 
       {/* 卡片内容 */}
-      <div className="flex-1 pb-6">
+      <div className="flex-1 min-w-0 break-words pb-6">
         <div className="bg-ios-text/[0.04] backdrop-blur-xl rounded-[16px] border border-ios-text/[0.06] p-4">
           {/* 情绪标签 */}
           <div className="flex items-center gap-2 mb-2.5">
@@ -82,6 +84,7 @@ export function MemoryCard({ memory, index }: MemoryCardProps) {
           <p className="text-[15px] text-ios-text/80 leading-relaxed">
             &ldquo;{memory.content}&rdquo;
           </p>
+          {remove&&<button className="text-sm underline mt-3 text-rose-900" onClick={remove}>取消收藏</button>}
         </div>
       </div>
     </motion.div>
