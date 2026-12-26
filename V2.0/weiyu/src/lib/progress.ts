@@ -2,7 +2,7 @@ import {device} from "./device";
 import { useState, useEffect } from "react";
 export const modes = ["expression","emotion","roleplay","daily","rest"] as const;
 export type Mode = typeof modes[number];
-type Entry = {date:string; mode:Mode};
+type Entry = {date:string; mode:Mode;scene?:string};
 export const progressKey = "weiyu-progress-v2";
 const count = (v: unknown) => typeof v==="number" && Number.isSafeInteger(v) && v>0 ? v : 0;
 export function day(d:Date) {
@@ -38,11 +38,11 @@ export function summarize(entries:Entry[],now:Date,offset=0,legacyDates:string[]
     entries,
   };
 }
-export function finish(mode:Mode,now=new Date()) {
+export function finish(mode:Mode,now=new Date(),scene?:string) {
   const data=load();
   const date=day(now);
   if((mode==="daily"||mode==="rest") && data.entries.some(e=>e.date===date && e.mode===mode)) return false;
-  data.entries.push({date,mode});
+  data.entries.push({date,mode,scene});
   if(data.entries.length>5000) data.offset+=data.entries.splice(0,1000).length;
   try {
     device.setItem(progressKey,JSON.stringify(data));

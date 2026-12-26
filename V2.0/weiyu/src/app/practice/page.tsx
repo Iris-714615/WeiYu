@@ -62,7 +62,7 @@ export default function PracticePage(){
   },[]);
   function reset(){set(false);record(false);warn("");answer("");}
   function change(m:Mode,text=""){
-    reset(); choose(m);write(text);if(!text)pickScene("");
+    reset(); choose(m);write(text);if(!text){pickScene("");want(needs[0]!);}
     window.history.replaceState(null,"","/practice?mode="+m);
   }
   const result=exercise(draft,person,feeling,need);
@@ -72,7 +72,7 @@ export default function PracticePage(){
   const done=daily?stats.daily:rest?stats.rested:recorded;
   function complete(){
     if(done||risk||(!task&&(!generated||!result.lines.length)))return;
-    if(finish(mode)){record(true);warn("");}
+    if(finish(mode,new Date(),scene?.id)){record(true);warn("");}
     else warn("这次没能记录，请检查浏览器存储权限或刷新查看。");
   }
   const dayIndex=Number(stats.today.slice(-2))%prompts.length;
