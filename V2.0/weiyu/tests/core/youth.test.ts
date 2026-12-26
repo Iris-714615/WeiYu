@@ -52,3 +52,12 @@ test("七日对比和徽章按实际活跃日期计算",()=>{
   assert.ok(stats.badges.includes("走进生活"));
   assert.equal(stats.badges.length,3);
 });
+import {weekly} from "../../src/lib/report";
+test("周报跨年按周一分隔，不泄露原话、场景与反馈",()=>{
+  const now=new Date(2026,0,5);
+  const item={date:"2026-01-04",mode:"daily" as const,scene:"私密场景",outcome:"反馈",content:"我的话"};
+  const report=weekly([item],now,true);
+  assert.ok(report.includes("2025-12-29 至 2026-01-04"));
+  assert.ok(!/私密|反馈|我的话/.test(report));
+  assert.ok(weekly([item],now,false).includes("练习 0 次"));
+});
