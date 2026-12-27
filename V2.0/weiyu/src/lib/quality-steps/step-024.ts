@@ -1,0 +1,1 @@
+export const step024 = {\n  version: "2.9.5",\n  area: "安全",\n  title: "识别高风险等级",\n  validate(value: unknown): boolean {\n    return value === 'L3' || value === 'L4';\n  },\n} as const;\n
