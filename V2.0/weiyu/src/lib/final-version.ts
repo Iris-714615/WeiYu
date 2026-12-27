@@ -1,2 +1,2 @@
-export const finalVersion='2.12.1';
-export const versionCount=108;
+export const finalVersion='2.12.2';
+export const versionCount=109;
