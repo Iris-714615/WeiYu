@@ -58,3 +58,5 @@
 - v2.6.5 修正最终运行版本号并完成五十版本交付
 - v2.7.0 增加生产环境配置自检、可选数据库连通性探针和自动发布质量门禁
 - v2.7.1 增加 X-Frame-Options、nosniff、Referrer-Policy 和 Permissions-Policy 安全响应头
+
+- v2.7.2 统一运行模式读取\n
