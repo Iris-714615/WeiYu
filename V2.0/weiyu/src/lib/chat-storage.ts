@@ -47,7 +47,7 @@ export function readChatState(characterId: string): StoredChatState | null {
 export function writeChatState(characterId: string, state: StoredChatState) {
   if (typeof window === "undefined") return;
   try {
-    device.setItem(stateKey(characterId), JSON.stringify(state));
+    device.setItem(stateKey(characterId), JSON.stringify({...state,messages:state.messages.slice(-200)}));
     window.dispatchEvent(new CustomEvent("weiyu:chat-updated", { detail: { characterId } }));
     return true;
   } catch {

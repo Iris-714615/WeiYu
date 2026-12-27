@@ -1,0 +1,1 @@
+export function streak(dates:string[],today:string){const set=new Set(dates);let n=0;const d=new Date(today+'T12:00:00');while(set.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}

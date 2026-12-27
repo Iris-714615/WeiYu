@@ -5,7 +5,8 @@ import Link from "next/link";
 import { StagePicker } from "@/components/StagePicker";
 import { Privacy } from "@/components/Privacy";
 import { TabBar } from "@/components/layout/TabBar";
-import { useProgress } from "@/lib/progress";
+import { useProgress } from '@/lib/progress';
+import { StorageInfo } from "@/components/StorageInfo";
 import { getSavedMemories } from "@/lib/chat-storage";
 export default function Settings() {
   const user = useAccount();
@@ -43,6 +44,7 @@ export default function Settings() {
         <StagePicker onSample={show} />
         <p className="mt-2 text-sm">示例 · {sample}</p>
       </section>
+      <StorageInfo />
       <details className="bg-white rounded-2xl p-4">
         <summary className="cursor-pointer">隐私与本机数据</summary>
         <Privacy />
@@ -63,7 +65,7 @@ export default function Settings() {
         </Link>
       )}
       {error && <p role="alert">{error}</p>}
-      <p className="text-center text-xs">未语青少年版 v2.3.0</p>
+      <p className="text-center text-xs">未语青少年版 v2.6.5</p>
       <TabBar />
     </main>
   );
