@@ -1,0 +1,1 @@
+export const step012 = {\n  version: "2.8.3",\n  area: "安全",\n  title: "拒绝控制字符",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && !/[\u0000-\u001f]/.test(value);\n  },\n} as const;\n
