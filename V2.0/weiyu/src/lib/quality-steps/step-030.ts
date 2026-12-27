@@ -1,0 +1,1 @@
+export const step030 = {\n  version: "2.10.1",\n  area: "性能",\n  title: "限制接口响应时间",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value <= 1500;\n  },\n} as const;\n
