@@ -1,0 +1,1 @@
+export const step004 = {\n  version: "2.7.5",\n  area: "数据库",\n  title: "拒绝空连接结果",\n  validate(value: unknown): boolean {\n    return Boolean(value);\n  },\n} as const;\n
