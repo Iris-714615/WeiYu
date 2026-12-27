@@ -1,0 +1,1 @@
+export const step020 = {\n  version: "2.9.1",\n  area: "存储",\n  title: "校验导出格式",\n  validate(value: unknown): boolean {\n    return value === 'weiyu-local-v1';\n  },\n} as const;\n
