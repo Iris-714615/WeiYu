@@ -1,0 +1,1 @@
+export const step007 = {\n  version: "2.7.8",\n  area: "隐私",\n  title: "识别本机范围",\n  validate(value: unknown): boolean {\n    return value === 'local-only';\n  },\n} as const;\n
