@@ -1,1 +1,8 @@
-export const step047 = {\n  version: "2.11.8",\n  area: "内容",\n  title: "确认文案审核状态",\n  validate(value: unknown): boolean {\n    return value === 'approved' || value === 'pending';\n  },\n} as const;\n
+export const step047 = {
+  version: "2.11.8",
+  area: "内容",
+  title: "确认文案审核状态",
+  validate(value: unknown): boolean {
+    return value === 'approved' || value === 'pending';
+  },
+} as const;

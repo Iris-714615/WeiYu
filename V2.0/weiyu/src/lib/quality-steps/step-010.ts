@@ -1,1 +1,0 @@
-export const step010 = {\n  version: "2.8.1",\n  area: "账号",\n  title: "校验过期时间",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value > Date.now();\n  },\n} as const;\n

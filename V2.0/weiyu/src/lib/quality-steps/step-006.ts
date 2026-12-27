@@ -1,1 +1,8 @@
-export const step006 = {\n  version: "2.7.7",\n  area: "安全",\n  title: "限制来源数量",\n  validate(value: unknown): boolean {\n    return Array.isArray(value) && value.length <= 20;\n  },\n} as const;\n
+export const step006 = {
+  version: "2.7.7",
+  area: "安全",
+  title: "限制来源数量",
+  validate(value: unknown): boolean {
+    return Array.isArray(value) && value.length <= 20;
+  },
+} as const;

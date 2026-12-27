@@ -1,1 +1,8 @@
-export const step016 = {\n  version: "2.8.7",\n  area: "支持",\n  title: "限制区域代码",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && /^[A-Z]{2}$/.test(value);\n  },\n} as const;\n
+export const step016 = {
+  version: "2.8.7",
+  area: "支持",
+  title: "限制区域代码",
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && /^[A-Z]{2}$/.test(value);
+  },
+} as const;

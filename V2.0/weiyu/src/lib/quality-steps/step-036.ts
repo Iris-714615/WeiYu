@@ -1,1 +1,8 @@
-export const step036 = {\n  version: "2.10.7",\n  area: "隐私",\n  title: "识别数据分类",\n  validate(value: unknown): boolean {\n    return value === 'public' || value === 'private' || value === 'sensitive';\n  },\n} as const;\n
+export const step036 = {
+  version: "2.10.7",
+  area: "隐私",
+  title: "识别数据分类",
+  validate(value: unknown): boolean {
+    return value === 'public' || value === 'private' || value === 'sensitive';
+  },
+} as const;

@@ -1,1 +1,8 @@
-export const step014 = {\n  version: "2.8.5",\n  area: "可观测性",\n  title: "限制事件标签数量",\n  validate(value: unknown): boolean {\n    return Array.isArray(value) && value.length <= 12;\n  },\n} as const;\n
+export const step014 = {
+  version: "2.8.5",
+  area: "可观测性",
+  title: "限制事件标签数量",
+  validate(value: unknown): boolean {
+    return Array.isArray(value) && value.length <= 12;
+  },
+} as const;

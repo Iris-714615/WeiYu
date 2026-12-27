@@ -1,1 +1,8 @@
-export const step044 = {\n  version: "2.11.5",\n  area: "接口",\n  title: "确认 API 方法",\n  validate(value: unknown): boolean {\n    return value === 'GET' || value === 'POST';\n  },\n} as const;\n
+export const step044 = {
+  version: "2.11.5",
+  area: "接口",
+  title: "确认 API 方法",
+  validate(value: unknown): boolean {
+    return value === 'GET' || value === 'POST';
+  },
+} as const;

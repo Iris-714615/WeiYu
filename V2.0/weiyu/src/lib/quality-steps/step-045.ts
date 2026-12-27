@@ -1,1 +1,8 @@
-export const step045 = {\n  version: "2.11.6",\n  area: "输入",\n  title: "限制文本长度",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && value.length <= 500;\n  },\n} as const;\n
+export const step045 = {
+  version: "2.11.6",
+  area: "输入",
+  title: "限制文本长度",
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && value.length <= 500;
+  },
+} as const;

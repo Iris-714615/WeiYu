@@ -1,1 +1,8 @@
-export const step043 = {\n  version: "2.11.4",\n  area: "安全",\n  title: "确认响应头名称",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && value.includes('-');\n  },\n} as const;\n
+export const step043 = {
+  version: "2.11.4",
+  area: "安全",
+  title: "确认响应头名称",
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && value.includes('-');
+  },
+} as const;

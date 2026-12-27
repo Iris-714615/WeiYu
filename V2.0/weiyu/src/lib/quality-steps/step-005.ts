@@ -1,1 +1,8 @@
-export const step005 = {\n  version: "2.7.6",\n  area: "安全",\n  title: "识别 HTTPS 地址",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && value.startsWith('https://');\n  },\n} as const;\n
+export const step005 = {
+  version: "2.7.6",
+  area: "安全",
+  title: "识别 HTTPS 地址",
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && value.startsWith('https://');
+  },
+} as const;

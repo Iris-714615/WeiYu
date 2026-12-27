@@ -1,1 +1,8 @@
-export const step028 = {\n  version: "2.9.9",\n  area: "错误",\n  title: "过滤内部错误消息",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && !value.includes('DATABASE_URL');\n  },\n} as const;\n
+export const step028 = {
+  version: "2.9.9",
+  area: "错误",
+  title: "过滤内部错误消息",
+  validate(value: unknown): boolean {
+    return typeof value === 'string' && !value.includes('DATABASE_URL');
+  },
+} as const;

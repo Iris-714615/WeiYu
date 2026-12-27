@@ -1,1 +1,8 @@
-export const step032 = {\n  version: "2.10.3",\n  area: "发布",\n  title: "确认功能开关类型",\n  validate(value: unknown): boolean {\n    return typeof value === 'boolean';\n  },\n} as const;\n
+export const step032 = {
+  version: "2.10.3",
+  area: "发布",
+  title: "确认功能开关类型",
+  validate(value: unknown): boolean {
+    return typeof value === 'boolean';
+  },
+} as const;

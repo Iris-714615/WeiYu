@@ -1,1 +1,8 @@
-export const step034 = {\n  version: "2.10.5",\n  area: "运维",\n  title: "限制发布通道",\n  validate(value: unknown): boolean {\n    return value === 'stable' || value === 'preview';\n  },\n} as const;\n
+export const step034 = {
+  version: "2.10.5",
+  area: "运维",
+  title: "限制发布通道",
+  validate(value: unknown): boolean {
+    return value === 'stable' || value === 'preview';
+  },
+} as const;
