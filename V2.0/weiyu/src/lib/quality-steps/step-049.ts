@@ -1,0 +1,1 @@
+export const step049 = {\n  version: "2.12.0",\n  area: "质量",\n  title: "计算质量检查得分",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value >= 0 && value <= 100;\n  },\n} as const;\n
