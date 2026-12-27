@@ -1,0 +1,1 @@
+export const step019 = {\n  version: "2.9.0",\n  area: "存储",\n  title: "限制本机缓存大小",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value >= 0 && value <= 5242880;\n  },\n} as const;\n
