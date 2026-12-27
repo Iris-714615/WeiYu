@@ -1,0 +1,1 @@
+export const step022 = {\n  version: "2.9.3",\n  area: "会话",\n  title: "识别安全 Cookie 属性",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && value.includes('HttpOnly');\n  },\n} as const;\n
