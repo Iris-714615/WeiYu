@@ -1,0 +1,1 @@
+export const step023 = {\n  version: "2.9.4",\n  area: "网络",\n  title: "生成无缓存策略",\n  validate(value: unknown): boolean {\n    return value === 'no-store';\n  },\n} as const;\n
