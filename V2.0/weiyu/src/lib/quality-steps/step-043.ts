@@ -1,0 +1,1 @@
+export const step043 = {\n  version: "2.11.4",\n  area: "安全",\n  title: "确认响应头名称",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && value.includes('-');\n  },\n} as const;\n
