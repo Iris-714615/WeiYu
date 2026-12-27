@@ -1,4 +1,4 @@
-# 未语青少年版 V2.6.5
+# 未语青少年版 V2.7.0
 
 从仓库的 V2.0/weiyu 目录启动。使用 Node.js 22 和 npm，运行 npm ci 后执行 npm run dev。浏览器访问 http://localhost:3000 。npm test 运行回归测试，npm run build 和 npm start 用于生产构建及试运行。
 
@@ -12,7 +12,7 @@
 
 ## 账号服务与上线前检查
 
-游客功能可独立使用。账号功能需要 PostgreSQL 数据库连接 DATABASE_URL 和至少 32 字符的随机 JWT_SECRET。首次使用空开发库可执行 npm run db:push。生产注册另需 NEXT_PUBLIC_TURNSTILE_SITE_KEY 和 TURNSTILE_SECRET_KEY。不要将实际配置提交到仓库。
+游客功能可独立使用。账号功能需要 PostgreSQL 数据库连接 DATABASE_URL 和至少 32 字符的随机 JWT_SECRET。首次使用空开发库可执行 npm run db:push。生产注册另需 NEXT_PUBLIC_TURNSTILE_SITE_KEY 和 TURNSTILE_SECRET_KEY。不要将实际配置提交到仓库。部署前可运行 `WEIYU_HEALTH_STRICT=1 WEIYU_HEALTH_DATABASE=1` 让健康检查同时验证环境变量和数据库连通性。
 
 回复和风险提示使用本地规则。保留的聊天 API 也使用同一套规则。用量限制保存在浏览器，清除数据会重置。未接入在线模型、人工值守或自动紧急联络。规则可能误判或漏判，不能代替专业帮助。面向未成年人公开上线前还需验证账号服务、监护人授权、隐私合规和安全响应。
 
@@ -22,6 +22,6 @@
 
 完成生产构建后，可用 npm install --no-save --package-lock=false playwright-core@1.51.1 安装独立测试工具。运行 node tests/browser.cjs 会启动仅监听本机的临时服务，使用独立的无头浏览器上下文执行页面、API、练习、危机拦截和导出测试。默认使用 Edge，可通过 BROWSER_PATH 指定 Chromium 浏览器路径，截图写入 .next。
 
-V2.6.5 完成累计 56 个版本节点，新增账号输入规则和文案安全检查。
+V2.7.0 完成累计 57 个版本节点，新增运行环境自检、可选数据库连通性探针和 CI 发布门禁。
 
-最终交付版本为 V2.6.4，版本节点数量超过五十。
+最终交付版本为 V2.7.0，版本节点数量超过五十。

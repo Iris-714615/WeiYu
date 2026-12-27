@@ -1,0 +1,23 @@
+name: WeiYu CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: V2.0/weiyu
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: V2.0/weiyu/package-lock.json
+      - run: npm ci
+      - run: npm run check:release
