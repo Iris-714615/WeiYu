@@ -1,0 +1,1 @@
+export const step011 = {\n  version: "2.8.2",\n  area: "安全",\n  title: "限制请求体大小",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value <= 512000;\n  },\n} as const;\n
