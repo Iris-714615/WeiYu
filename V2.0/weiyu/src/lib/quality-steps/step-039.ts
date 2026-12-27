@@ -1,0 +1,1 @@
+export const step039 = {\n  version: "2.11.0",\n  area: "发布",\n  title: "校验部署标识",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && /^[a-z0-9-]+$/.test(value);\n  },\n} as const;\n
