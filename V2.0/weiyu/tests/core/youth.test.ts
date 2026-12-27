@@ -182,7 +182,7 @@ import {focusTarget} from '../../src/lib/focus-target';
 test('服务端调用焦点工具安全返回',()=>{assert.equal(focusTarget('x'),false)})
 
 import {checks,checkCount} from '../../src/lib/release-info';
-test('发布门禁包含五项检查',()=>{assert.equal(checkCount(),5);assert.ok(checks.includes('浏览器回归'));assert.ok(checks.includes('运行环境自检'))})
+test('发布门禁包含六项检查',()=>{assert.equal(checkCount(),6);assert.ok(checks.includes('浏览器回归'));assert.ok(checks.includes('运行环境自检'));assert.ok(checks.includes('安全响应头'))})
 
 import {milestoneReady} from '../../src/lib/fifty-release';
 test('五十版本节点已达到',()=>{assert.equal(milestoneReady(),true)})
@@ -194,7 +194,7 @@ import {cleanSentence,hasForbiddenClaim} from '../../src/lib/content-quality-v3'
 test('练习文案清理重复标点并拦截依赖承诺',()=>{assert.equal(cleanSentence('你好。。  世界'),'你好。 世界');assert.equal(hasForbiddenClaim('我是你的唯一朋友'),true)});
 
 import {finalVersion,versionCount} from '../../src/lib/final-version';
-test('最终版本元数据达到五十版本要求',()=>{assert.equal(finalVersion,'2.7.0');assert.ok(versionCount>=50)});
+test('最终版本元数据达到五十版本要求',()=>{assert.equal(finalVersion,'2.7.1');assert.ok(versionCount>=50)});
 
 import {inspectRuntimeConfig} from '../../src/lib/runtime-config';
 test('生产配置自检拒绝缺少密钥和数据库',()=>{

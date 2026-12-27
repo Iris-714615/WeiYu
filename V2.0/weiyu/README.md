@@ -1,4 +1,4 @@
-# 未语青少年版 V2.7.0
+# 未语青少年版 V2.7.1
 
 从仓库的 V2.0/weiyu 目录启动。使用 Node.js 22 和 npm，运行 npm ci 后执行 npm run dev。浏览器访问 http://localhost:3000 。npm test 运行回归测试，npm run build 和 npm start 用于生产构建及试运行。
 
@@ -22,6 +22,6 @@
 
 完成生产构建后，可用 npm install --no-save --package-lock=false playwright-core@1.51.1 安装独立测试工具。运行 node tests/browser.cjs 会启动仅监听本机的临时服务，使用独立的无头浏览器上下文执行页面、API、练习、危机拦截和导出测试。默认使用 Edge，可通过 BROWSER_PATH 指定 Chromium 浏览器路径，截图写入 .next。
 
-V2.7.0 完成累计 57 个版本节点，新增运行环境自检、可选数据库连通性探针和 CI 发布门禁。
+V2.7.1 完成累计 58 个版本节点，新增运行环境自检、可选数据库连通性探针、CI 发布门禁和安全响应头。
 
-最终交付版本为 V2.7.0，版本节点数量超过五十。
+最终交付版本为 V2.7.1，版本节点数量超过五十。
