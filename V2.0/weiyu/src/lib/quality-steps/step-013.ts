@@ -1,0 +1,1 @@
+export const step013 = {\n  version: "2.8.4",\n  area: "可观测性",\n  title: "生成稳定事件键",\n  validate(value: unknown): boolean {\n    return typeof value === 'string' && /^[a-z0-9._-]+$/.test(value);\n  },\n} as const;\n
