@@ -1,0 +1,1 @@
+export const step040 = {\n  version: "2.11.1",\n  area: "发布",\n  title: "校验构建元数据",\n  validate(value: unknown): boolean {\n    return typeof value === 'object' && value !== null;\n  },\n} as const;\n
