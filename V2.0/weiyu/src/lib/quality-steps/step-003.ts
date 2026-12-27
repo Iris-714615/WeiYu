@@ -1,0 +1,1 @@
+export const step003 = {\n  version: "2.7.4",\n  area: "数据库",\n  title: "校验查询延迟为非负数",\n  validate(value: unknown): boolean {\n    return typeof value === 'number' && value >= 0;\n  },\n} as const;\n
