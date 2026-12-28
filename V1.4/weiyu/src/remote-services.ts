@@ -93,7 +93,7 @@ export async function qwenChat(request: Request, env: VoiceEnv) {
   if (!Array.isArray(payload.messages) || !payload.messages.length) {
     return new Response(JSON.stringify({ error: 'invalid_request' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
   }
-  payload.model = nonEmpty(env.QWEN_MODEL) || 'qwen-flash-character'
+  payload.model = nonEmpty(env.QWEN_MODEL) || 'qwen3.8-flash'
   delete payload.chat_template_kwargs
   let upstream: Response
   try {
@@ -109,8 +109,14 @@ export async function qwenChat(request: Request, env: VoiceEnv) {
   if (!upstream.ok) {
     const detail = await upstream.json().catch(() => null) as { error?: { code?: unknown; type?: unknown } } | null
     const code = nonEmpty(detail?.error?.code) || nonEmpty(detail?.error?.type)
-    const error = code === 'insufficient_quota' ? 'qwen_quota_exhausted' : 'qwen_upstream_failed'
-    const status = code === 'insufficient_quota' ? 503 : 502
+    const error = code === 'insufficient_quota'
+      ? 'qwen_quota_exhausted'
+      : code === 'access_denied'
+        ? 'qwen_access_denied'
+        : code === 'model_not_found'
+          ? 'qwen_model_not_found'
+          : 'qwen_upstream_failed'
+    const status = code === 'insufficient_quota' || code === 'access_denied' ? 503 : 502
     return new Response(JSON.stringify({ error }), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
   const headers = new Headers(upstream.headers)
