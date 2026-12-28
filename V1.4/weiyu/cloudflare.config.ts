@@ -68,6 +68,13 @@ export default defineConfig({
       A7S_DOMAIN: bindings.text(site.analytics.domain ?? ''),
       A7S_SITE_KEY: bindings.text(site.analytics.siteKey),
       A7S_COOKIELESS: bindings.text(String(site.analytics.cookieless)),
+      // Product runtime credentials stay server-side and are supplied locally by .dev.vars.
+      QWEN_API_KEY: bindings.secret(),
+      QWEN_BASE_URL: bindings.text('https://dashscope.aliyuncs.com/compatible-mode/v1'),
+      QWEN_MODEL: bindings.text('qwen-flash-character'),
+      QWEN_ASR_URL: bindings.text(''),
+      QWEN_ASR_MODEL: bindings.text('qwen3-asr-flash'),
+      WEIYU_DOUBAO_API_KEY: bindings.secret(),
     },
     observability: { enabled: false },
   },
