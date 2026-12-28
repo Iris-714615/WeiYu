@@ -8,6 +8,7 @@ import { TabBar } from "@/components/layout/TabBar";
 import { useProgress } from '@/lib/progress';
 import { StorageInfo } from "@/components/StorageInfo";
 import { getSavedMemories } from "@/lib/chat-storage";
+import { finalVersion } from "@/lib/final-version";
 export default function Settings() {
   const user = useAccount();
   const stats = useProgress();
@@ -65,7 +66,7 @@ export default function Settings() {
         </Link>
       )}
       {error && <p role="alert">{error}</p>}
-      <p className="text-center text-xs">未语青少年版 v2.6.5</p>
+      <p className="text-center text-xs">未语青少年版 v{finalVersion}</p>
       <TabBar />
     </main>
   );

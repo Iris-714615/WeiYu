@@ -194,7 +194,7 @@ import {cleanSentence,hasForbiddenClaim} from '../../src/lib/content-quality-v3'
 test('练习文案清理重复标点并拦截依赖承诺',()=>{assert.equal(cleanSentence('你好。。  世界'),'你好。 世界');assert.equal(hasForbiddenClaim('我是你的唯一朋友'),true)});
 
 import {finalVersion,versionCount} from '../../src/lib/final-version';
-test('最终版本元数据达到五十版本要求',()=>{assert.equal(finalVersion,'2.7.1');assert.ok(versionCount>=50)});
+test('最终版本元数据达到五十版本要求',()=>{assert.equal(finalVersion,'2.12.3');assert.ok(versionCount>=50)});
 
 import {inspectRuntimeConfig} from '../../src/lib/runtime-config';
 test('生产配置自检拒绝缺少密钥和数据库',()=>{
