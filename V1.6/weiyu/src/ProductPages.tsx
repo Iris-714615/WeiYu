@@ -1,0 +1,279 @@
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { ArrowRight, BookHeart, Check, Clock3, Compass, Crown, Download, Heart, LockKeyhole, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Star, Trash2, UserRound } from 'lucide-react'
+import { ids, color, persona, type Person } from './cast'
+import { Voice } from './voice'
+import { VoiceProvider } from './voice-settings'
+import { closeness, bondText, readBond, trackingEnabled } from './bond'
+import type { Entry } from './album'
+import type { Lang } from './words'
+import { clearProductData, exportProductData, readOnboardingProfile, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
+
+export type ProductKind = 'landing' | 'discover' | 'relationship' | 'memories' | 'daily' | 'account' | 'character' | 'onboarding' | 'settings'
+
+const languages: Lang[] = ['ja', 'ko', 'zh', 'en']
+const languageNames: Record<Lang, string> = { ja: '日本語', ko: '한국어', zh: '中文', en: 'English' }
+const roleTraits: Record<Lang, Record<Person, string[]>> = {
+  ja: {
+    nagi: ['言葉が少なくても気まずくない', '夜の余白を守る', '静かな声の手紙'],
+    ren: ['考えを一緒にほどく', '無理に励まさない', '現実に戻るための一言'],
+    yul: ['小さな前進を見つける', 'まっすぐに褒める', '朝にも似合う明るさ'],
+    seo: ['軽い冗談と本音', '恋の気配を見逃さない', '最後に余韻を残す'],
+  },
+  ko: {
+    nagi: ['말이 없어도 어색하지 않아요', '밤의 여백을 지켜요', '조용한 목소리 편지'],
+    ren: ['생각을 함께 정리해요', '억지로 위로하지 않아요', '현실로 돌아오는 한마디'],
+    yul: ['작은 전진을 찾아요', '진심으로 칭찬해요', '아침에도 어울리는 밝음'],
+    seo: ['가벼운 농담과 진심', '설레는 기척을 놓치지 않아요', '끝에 여운을 남겨요'],
+  },
+  zh: {
+    nagi: ['不说话也不会尴尬', '替你保留夜晚的余白', '安静的专属语音信'],
+    ren: ['陪你把思绪理清', '不强行打鸡血', '帮你回到现实的一句话'],
+    yul: ['发现你今天的小进步', '直接而具体地夸你', '早晨也适合的明亮感'],
+    seo: ['轻轻开玩笑，也认真听', '捕捉心动的瞬间', '留一点回味再道晚安'],
+  },
+  en: {
+    nagi: ['Silence never feels awkward', 'Protects the space in your night', 'A quiet voice letter'],
+    ren: ['Untangles thoughts with you', 'Never forces a pep talk', 'A grounded next step'],
+    yul: ['Spots small wins', 'Praises you specifically', 'Bright enough for mornings'],
+    seo: ['Playful, then sincere', 'Catches the spark in a moment', 'Leaves a little aftertaste'],
+  },
+}
+
+const text: Record<Lang, {
+  nav: { home: string; discover: string; relationship: string; memories: string; daily: string; account: string; start: string }
+  landing: { eyebrow: string; title: string; lead: string; primary: string; secondary: string; proof: string[]; promise: string; promiseBody: string; tonight: string; choose: string }
+  discover: { eyebrow: string; title: string; lead: string; listen: string; enter: string; fit: string }
+  relationship: { eyebrow: string; title: string; lead: string; days: string; moments: string; next: string; nextBody: string; start: string; noHistory: string }
+  memories: { eyebrow: string; title: string; lead: string; facts: string; letters: string; empty: string; open: string }
+  daily: { eyebrow: string; title: string; lead: string; ritual: string; ritualBody: string; done: string; mark: string; chat: string }
+  account: { eyebrow: string; title: string; lead: string; plan: string; free: string; plus: string; premium: string; choose: string; saved: string; privacy: string; local: string; payment: string }
+}> = {
+  ja: {
+    nav: { home: '今夜', discover: '相手を探す', relationship: '関係の成長', memories: '思い出', daily: '毎日の習慣', account: '会員プラン', start: '話してみる' },
+    landing: { eyebrow: '大人のための、静かな感情伴侶', title: '言葉にできない夜も、\nちゃんと覚えている。', lead: '未語は、あなたのペースを急かさず、話したことを関係の中に残していく小さな居場所です。', primary: '今夜の相手を選ぶ', secondary: '4人のプロフィールを見る', proof: ['4つの異なる人格', '日本語・韓国語・中文・English', '声・記憶・関係がつながる'], promise: '会話のたびに、少しだけ近くなる', promiseBody: '保存した言葉、続きの約束、眠る前の声。昨日のあなたを今日の会話へ自然につなぎます。', tonight: '今夜、誰にそばにいてほしい？', choose: '静かに選ぶ' },
+    discover: { eyebrow: 'あなたの夜に合う相手', title: '同じ返事をしない4人', lead: '励まし方も、沈黙の置き方も、声の温度も違います。', listen: '声を聴く', enter: '話してみる', fit: 'こんな夜に' },
+    relationship: { eyebrow: 'あなたと相手の時間', title: '関係は、会話の回数ではなく\n覚えていることで育つ。', lead: '何日話したか、どんな言葉を残したか、次に会う約束までを一緒に見渡せます。', days: '話した日', moments: '残した思い出', next: '次に開く変化', nextBody: 'もう少し話すと、相手の呼び方や夜の儀式があなた向けに変わります。', start: '続きを話す', noHistory: 'まだ相手との履歴がありません。今夜、最初の一歩を残してみてください。' },
+    memories: { eyebrow: 'あなたが残したもの', title: '思い出は、あとで効いてくる。', lead: '「覚えていて」と言った言葉と、眠る前に届いた手紙をここで読み返せます。', facts: '覚えていること', letters: '声の手紙', empty: 'まだ残した思い出はありません。会話の中で「覚えていて」を選んでください。', open: 'この相手と話す' },
+    daily: { eyebrow: '毎日の小さな儀式', title: '一日を閉じる前に、\nここへ戻ってくる。', lead: '長く話さなくても大丈夫。今日の気分を一つ置いて、明日の自分へつなぎます。', ritual: '今日のチェックイン', ritualBody: '今のあなたにいちばん近いものを選ぶと、相手がその日の距離感で迎えます。', done: '今日はもう残しました', mark: '今日の気分を残す', chat: '声をかける' },
+    account: { eyebrow: 'あなたの利用プラン', title: '続けたい夜に、\n無理のない会員プラン。', lead: '無料でも関係の入口は使えます。会員になると、声の手紙と深い関係機能が毎月開きます。', plan: 'プランを選ぶ', free: 'Free', plus: 'Night Plus', premium: 'Between Us', choose: 'このプランを選ぶ', saved: '希望を保存しました', privacy: 'プライバシー', local: '会話と記憶は現在の端末に保存されます。', payment: '決済接続前の体験版では、希望プランだけを保存します。' },
+  },
+  ko: {
+    nav: { home: '오늘 밤', discover: '상대 찾기', relationship: '관계 성장', memories: '추억', daily: '매일의 습관', account: '멤버십', start: '대화하기' },
+    landing: { eyebrow: '어른을 위한 조용한 감정 동반자', title: '말하지 못한 밤도,\n당신을 기억해요.', lead: '위유는 서두르게 하지 않고, 나눈 말을 관계 속에 천천히 남겨 두는 작은 공간이에요.', primary: '오늘 밤의 상대 고르기', secondary: '네 사람 만나 보기', proof: ['서로 다른 4가지 성격', '한국어·일본어·中文·English', '목소리·기억·관계가 이어져요'], promise: '대화할수록, 조금 더 가까워져요', promiseBody: '남겨 둔 말과 다음 약속, 잠들기 전의 목소리가 어제의 당신과 오늘을 자연스럽게 이어 줘요.', tonight: '오늘 밤, 누가 곁에 있었으면 해요?', choose: '천천히 고르기' },
+    discover: { eyebrow: '당신의 밤에 맞는 상대', title: '같은 답을 하지 않는 네 사람', lead: '위로하는 방식, 침묵의 길이, 목소리의 온도가 모두 달라요.', listen: '목소리 듣기', enter: '대화하기', fit: '이런 밤에' },
+    relationship: { eyebrow: '당신과 상대의 시간', title: '관계는 대화 횟수보다\n기억하는 마음으로 자라요.', lead: '몇 번 만났는지, 어떤 말을 남겼는지, 다음 약속까지 한눈에 볼 수 있어요.', days: '함께한 날', moments: '남긴 추억', next: '다음에 열리는 변화', nextBody: '조금 더 대화하면 호칭과 밤의 루틴이 당신에게 맞게 달라져요.', start: '이어서 대화하기', noHistory: '아직 함께한 기록이 없어요. 오늘 첫 걸음을 남겨 보세요.' },
+    memories: { eyebrow: '당신이 남긴 것', title: '추억은, 나중에 힘이 돼요.', lead: '‘기억해 줘’라고 남긴 말과 잠들기 전 받은 편지를 다시 볼 수 있어요.', facts: '기억한 것', letters: '목소리 편지', empty: '아직 남긴 추억이 없어요. 대화에서 ‘기억해 줘’를 눌러 보세요.', open: '이 상대와 대화하기' },
+    daily: { eyebrow: '매일의 작은 의식', title: '하루를 닫기 전에,\n여기로 돌아와요.', lead: '오래 얘기하지 않아도 괜찮아요. 오늘의 기분 하나만 남겨 내일의 나에게 이어 보세요.', ritual: '오늘의 체크인', ritualBody: '지금 마음에 가장 가까운 걸 고르면 상대가 오늘의 거리감으로 맞아 줘요.', done: '오늘은 이미 남겼어요', mark: '오늘의 기분 남기기', chat: '말 걸기' },
+    account: { eyebrow: '이용 플랜', title: '계속 머물고 싶은 밤을 위한\n가벼운 멤버십.', lead: '무료로도 관계의 시작을 경험할 수 있어요. 멤버십은 목소리 편지와 더 깊은 관계 기능을 열어 줘요.', plan: '플랜 고르기', free: 'Free', plus: 'Night Plus', premium: 'Between Us', choose: '이 플랜 선택', saved: '희망 플랜을 저장했어요', privacy: '개인정보', local: '대화와 기억은 현재 기기에 저장돼요.', payment: '결제 연결 전 체험판에서는 선택한 플랜만 저장돼요.' },
+  },
+  zh: {
+    nav: { home: '今晚', discover: '发现角色', relationship: '关系成长', memories: '我的记忆', daily: '每日陪伴', account: '会员方案', start: '开始聊天' },
+    landing: { eyebrow: '给成年人的安静情感陪伴', title: '那些没说出口的夜晚，\n也有人记得。', lead: '未语不催你变好，只把你说过的话，慢慢留在一段真正会变化的关系里。', primary: '选择今晚的陪伴', secondary: '看看四个角色', proof: ['四种完全不同的人格', '中文、日语、韩语、英语', '声音、记忆、关系连成一条线'], promise: '每一次聊天，都离你更近一点', promiseBody: '你留下的话、下次见面的约定、睡前收到的声音，会把昨天的你自然带回今天。', tonight: '今晚，想让谁陪你一会儿？', choose: '慢慢挑一个' },
+    discover: { eyebrow: '找到适合你今晚的人', title: '四个不会说同样话的人', lead: '安慰方式、沉默长度和声音温度都不一样。', listen: '试听声音', enter: '和他聊天', fit: '适合这样的时刻' },
+    relationship: { eyebrow: '你和角色的时间', title: '关系不是靠次数，\n而是靠记得。', lead: '聊过几天、留下过什么、下一次约定了什么，都能在这里看见。', days: '相处天数', moments: '留下的记忆', next: '下一步会发生什么', nextBody: '再多聊几次，称呼、语气和每日仪式会开始更像只属于你们。', start: '继续聊天', noHistory: '还没有相处记录。今晚留下第一步吧。' },
+    memories: { eyebrow: '你留下的东西', title: '有些话，过几天才会发光。', lead: '你说过「记住这句」的话，以及睡前收到的信，都可以在这里重看。', facts: '记住的事', letters: '语音信', empty: '还没有留下记忆。在聊天里选择「记住这句」吧。', open: '和这个角色聊天' },
+    daily: { eyebrow: '每天的小仪式', title: '结束一天之前，\n回到这里。', lead: '不用聊很久，只留下一个今天的心情，把它交给明天的自己。', ritual: '今日签到', ritualBody: '选一个最接近现在的心情，角色会用今天适合的距离迎接你。', done: '今天已经留下过了', mark: '留下今天的心情', chat: '去说句话' },
+    account: { eyebrow: '你的使用方案', title: '想继续留下来的夜晚，\n也可以轻一点。', lead: '免费版可以体验关系入口。会员版会打开语音信、更多记忆和更深的关系变化。', plan: '选择方案', free: 'Free', plus: 'Night Plus', premium: 'Between Us', choose: '选择这个方案', saved: '已保存你的意向', privacy: '隐私与数据', local: '聊天和记忆保存在当前设备。', payment: '真实支付接入前，体验版只会保存你选择的方案。' },
+  },
+  en: {
+    nav: { home: 'Tonight', discover: 'Meet them', relationship: 'Relationship', memories: 'Memories', daily: 'Daily ritual', account: 'Membership', start: 'Start chatting' },
+    landing: { eyebrow: 'A quiet companion for grown-up nights', title: 'Even the things you never say\ncan be remembered.', lead: 'WeiYu does not rush you toward a better mood. It lets a relationship keep the details you choose to leave behind.', primary: 'Choose tonight’s companion', secondary: 'Meet all four', proof: ['Four distinct personalities', 'Japanese, Korean, Chinese and English', 'Voice, memory and relationship in one loop'], promise: 'A little closer, every time you return', promiseBody: 'Saved words, next-time promises and a voice before bed connect yesterday’s you with tonight.', tonight: 'Who do you want beside you tonight?', choose: 'Take your time' },
+    discover: { eyebrow: 'Find the right kind of company', title: 'Four people who never give the same answer', lead: 'Different comfort, different silence, different warmth in the voice.', listen: 'Listen to voice', enter: 'Start chatting', fit: 'For nights like this' },
+    relationship: { eyebrow: 'Your time together', title: 'A relationship grows by\nwhat it remembers.', lead: 'See the days you have shared, the moments you kept and the promise waiting next.', days: 'Days together', moments: 'Saved moments', next: 'What opens next', nextBody: 'Keep returning and names, tone and nightly rituals begin to feel like yours alone.', start: 'Continue chatting', noHistory: 'No shared history yet. Leave the first step tonight.' },
+    memories: { eyebrow: 'What you chose to keep', title: 'Some words become brighter later.', lead: 'Revisit the things you asked them to remember and the letters waiting at bedtime.', facts: 'Remembered', letters: 'Voice letters', empty: 'Nothing saved yet. Use “Remember this” in a chat.', open: 'Chat with this companion' },
+    daily: { eyebrow: 'A small ritual for every day', title: 'Come back here\nbefore the day closes.', lead: 'You do not have to stay long. Leave one feeling for tomorrow-you.', ritual: 'Today’s check-in', ritualBody: 'Pick what is closest and your companion will meet you at today’s distance.', done: 'Already left one today', mark: 'Leave today’s feeling', chat: 'Say something' },
+    account: { eyebrow: 'Your plan', title: 'A membership for the nights\nyou want to keep.', lead: 'The free tier opens the relationship. Membership adds voice letters, deeper memory and more ways to grow together.', plan: 'Choose a plan', free: 'Free', plus: 'Night Plus', premium: 'Between Us', choose: 'Choose this plan', saved: 'Preference saved', privacy: 'Privacy and data', local: 'Chats and memories stay on this device.', payment: 'Until live payments are connected, this demo only saves your plan preference.' },
+  },
+}
+
+function detectLang(): Lang {
+  if (typeof window === 'undefined') return 'ja'
+  const stored = window.localStorage.getItem('weiyu.lang') as Lang | null
+  if (stored && languages.includes(stored)) return stored
+  const browser = navigator.language.toLowerCase()
+  if (browser.startsWith('ko')) return 'ko'
+  if (browser.startsWith('zh')) return 'zh'
+  if (browser.startsWith('en')) return 'en'
+  return 'ja'
+}
+
+function readEntries(lang: Lang, id: Person): Entry[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const entries = JSON.parse(window.localStorage.getItem(`weiyu.album.${lang}.${id}`) ?? '[]')
+    return Array.isArray(entries) ? entries.filter((entry): entry is Entry => entry && typeof entry.text === 'string' && (entry.kind === 'fact' || entry.kind === 'letter')) : []
+  } catch { return [] }
+}
+
+function stats(lang: Lang, id: Person) {
+  const bond = readBond(`weiyu.bond.${lang}.${id}`)
+  const entries = readEntries(lang, id)
+  const tracked = typeof window !== 'undefined' && trackingEnabled(`weiyu.bond.${lang}.${id}`)
+  return { days: tracked ? bond.days.length : 0, phase: closeness(bond), facts: entries.filter((entry) => entry.kind === 'fact' && !entry.muted).length, letters: entries.filter((entry) => entry.kind === 'letter' && !entry.muted).length }
+}
+
+function href(path: string) { return path }
+
+function ProductChrome({ lang, setLang, active }: { lang: Lang; setLang: (lang: Lang) => void; active: ProductKind }) {
+  const t = text[lang].nav
+  const links = [
+    ['landing', '/', t.home], ['discover', '/discover', t.discover], ['relationship', '/relationship', t.relationship], ['memories', '/memories', t.memories], ['daily', '/daily', t.daily], ['account', '/account', t.account],
+  ] as const
+  return <header className="product-header"><a className="product-brand" href={href('/')}><span className="product-mark"><Moon size={15} /></span><span>未語</span><em>WeiYu</em></a><nav className="product-nav" aria-label="WeiYu"><a className="product-mobile-start" href="/?view=chat">{t.start}</a>{links.map(([key, path, label]) => <a key={key} className={active === key ? 'is-active' : ''} href={href(path)}>{label}</a>)}</nav><div className="product-actions"><a className="product-onboarding-link" href="/onboarding">{lang === 'ja' ? '初めて？' : lang === 'ko' ? '처음이라면' : lang === 'en' ? 'New here?' : '第一次来？'}</a><a className="product-settings-link" href="/settings" aria-label={lang === 'ja' ? '設定' : lang === 'ko' ? '설정' : lang === 'en' ? 'Settings' : '设置'}><Settings size={16} /></a><select aria-label="Language" value={lang} onChange={(event) => { const next = event.target.value as Lang; window.localStorage.setItem('weiyu.lang', next); setLang(next) }}>{languages.map((item) => <option key={item} value={item}>{languageNames[item]}</option>)}</select><a className="product-start" href="/?view=chat">{t.start}<ArrowRight size={16} /></a></div></header>
+}
+
+function ProductFooter({ lang }: { lang: Lang }) {
+  return <footer className="product-footer"><span>未語 WeiYu</span><span>{text[lang].account.local}</span><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a></div></footer>
+}
+
+function Hero({ lang }: { lang: Lang }) {
+  const t = text[lang].landing
+  return <section className="product-hero"><div className="hero-copy"><p className="product-eyebrow"><Sparkles size={15} /> {t.eyebrow}</p><h1>{t.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p className="hero-lead">{t.lead}</p><div className="hero-actions"><a className="button-primary" href="/discover">{t.primary}<ArrowRight size={17} /></a><a className="button-quiet" href="/discover">{t.secondary}</a></div><div className="proof-row">{t.proof.map((item) => <span key={item}><Check size={14} />{item}</span>)}</div></div><div className="hero-scene"><div className="scene-glow" /><div className="scene-note"><Moon size={14} /><span>23:48</span><small>{lang === 'ko' ? '오늘도 와줘서 고마워요' : lang === 'ja' ? '今日も来てくれて、ありがとう' : lang === 'en' ? 'Thank you for coming back' : '谢谢你今天也回来'}</small></div><img src="/nagi.png" alt="" /><div className="scene-caption"><span>{persona(lang, 'nagi').name}</span><small>{persona(lang, 'nagi').style}</small></div></div></section>
+}
+
+function HomePage({ lang }: { lang: Lang }) {
+  const t = text[lang].landing
+  return <><Hero lang={lang} /><section className="product-section promise-section"><div><p className="product-eyebrow"><Heart size={15} /> {t.promise}</p><h2>{t.promiseBody}</h2></div><div className="promise-grid"><div><Clock3 /><strong>01</strong><span>{lang === 'ja' ? '声の温度' : lang === 'ko' ? '목소리의 온도' : lang === 'en' ? 'Voice with a temperature' : '有温度的声音'}</span></div><div><BookHeart /><strong>02</strong><span>{lang === 'ja' ? '覚えている会話' : lang === 'ko' ? '기억하는 대화' : lang === 'en' ? 'A conversation that remembers' : '会记住的对话'}</span></div><div><Star /><strong>03</strong><span>{lang === 'ja' ? 'ふたりだけの儀式' : lang === 'ko' ? '둘만의 루틴' : lang === 'en' ? 'A ritual that becomes yours' : '只属于你们的仪式'}</span></div></div></section><section className="product-section tonight-section"><div className="section-heading"><div><p className="product-eyebrow"><Moon size={15} /> {t.tonight}</p><h2>{t.choose}</h2></div><a className="button-quiet" href="/discover">{text[lang].nav.discover}<ArrowRight size={16} /></a></div><div className="mini-character-grid">{ids.map((id) => <a key={id} href={`/characters/${id}`} className="mini-character" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div><strong>{persona(lang, id).name}</strong><span>{persona(lang, id).style}</span></div><ArrowRight size={17} /></a>)}</div></section></>
+}
+
+function DiscoverPage({ lang }: { lang: Lang }) {
+  const t = text[lang].discover
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Compass size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="character-grid">{ids.map((id) => { const profile = persona(lang, id); return <article className="character-card" key={id} style={{ '--role-color': color[id] } as CSSProperties}><div className="character-portrait"><img src={`/${id}.png`} alt="" /><span className="character-badge">{profile.style}</span></div><div className="character-body"><div className="character-title"><div><h2>{profile.name}</h2><p>{profile.bio}</p></div><span className="character-symbol"><Heart size={15} /></span></div><p className="character-sample">{profile.sample}</p><p className="fit-label">{t.fit}</p><ul>{roleTraits[lang][id].map((trait) => <li key={trait}>{trait}</li>)}</ul><div className="character-card-actions"><Voice id={id} lang={lang} text={profile.sample} preview /><a className="button-primary small" href={`/characters/${id}`}>{t.enter}<ArrowRight size={15} /></a></div></div></article> })}</div></section>
+}
+
+function CharacterPage({ lang, id }: { lang: Lang; id: Person }) {
+  const profile = persona(lang, id)
+  const s = stats(lang, id)
+  const traitList = roleTraits[lang][id]
+  return <section className="product-section page-section character-detail"><a className="back-link" href="/discover">← {text[lang].nav.discover}</a><div className="detail-hero" style={{ '--role-color': color[id] } as CSSProperties}><div className="detail-portrait"><img src={`/${id}.png`} alt="" /></div><div className="detail-copy"><p className="product-eyebrow"><Heart size={15} /> {profile.style}</p><h1>{profile.name}</h1><p className="detail-bio">{profile.bio}</p><p className="detail-sample">“{profile.sample}”</p><div className="detail-actions"><a className="button-primary" href="/?view=chat">{text[lang].nav.start}<ArrowRight size={17} /></a><Voice id={id} lang={lang} text={profile.sample} preview /></div></div></div><div className="detail-grid"><div className="detail-panel"><h2>{text[lang].discover.fit}</h2><ul className="trait-list">{traitList.map((trait) => <li key={trait}><Check size={16} />{trait}</li>)}</ul></div><div className="detail-panel"><h2>{lang === 'ja' ? 'ふたりの現在' : lang === 'ko' ? '지금의 우리' : lang === 'en' ? 'Where you are now' : '你们现在的关系'}</h2><div className="detail-stats"><span><strong>{s.days}</strong>{text[lang].relationship.days}</span><span><strong>{s.facts}</strong>{text[lang].relationship.moments}</span><span><strong>{s.phase + 1}</strong>{lang === 'en' ? 'of 3 phases' : lang === 'ja' ? '3段階中' : lang === 'ko' ? '3단계 중' : '共3个阶段'}</span></div></div></div></section>
+}
+
+function RelationshipPage({ lang }: { lang: Lang }) {
+  const t = text[lang].relationship
+  const rows = ids.map((id) => ({ id, profile: persona(lang, id), state: stats(lang, id) }))
+  const totalDays = rows.reduce((sum, row) => sum + row.state.days, 0)
+  const totalMoments = rows.reduce((sum, row) => sum + row.state.facts + row.state.letters, 0)
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>03</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}</div><ArrowRight size={17} /></a>)}</div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
+}
+
+function MemoriesPage({ lang }: { lang: Lang }) {
+  const t = text[lang].memories
+  const [revision, setRevision] = useState(0)
+  useEffect(() => { const refresh = () => setRevision((value) => value + 1); window.addEventListener('storage', refresh); window.addEventListener('focus', refresh); return () => { window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh) } }, [])
+  const memories = useMemo(() => ids.flatMap((id) => readEntries(lang, id).map((entry) => ({ ...entry, id: `${id}-${entry.id}`, person: persona(lang, id), personId: id }))).filter((entry) => !entry.muted).sort((a, b) => b.date.localeCompare(a.date)), [lang, revision])
+  const facts = memories.filter((entry) => entry.kind === 'fact')
+  const letters = memories.filter((entry) => entry.kind === 'letter')
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><BookHeart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="memory-tabs"><span><strong>{facts.length}</strong>{t.facts}</span><span><strong>{letters.length}</strong>{t.letters}</span></div>{memories.length === 0 ? <div className="empty-state"><BookHeart size={28} /><p>{t.empty}</p><a className="button-primary" href="/?view=chat">{text[lang].nav.start}<ArrowRight size={17} /></a></div> : <div className="memory-grid">{memories.map((entry) => <article className={`memory-card ${entry.kind}`} key={entry.id}><div className="memory-card-top"><span>{entry.kind === 'letter' ? <Moon size={15} /> : <LockKeyhole size={15} />}{entry.kind === 'letter' ? t.letters : t.facts}</span><time>{entry.date}</time></div><p>{entry.text}</p><a href={`/characters/${entry.personId}`}>{entry.person.name} · {t.open}<ArrowRight size={14} /></a></article>)}</div>}</section>
+}
+
+function DailyPage({ lang }: { lang: Lang }) {
+  const t = text[lang].daily
+  const today = new Date().toLocaleDateString('sv-SE')
+  const [done, setDone] = useState(false)
+  useEffect(() => setDone(window.localStorage.getItem(`weiyu.daily.${today}`) === '1'), [today])
+  function markDone() { window.localStorage.setItem(`weiyu.daily.${today}`, '1'); setDone(true) }
+  const moods = lang === 'ja' ? ['少し疲れた', '安心したい', 'うれしいことがあった'] : lang === 'ko' ? ['조금 지쳤어요', '안심하고 싶어요', '좋은 일이 있었어요'] : lang === 'en' ? ['A little tired', 'I need softness', 'Something good happened'] : ['有点累', '想被安稳地接住', '发生了一件小好事']
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={done ? 'is-done' : ''} onClick={markDone}><span>0{index + 1}</span>{mood}{done && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? t.done : t.mark}</p><a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
+}
+
+function AccountPage({ lang }: { lang: Lang }) {
+  const t = text[lang].account
+  const [selected, setSelected] = useState<string | null>(null)
+  useEffect(() => setSelected(window.localStorage.getItem('weiyu.plan.intent')), [])
+  const plans = [
+    { id: 'free', name: t.free, price: lang === 'ja' ? '¥0' : lang === 'ko' ? '₩0' : lang === 'en' ? '$0' : '¥0', desc: lang === 'ja' ? 'まずは関係の入口から' : lang === 'ko' ? '관계의 시작부터' : lang === 'en' ? 'Start with the relationship' : '先体验关系的入口', features: lang === 'en' ? ['All four companions', 'Text chat', 'Basic memory'] : lang === 'ja' ? ['4人の相手', 'テキスト会話', '基本の思い出'] : lang === 'ko' ? ['네 명의 상대', '텍스트 대화', '기본 추억'] : ['四个角色', '文字聊天', '基础记忆'] },
+    { id: 'plus', name: t.plus, price: lang === 'ja' ? '¥480 / 月' : lang === 'ko' ? '₩4,900 / 월' : lang === 'en' ? '$4.99 / mo' : '¥32 / 月', desc: lang === 'ja' ? '夜の習慣を続けたい人へ' : lang === 'ko' ? '밤의 루틴을 이어가고 싶다면' : lang === 'en' ? 'For a nightly habit' : '适合想持续陪伴的人', features: lang === 'en' ? ['Everything in Free', 'Voice letters', 'Daily ritual reminders'] : lang === 'ja' ? ['Freeのすべて', '声の手紙', '毎日の儀式'] : lang === 'ko' ? ['Free의 모든 기능', '목소리 편지', '매일의 루틴'] : ['包含免费版', '专属语音信', '每日陪伴仪式'], featured: true },
+    { id: 'premium', name: t.premium, price: lang === 'ja' ? '¥980 / 月' : lang === 'ko' ? '₩9,900 / 월' : lang === 'en' ? '$9.99 / mo' : '¥68 / 月', desc: lang === 'ja' ? 'ふたりの関係を深めたい人へ' : lang === 'ko' ? '더 깊은 관계를 만들고 싶다면' : lang === 'en' ? 'For a deeper relationship' : '适合想把关系走深的人', features: lang === 'en' ? ['Everything in Plus', 'Deeper memory', 'More relationship rituals'] : lang === 'ja' ? ['Plusのすべて', '深い記憶', '関係の儀式が増える'] : lang === 'ko' ? ['Plus의 모든 기능', '깊은 기억', '더 많은 관계 루틴'] : ['包含 Plus', '更深的长期记忆', '更多关系仪式'] },
+  ]
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && <div className="saved-banner"><Check size={17} /> {t.saved} · {plans.find((plan) => plan.id === selected)?.name}</div>}<div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
+}
+
+
+
+const onboardingNeeds: Record<Lang, { id: CompanionNeed; label: string; description: string }[]> = {
+  ja: [
+    { id: 'quiet', label: '静かに受け止めてほしい', description: '言葉を急かさず、眠る前の余白を守る' },
+    { id: 'clarity', label: '考えを一緒に整理したい', description: '感情と現実を一緒にほどく' },
+    { id: 'morning', label: '前を向くきっかけがほしい', description: '小さな一歩を見つけて、まっすぐ褒める' },
+    { id: 'spark', label: '少しだけ心を弾ませたい', description: '軽い冗談と本音で、余韻を残す' },
+  ],
+  ko: [
+    { id: 'quiet', label: '조용히 받아주면 좋겠어요', description: '재촉하지 않고 밤의 여백을 지켜요' },
+    { id: 'clarity', label: '생각을 함께 정리하고 싶어요', description: '감정과 현실을 함께 풀어가요' },
+    { id: 'morning', label: '다시 나아갈 힘이 필요해요', description: '작은 한 걸음을 찾아 진심으로 칭찬해요' },
+    { id: 'spark', label: '조금 설레고 싶어요', description: '가벼운 농담 뒤에 진심과 여운을 남겨요' },
+  ],
+  zh: [
+    { id: 'quiet', label: '想被安静地接住', description: '不催你说完，替你留住睡前的余白' },
+    { id: 'clarity', label: '想把思绪理清', description: '陪你把情绪和现实一起拆开看' },
+    { id: 'morning', label: '想找一点向前的力气', description: '看见小小进步，给你具体而真诚的肯定' },
+    { id: 'spark', label: '想让心情轻一点', description: '带一点玩笑，也认真接住你的心动' },
+  ],
+  en: [
+    { id: 'quiet', label: 'I want to feel held quietly', description: 'No pressure to explain, just a softer night' },
+    { id: 'clarity', label: 'I want to untangle my thoughts', description: 'Sort the feeling and the next real step together' },
+    { id: 'morning', label: 'I need a reason to move forward', description: 'Notice the small win and make it feel real' },
+    { id: 'spark', label: 'I want a little more lightness', description: 'Playful, sincere, with a spark left in the air' },
+  ],
+}
+
+const recommendedPerson: Record<CompanionNeed, Person> = { quiet: 'nagi', clarity: 'ren', morning: 'yul', spark: 'seo' }
+
+function OnboardingPage({ lang }: { lang: Lang }) {
+  const [step, setStep] = useState(0)
+  const [adultConfirmed, setAdultConfirmed] = useState(false)
+  const [need, setNeed] = useState<CompanionNeed>('quiet')
+  const [displayName, setDisplayName] = useState('')
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const needs = onboardingNeeds[lang]
+  const selected = recommendedPerson[need]
+  const copy = lang === 'ja'
+    ? { eyebrow: 'はじめての3分', title: '今夜の距離感を、\n最初に選ぼう。', lead: 'あなたの答えから、会話の温度と相手を合わせます。登録は不要です。', adult: '私は18歳以上です', adultHint: '未語は成人向けの感情伴侶サービスです。', next: '次へ', back: '戻る', finish: 'この相手と話す', name: 'どう呼べばいい？', nameHint: '呼ばれたい名前だけで大丈夫', voice: '返事を音声でも受け取る', choose: '今夜ほしいものは？', match: 'あなたに合いそうなのは', privacy: '答えはこの端末に保存されます。あとで設定から消去できます。' }
+    : lang === 'ko'
+      ? { eyebrow: '처음 만나는 3분', title: '오늘 밤의 거리를\n먼저 정해요.', lead: '당신의 답에 맞춰 대화의 온도와 상대를 고릅니다. 가입은 필요 없어요.', adult: '만 18세 이상입니다', adultHint: '未語는 성인용 감정 동반 서비스예요.', next: '다음', back: '뒤로', finish: '이 사람과 이야기하기', name: '어떻게 불러드릴까요?', nameHint: '불리고 싶은 이름만 적어도 좋아요', voice: '답장을 음성으로도 듣기', choose: '오늘 밤 필요한 건?', match: '당신에게 어울리는 상대', privacy: '답변은 이 기기에만 저장됩니다. 설정에서 언제든 지울 수 있어요.' }
+      : lang === 'en'
+        ? { eyebrow: 'A three-minute beginning', title: 'Choose the distance\nfor tonight.', lead: 'Your answers tune the tone and companion. No account is needed.', adult: 'I am 18 or older', adultHint: 'WeiYu is an adult emotional companion service.', next: 'Continue', back: 'Back', finish: 'Talk with this companion', name: 'What should they call you?', nameHint: 'A name or nickname is enough', voice: 'Receive replies as voice too', choose: 'What would help tonight?', match: 'Your closest match', privacy: 'Your answers stay on this device. You can delete them in Settings.' }
+        : { eyebrow: '第一次见面的 3 分钟', title: '先选好今晚的\n相处距离。', lead: '我们会根据你的答案调整聊天温度和推荐角色，不用注册。', adult: '我已满 18 岁', adultHint: '未语是一款面向成年人的情感陪伴产品。', next: '继续', back: '返回', finish: '和这个角色聊天', name: '希望我怎么称呼你？', nameHint: '名字或昵称都可以', voice: '也用声音回复我', choose: '今晚你更需要什么？', match: '更适合你的角色', privacy: '答案只保存在这台设备上，之后可以在设置里删除。' }
+  const finishOnboarding = () => {
+    const profile = { completed: true, adultConfirmed, need, displayName: displayName.trim().slice(0, 18), language: lang, person: selected, voiceEnabled, createdAt: new Date().toISOString() } as const
+    saveOnboardingProfile(profile)
+    window.localStorage.setItem('weiyu.person', selected)
+    window.localStorage.setItem('weiyu.language', lang)
+    window.localStorage.setItem('weiyu.lang', lang)
+    if (displayName.trim()) window.localStorage.setItem(`weiyu.bond.${lang}.${selected}.preferences`, JSON.stringify({ name: displayName.trim().slice(0, 18), quiet: need === 'quiet', friend: false }))
+    window.location.href = '/?view=chat'
+  }
+  return <section className="product-section page-section onboarding-page"><div className="onboarding-wrap"><div className="page-heading"><p className="product-eyebrow"><Sparkles size={15} /> {copy.eyebrow}</p><h1>{copy.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p>{copy.lead}</p></div><div className="onboarding-progress" aria-label={`Step ${step + 1} of 4`}><span className={step >= 0 ? 'is-done' : ''} /><span className={step >= 1 ? 'is-done' : ''} /><span className={step >= 2 ? 'is-done' : ''} /><span className={step >= 3 ? 'is-done' : ''} /></div><div className="onboarding-card">{step === 0 && <div className="onboarding-step"><ShieldCheck size={34} /><h2>{copy.adult}</h2><p>{copy.adultHint}</p><label className="choice-row"><input type="checkbox" checked={adultConfirmed} onChange={(event) => setAdultConfirmed(event.target.checked)} />{copy.adult}</label><button className="button-primary" type="button" disabled={!adultConfirmed} onClick={() => { trackProductEvent('onboarding_age_confirmed'); setStep(1) }}>{copy.next}<ArrowRight size={16} /></button></div>}{step === 1 && <div className="onboarding-step"><Compass size={34} /><h2>{copy.choose}</h2><div className="need-grid">{needs.map((item) => <button type="button" key={item.id} className={need === item.id ? 'need-card is-selected' : 'need-card'} onClick={() => setNeed(item.id)}><strong>{item.label}</strong><span>{item.description}</span></button>)}</div><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(0)}>{copy.back}</button><button className="button-primary" type="button" onClick={() => { trackProductEvent('onboarding_need_selected', { need }); setStep(2) }}>{copy.next}<ArrowRight size={16} /></button></div></div>}{step === 2 && <div className="onboarding-step"><UserRound size={34} /><h2>{copy.name}</h2><p>{copy.nameHint}</p><input className="onboarding-input" maxLength={18} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder={lang === 'ja' ? '例：美咲' : lang === 'ko' ? '예: 지민' : lang === 'en' ? 'e.g. Mina' : '例如：小满'} /><label className="choice-row"><input type="checkbox" checked={voiceEnabled} onChange={(event) => setVoiceEnabled(event.target.checked)} />{copy.voice}</label><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(1)}>{copy.back}</button><button className="button-primary" type="button" onClick={() => { trackProductEvent('onboarding_preferences_saved', { voiceEnabled }); setStep(3) }}>{copy.next}<ArrowRight size={16} /></button></div></div>}{step === 3 && <div className="onboarding-step onboarding-match"><p className="product-eyebrow">{copy.match}</p><div className="match-person"><img src={`/${selected}.png`} alt="" /><div><h2>{persona(lang, selected).name}</h2><p>{persona(lang, selected).bio}</p><span>{persona(lang, selected).style}</span></div></div><div className="match-reasons">{roleTraits[lang][selected].map((trait) => <span key={trait}><Check size={14} />{trait}</span>)}</div><p className="onboarding-privacy"><LockKeyhole size={15} />{copy.privacy}</p><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(2)}>{copy.back}</button><button className="button-primary" type="button" onClick={finishOnboarding}>{copy.finish}<ArrowRight size={16} /></button></div></div>}</div></div></section>
+}
+
+function SettingsPage({ lang }: { lang: Lang }) {
+  const [profile, setProfile] = useState(readOnboardingProfile())
+  const [status, setStatus] = useState('')
+  const copy = lang === 'ja'
+    ? { eyebrow: 'あなたの設定', title: '関係の記憶を、\nあなたの手元で。', lead: '呼び方、保存した会話、関係の成長を自分で管理できます。', profile: '今のプロフィール', need: '今夜の距離感', voice: '音声返信', on: 'オン', off: 'オフ', export: 'データを書き出す', clear: 'すべてのデータを消去', clearHint: '会話、思い出、関係の記録をこの端末から削除します。', saved: 'JSONファイルを作成しました', cleared: 'データを消去しました。最初から始められます。', start: '最初から始める', language: '保存言語', privacy: '相手ごとの記憶は分離され、設定からいつでも確認・削除できます。' }
+    : lang === 'ko'
+      ? { eyebrow: '내 설정', title: '관계의 기억을,\n내 손안에서.', lead: '호칭, 저장한 대화와 관계의 성장을 직접 관리해요.', profile: '현재 프로필', need: '오늘 밤의 거리', voice: '음성 답장', on: '켜짐', off: '꺼짐', export: '데이터 내보내기', clear: '모든 데이터 삭제', clearHint: '대화, 추억, 관계 기록을 이 기기에서 삭제합니다.', saved: 'JSON 파일을 만들었어요', cleared: '데이터를 삭제했어요. 처음부터 시작할 수 있어요.', start: '처음부터 시작하기', language: '저장 언어', privacy: '캐릭터별 기억은 분리되어 설정에서 확인하고 삭제할 수 있어요.' }
+      : lang === 'en'
+        ? { eyebrow: 'Your settings', title: 'Keep the relationship\nin your hands.', lead: 'Manage your name, saved conversations and relationship growth yourself.', profile: 'Current profile', need: "Tonight's distance", voice: 'Voice replies', on: 'On', off: 'Off', export: 'Export my data', clear: 'Delete all data', clearHint: 'This removes chats, memories and relationship history from this device.', saved: 'JSON file created', cleared: 'Data deleted. You can begin again.', start: 'Start over', language: 'Saved language', privacy: 'Each companion keeps a separate memory space, which you can review or delete here.' }
+        : { eyebrow: '你的设置', title: '关系里的记忆，\n由你掌握。', lead: '自己管理称呼、保存的对话和关系成长记录。', profile: '当前设置', need: '今晚的相处距离', voice: '语音回复', on: '已开启', off: '已关闭', export: '导出我的数据', clear: '清除全部数据', clearHint: '会删除这台设备上的聊天、回忆和关系记录。', saved: '已生成 JSON 文件', cleared: '数据已清除，可以重新开始。', start: '重新开始', language: '保存语言', privacy: '每个角色的记忆彼此分开，你可以在这里查看或删除。' }
+  const download = () => { const blob = new Blob([exportProductData()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `weiyu-data-${new Date().toISOString().slice(0, 10)}.json`; anchor.click(); URL.revokeObjectURL(url); trackProductEvent('data_exported'); setStatus(copy.saved) }
+  const clear = () => { if (!window.confirm(copy.clearHint)) return; trackProductEvent('data_cleared'); clearProductData(); setProfile(null); setStatus(copy.cleared) }
+  return <section className="product-section page-section settings-page"><div className="page-heading"><p className="product-eyebrow"><Settings size={15} /> {copy.eyebrow}</p><h1>{copy.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p>{copy.lead}</p></div><div className="settings-grid"><article className="settings-card"><UserRound size={22} /><h2>{copy.profile}</h2>{profile ? <><div className="settings-value"><strong>{profile.displayName || '—'}</strong><span>{persona(lang, profile.person).name}</span></div><dl><div><dt>{copy.need}</dt><dd>{onboardingNeeds[lang].find((item) => item.id === profile.need)?.label}</dd></div><div><dt>{copy.voice}</dt><dd>{profile.voiceEnabled ? copy.on : copy.off}</dd></div><div><dt>{copy.language}</dt><dd>{languageNames[profile.language]}</dd></div></dl></> : <p>{copy.start}</p>}<a className="button-quiet" href="/onboarding">{copy.start}<ArrowRight size={15} /></a></article><article className="settings-card"><LockKeyhole size={22} /><h2>{lang === 'ja' ? 'データの操作' : lang === 'ko' ? '데이터 관리' : lang === 'en' ? 'Data controls' : '数据管理'}</h2><p>{copy.privacy}</p><div className="settings-actions"><button type="button" className="button-primary" onClick={download}><Download size={16} />{copy.export}</button><button type="button" className="button-danger" onClick={clear}><Trash2 size={16} />{copy.clear}</button></div>{status && <div className="saved-banner"><Check size={16} />{status}</div>}</article></div></section>
+}
+
+export function ProductPage({ kind, characterId }: { kind: ProductKind; characterId?: Person }) {
+  const [lang, setLang] = useState<Lang>('ja')
+  useEffect(() => {
+    const stored = detectLang()
+    if (stored !== lang) setLang(stored)
+  }, [])
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  const body = kind === 'landing' ? <HomePage lang={lang} /> : kind === 'discover' ? <DiscoverPage lang={lang} /> : kind === 'character' && characterId ? <CharacterPage lang={lang} id={characterId} /> : kind === 'relationship' ? <RelationshipPage lang={lang} /> : kind === 'memories' ? <MemoriesPage lang={lang} /> : kind === 'daily' ? <DailyPage lang={lang} /> : kind === 'account' ? <AccountPage lang={lang} /> : kind === 'onboarding' ? <OnboardingPage lang={lang} /> : <SettingsPage lang={lang} />
+  return <VoiceProvider><div className="product-shell"><ProductChrome lang={lang} setLang={setLang} active={kind} /><main>{body}</main><ProductFooter lang={lang} /></div></VoiceProvider>
+}
+
+export function resolvePerson(value: string | undefined): Person {
+  return ids.includes(value as Person) ? value as Person : 'nagi'
+}
+
+

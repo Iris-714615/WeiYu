@@ -937,3 +937,7 @@
 .night .auditionScenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
 .night .auditionScenes button { color: var(--muted); font-size: 13px; border: 1px solid #ffffff26; border-radius: 999px; padding: 6px 14px; min-height: 36px; }
 .night .auditionScenes button[aria-pressed="true"] { color: var(--peach); border-color: var(--peach); background: #ffffff10; }
+
+.after-chat-links { display: grid; gap: 6px; margin-top: 10px; }
+.after-chat-links a { display: block; padding: 9px 10px; border: 1px solid #ffffff24; border-radius: 12px; color: #ffe3d1; font-size: 13px; text-align: center; text-decoration: none; }
+.after-chat-links a:hover { border-color: var(--peach); color: white; }

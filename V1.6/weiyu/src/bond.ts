@@ -1,0 +1,253 @@
+import type { Lang, Line } from './words'
+import type { Entry } from './album'
+import type { Person } from './cast'
+import { today } from './album'
+
+export type Bond = { days: string[]; moments: number; returns: number; lastMode: number }
+export function readBond(key: string): Bond {
+  const empty = { days: [], moments: 0, returns: 0, lastMode: 0 }
+  try {
+    const result = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return Array.isArray(result?.days) ? { ...empty, ...result } : empty
+  } catch {
+    return empty
+  }
+}
+export function trackingEnabled(key: string) {
+  return (
+    !localStorage.getItem(key + '.off') &&
+    (localStorage.getItem(key + '.on') === '1' || localStorage.getItem(key) !== null)
+  )
+}
+export function meet(key: string, action: 'visit' | 'moment' | 'return', mode: number, date = today()) {
+  const b = readBond(key)
+  if (!b.days.includes(date)) b.days.push(date)
+  if (action === 'moment') b.moments++
+  if (action === 'return') b.returns++
+  b.lastMode = mode
+  localStorage.setItem(key, JSON.stringify(b))
+  return b
+}
+export function closeness(b: Bond) {
+  if (b.days.length >= 4 && (b.returns > 0 || b.moments >= 2 || b.days.length >= 7)) return 2
+  return b.days.length >= 2 || b.returns ? 1 : 0
+}
+export const bondText = {
+  ja: {
+    name: '呼んでほしい名前',
+    hintName: 'この相手だけに、この端末で保存',
+    quiet: '質問は控えめに',
+    friend: '友達の距離で話す',
+    settings: 'ふたりの話し方',
+    days: '話した日',
+    moments: 'ふたりの時間',
+    returns: '約束の続き',
+    clear: '歩みをリセット',
+    hint: 'この端末に会話した日と回数、最後に選んだ聞き方を残します。本文は保存しません。',
+    replace: 'この記憶を更新しますか？',
+    more: '別の思い出として残す',
+    continue: 'この話の続き',
+    pause: 'しばらく触れない',
+    resume: 'また話してもいい',
+    change: '新しい内容で更新',
+    off: '足あとを残さない',
+    on: '足あとを残す',
+  },
+  ko: {
+    name: '불리고 싶은 이름',
+    hintName: '이 상대에게만 적용하고 기기에 저장해요',
+    quiet: '질문 줄이기',
+    friend: '친구처럼 편하게 대화하기',
+    settings: '우리의 대화 방식',
+    days: '대화한 날',
+    moments: '둘만의 시간',
+    returns: '이어진 약속',
+    clear: '발자취 초기화',
+    hint: '대화한 날짜와 횟수, 마지막 대화 방식을 이 기기에 남겨요. 대화 원문은 저장하지 않아요.',
+    replace: '이 기억을 수정할까요?',
+    more: '별개의 추억으로 남기기',
+    continue: '이 얘기 이어 가기',
+    pause: '당분간 꺼내지 않기',
+    resume: '다시 얘기해도 돼요',
+    change: '새 내용으로 수정',
+    off: '발자취 남기지 않기',
+    on: '발자취 남기기',
+  },
+  en: {
+    name: 'What should they call you?', hintName: 'Saved on this device for this companion.',
+    quiet: 'Ask fewer questions', friend: 'Keep it friendly', settings: 'How we talk',
+    days: 'Days we’ve talked', moments: 'Shared moments', returns: 'Check-ins answered',
+    clear: 'Reset relationship history', hint: 'This device records dates, interaction counts, and your last reply mode. Chat messages are kept separately when you save them.',
+    replace: 'Update this memory?', more: 'Save as a separate memory',
+    continue: 'Keep talking about this', pause: 'Leave this alone for now', resume: 'Bring this up again',
+    change: 'Replace with new details', off: 'Turn off relationship history', on: 'Turn on relationship history',
+  },
+  zh: {
+    name: '希望对方怎么称呼你',
+    hintName: '仅对当前角色生效，保存在本机',
+    quiet: '少问问题',
+    friend: '保持朋友距离',
+    settings: '我们怎么聊天',
+    days: '聊过的日子',
+    moments: '专属时刻',
+    returns: '赴过的约',
+    clear: '重置相处记录',
+    hint: '本机只记录相处日期、互动次数和上次选择的回应方式，不记录聊天原文。',
+    replace: '更新这条记忆？',
+    more: '单独保存一条',
+    continue: '接着聊这件事',
+    pause: '暂时别提',
+    resume: '可以再聊',
+    change: '用新内容更新',
+    off: '关闭相处记录',
+    on: '开启相处记录',
+  },
+}
+const englishConcepts = [
+  /\b(?:cat|kitten|feline)\b/i, /\b(?:dog|puppy)\b/i, /\binterview\b/i, /\b(?:work|office|company)\b/i,
+  /\b(?:coffee|latte)\b/i, /\b(?:allergic|allerg\w+|pollen)\b/i, /\b(?:nickname|call me)\b/i, /\bbirthday\b/i,
+  /\b(?:moved|moving|live in)\b/i, /\b(?:wedding|married)\b/i, /\bflowers?\b/i, /\b(?:exam|test)\b/i,
+  /\b(?:pottery|ceramics)\b/i, /\b(?:trip|travel)\b/i, /\b(?:broke up|breakup)\b/i,
+]
+const englishName = /\b(?:my name is|(?:my |the )?[a-z]+(?:’s|'s) name is|(?:my |the )[a-z]+ is (?:named|called)|(?:my |the )[a-z]+ (?:named|called)|call me)\s+([\p{L}][\p{L}'’-]{0,17})/iu
+const asksEnglishName = /\b(?:name|called|call me)\b/i
+const genericWords = /\b(?:do|you|remember|recall|know|what|was|is|the|of|my|i|told|about|name|called|can|still|me|a|an|something|said)\b/gi
+
+const concepts = [
+  /猫|ネコ|ねこ|냥이|고양이|반려묘|집사/,
+  /小狗|狗狗|狗|犬|わんこ|강아지|반려견/,
+  /面试|面接|면접/,
+  /工作|公司|仕事|職場|会社|직장|회사|이직/,
+  /咖啡|コーヒー|珈琲|커피|라떼/,
+  /花粉|アレルギー|过敏|알레르기/,
+  /称呼|叫我|喊我|昵称|呼んで|呼び方|あだ名|불러|별명|호칭/,
+  /生日|誕生日|생일/,
+  /住在|搬家|引っ越|住んで|이사|살고 있/,
+  /婚礼|結婚|결혼|웨딩/,
+  /喜欢的花|好きな花|좋아하는 꽃/,
+  /考试|試験|시험/,
+  /陶芸|도예|陶艺/,
+  /旅行|旅先|여행|旅游/,
+  /分手|別れ|헤어졌|이별/,
+]
+function normalize(s: string) {
+  return s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(
+      /记得|覚えて|おぼえて|기억[나해하]|名前|이름|名字|什么|哪个|之前|以前|我的|私の|우리|저희|なんだっけ|って|이었|だっけ|뭐였|말했던|[\s\p{P}\p{S}]/gu,
+      '',
+    )
+}
+function score(text: string, query: string) {
+  if (/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(query) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)) {
+    const topics = englishConcepts.filter((pattern) => pattern.test(query))
+    const shared = topics.filter((pattern) => pattern.test(text)).length
+    if (topics.length && !shared) return 0
+    const tokens = new Set(query.replace(genericWords, '').toLowerCase().match(/[a-z]{3,}/g))
+    const words = new Set(text.toLowerCase().match(/[a-z]{3,}/g))
+    const overlap = [...tokens].filter((token) => words.has(token)).length
+    if (shared || overlap) return shared * 10 + overlap * 2
+    return !tokens.size && asksEnglishName.test(query) && englishName.test(text) ? 2 : 0
+  }
+  const topic = concepts.filter((pattern) => pattern.test(query))
+  const common = topic.filter((pattern) => pattern.test(text)).length
+  const raw = normalize(query)
+  const target = normalize(text)
+  let overlap = 0
+  for (let i = 0; i < raw.length - 1; i++) if (target.includes(raw.slice(i, i + 2))) overlap++
+  if (topic.length && !common) return 0
+  if (raw.length === 2 && target.includes(raw)) overlap = 2
+  return common * 10 + overlap
+}
+export function matches(entries: Entry[], query: string, includeMuted = false) {
+  return entries
+    .filter((e) => e.kind === 'fact' && (includeMuted || !e.muted))
+    .map((e) => ({ e, rank: score(e.text, query) }))
+    .filter((x) => x.rank >= 2)
+    .sort((a, b) => b.rank - a.rank)
+    .map((x) => x.e)
+}
+export function recall(entries: Entry[], query: string) {
+  return matches(entries, query)
+    .slice(0, 3)
+    .map((e) => e.text)
+}
+export function suggestsMemory(text: string) {
+  if (memoryQuestion(text) || /[?？]/.test(text) || text.length > 160) return false
+  return englishName.test(text) || /\b(?:my birthday is|I (?:love|like|live in|am allergic to)|my (?:favorite|favourite|hobby))\b/i.test(text) || /(?:名前は|名前が|の名は|誕生日は|毎日|趣味は|が好きです|が好きなんだ|이름은|이름이|생일은|취미는|매일|좋아해요|좋아합니다|名字是|名叫|我叫|我的生日|我的爱好|我每天|我喜欢)/.test(text)
+}
+export function memoryQuestion(query: string) {
+  return /\b(?:do you (?:still )?remember|can you recall|what (?:was|is) my |what did I (?:call|say)|what['’]s my |what['’]s (?:the|my) .*name|what did I tell you about)/i.test(query) || /覚えている|覚えてる|覚えてます|覚えてくれてる|おぼえてる|覚えてた|なんだっけ|何だっけ|기억\s*나|기억해(?:요|[?？]|$)|기억하고 있|뭐였지|뭐더라|还记得|记不记得|记得.*[吗么?？]/.test(
+    query,
+  )
+}
+export function conversationFacts(entries: Entry[], lines: Line[], query: string) {
+  const saved = recall(entries, query)
+  if (!memoryQuestion(query)) return saved
+  const spoken = lines
+    .filter((l) => l.role === 'user' && !memoryQuestion(l.content))
+    .reverse()
+    .map((l) => l.content)
+    .filter((text) => score(text, query) >= 2)
+  const asksName = /名前|이름|名字|叫什么/.test(query) || asksEnglishName.test(query)
+  const candidates = [...new Set([...spoken, ...saved])]
+  if (!asksName) return candidates
+  return candidates.filter((text) => englishName.test(text) || /名前[はが]|の名は|이름[은이]|名叫|叫做|名字是|叫/.test(text))
+}
+export type Preferences = { name: string; friend: boolean; quiet: boolean }
+export function preferences(key: string): Preferences {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return {
+      name: typeof data?.name === 'string' ? data.name.slice(0, 18) : '',
+      friend: data?.friend === true,
+      quiet: data?.quiet === true,
+    }
+  } catch {
+    return { name: '', friend: false, quiet: false }
+  }
+}
+export function remembered(lang: Lang, query: string, facts: string[], id: Person = 'nagi') {
+  if (!memoryQuestion(query)) return ''
+  if (!facts.length)
+    return {
+      en: 'I can’t quite remember that one.',
+      zh: '这件事我记不准了，不想瞎猜。',
+      ja: 'ごめん、そこまでは思い出せないな。',
+      ko: '그건 잘 기억이 안 나요. 짐작으로 말하긴 싫어요.',
+    }[lang]
+  const fact = facts[0].replace(/[。.!！]+$/, '')
+  const name =
+    lang === 'ja'
+      ? fact.match(
+          /(?:名前は|の名は|名前が|猫は|犬は)[「『]?([ァ-ヶーぁ-ん一-龥A-Za-z]{1,15}?)(?:だよ|です|だって|って|だ$|[」』、。\s]|$)/,
+        )?.[1]
+      : lang === 'ko'
+        ? fact.match(
+            /(?:이름은|이름이|별명은)\s*([가-힣a-zA-Z]{1,12}?)(?:이에요|예요|이야|야|입니다|[. !]|$)/,
+          )?.[1]
+        : lang === 'en'
+          ? fact.match(englishName)?.[1]
+          : fact.match(/(?:叫做|名叫|叫|名字是)([^，。！\s]{1,12})/)?.[1]
+  const index = { nagi: 0, ren: 1, yul: 2, seo: 3 }[id]
+  if (name && (asksEnglishName.test(query) || /名前|なんだっけ|何だっけ|이름|뭐였지|名字|叫什么/.test(query))) {
+    return {
+      ja: [
+        name + '、だよね。',
+        name + '。覚えてる。',
+        name + '！ ちゃんと覚えてるよ。',
+        name + '。これは自信あるよ。',
+      ],
+      ko: [name + ' 기억나요.', name + ' 맞아요.', name + '! 저 기억해요.', name + '! 이건 자신 있어요.'],
+      en: [name + ', right?', name + '. I remember.', name + '! Of course I remember.', name + '. That one stuck with me.'],
+      zh: [name + '，对吧。', name + '。我记得。', name + '！这个我记得呀。', name + '。这题我有把握。'],
+    }[lang][index]
+  }
+  return {
+    ja: 'うん。「' + fact + '」って話してくれたね。',
+    ko: '네, “' + fact + '”라고 했던 거 기억해요.',
+    en: 'I remember. You said, “' + fact + '.”',
+    zh: '记得，你说过「' + fact + '」。',
+  }[lang]
+}

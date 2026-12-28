@@ -1,0 +1,74 @@
+{
+  "ja": {
+    "nagi": {
+      "speaker": "ja_male_yusuke_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "ren": {
+      "speaker": "ja_male_bv524_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "yul": {
+      "speaker": "zh_male_kailangxuezhang_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "seo": {
+      "speaker": "zh_male_youyoujunzi_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    }
+  },
+  "ko": {
+    "nagi": {
+      "speaker": "ko_male_shane_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "ren": {
+      "speaker": "ko_male_m03_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "yul": {
+      "speaker": "ko_male_bv545_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "seo": {
+      "speaker": "zh_male_youyoujunzi_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    }
+  },
+  "zh": {
+    "nagi": {
+      "speaker": "zh_male_wenrouxiaoge_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "ren": {
+      "speaker": "zh_male_gaolengchenwen_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "yul": {
+      "speaker": "zh_male_yangguangqingnian_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "seo": {
+      "speaker": "zh_male_ruyaqingnian_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    }
+  },
+  "en": {
+    "nagi": {
+      "speaker": "en_male_diyuwenrounan_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "ren": {
+      "speaker": "en_male_bruce_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "yul": {
+      "speaker": "en_male_yangguangjieshuonan_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    },
+    "seo": {
+      "speaker": "en_male_tim_uranus_bigtts",
+      "resource_id": "seed-tts-2.0"
+    }
+  }
+}

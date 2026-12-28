@@ -15,9 +15,11 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as MemoriesRouteImport } from './routes/memories'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as RelationshipRouteImport } from './routes/relationship'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -72,6 +74,11 @@ const MemoriesRoute = MemoriesRouteImport.update({
   path: '/memories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -85,6 +92,11 @@ const RefundRoute = RefundRouteImport.update({
 const RelationshipRoute = RelationshipRouteImport.update({
   id: '/relationship',
   path: '/relationship',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioRoute = StudioRouteImport.update({
@@ -210,9 +222,11 @@ export interface FileRoutesByFullPath {
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
   '/memories': typeof MemoriesRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -243,9 +257,11 @@ export interface FileRoutesByTo {
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
   '/memories': typeof MemoriesRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -278,9 +294,11 @@ export interface FileRoutesById {
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
   '/memories': typeof MemoriesRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/settings': typeof SettingsRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -314,9 +332,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/discover'
     | '/memories'
+    | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/settings'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -347,9 +367,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/discover'
     | '/memories'
+    | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/settings'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -381,9 +403,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/discover'
     | '/memories'
+    | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/settings'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -416,9 +440,11 @@ export interface RootRouteChildren {
   DailyRoute: typeof DailyRoute
   DiscoverRoute: typeof DiscoverRoute
   MemoriesRoute: typeof MemoriesRoute
+  OnboardingRoute: typeof OnboardingRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
   RelationshipRoute: typeof RelationshipRoute
+  SettingsRoute: typeof SettingsRoute
   StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
   CharactersIdRoute: typeof CharactersIdRoute
@@ -468,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MemoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -487,6 +520,13 @@ declare module '@tanstack/react-router' {
       path: '/relationship'
       fullPath: '/relationship'
       preLoaderRoute: typeof RelationshipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio': {
@@ -710,9 +750,11 @@ const rootRouteChildren: RootRouteChildren = {
   DailyRoute: DailyRoute,
   DiscoverRoute: DiscoverRoute,
   MemoriesRoute: MemoriesRoute,
+  OnboardingRoute: OnboardingRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
   RelationshipRoute: RelationshipRoute,
+  SettingsRoute: SettingsRoute,
   StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,
   CharactersIdRoute: CharactersIdRoute,

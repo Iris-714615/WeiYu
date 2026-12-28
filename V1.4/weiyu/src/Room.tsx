@@ -1151,6 +1151,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 >
                   {t.clear}
                 </button>
+                <div className="after-chat-links">
+                  <a href="/daily">{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
+                  <a href="/relationship">{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
+                </div>
               </>
             )}
           </>
