@@ -71,7 +71,7 @@ export default defineConfig({
       // Product runtime credentials stay server-side and are supplied locally by .dev.vars.
       QWEN_API_KEY: bindings.secret(),
       QWEN_BASE_URL: bindings.text('https://dashscope.aliyuncs.com/compatible-mode/v1'),
-      QWEN_MODEL: bindings.text('qwen3.8-flash'),
+      QWEN_MODEL: bindings.text('qwen4-35b-a3b'),
       QWEN_ASR_URL: bindings.text(''),
       QWEN_ASR_MODEL: bindings.text('qwen3-asr-flash'),
       WEIYU_DOUBAO_API_KEY: bindings.secret(),

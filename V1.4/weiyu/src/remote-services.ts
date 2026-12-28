@@ -93,8 +93,8 @@ export async function qwenChat(request: Request, env: VoiceEnv) {
   if (!Array.isArray(payload.messages) || !payload.messages.length) {
     return new Response(JSON.stringify({ error: 'invalid_request' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
   }
-  payload.model = nonEmpty(env.QWEN_MODEL) || 'qwen3.8-flash'
-  delete payload.chat_template_kwargs
+  payload.model = nonEmpty(env.QWEN_MODEL) || 'qwen4-35b-a3b'
+  payload.chat_template_kwargs = { enable_thinking: false }
   let upstream: Response
   try {
     upstream = await fetch(`${qwenBaseUrl(env)}/chat/completions`, {

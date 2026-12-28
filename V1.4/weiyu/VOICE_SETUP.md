@@ -9,7 +9,7 @@
 ```dotenv
 QWEN_API_KEY=你的Qwen服务密钥
 QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-QWEN_MODEL=qwen3.8-flash
+QWEN_MODEL=qwen4-35b-a3b
 QWEN_ASR_URL=
 QWEN_ASR_MODEL=qwen3-asr-flash
 WEIYU_DOUBAO_API_KEY=你的角色语音服务密钥
