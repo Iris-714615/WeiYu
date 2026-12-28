@@ -10,9 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as DailyRouteImport } from './routes/daily'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as MemoriesRouteImport } from './routes/memories'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
+import { Route as RelationshipRouteImport } from './routes/relationship'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -34,6 +39,7 @@ import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
 import { Route as AdminUpdatesRouteImport } from './routes/admin/updates'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminWaitlistRouteImport } from './routes/admin/waitlist'
+import { Route as CharactersIdRouteImport } from './routes/characters.$id'
 import { Route as AdminUsersIdRouteImport } from './routes/admin/users_.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,9 +47,29 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyRoute = DailyRouteImport.update({
+  id: '/daily',
+  path: '/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoriesRoute = MemoriesRouteImport.update({
+  id: '/memories',
+  path: '/memories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -54,6 +80,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RefundRoute = RefundRouteImport.update({
   id: '/refund',
   path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelationshipRoute = RelationshipRouteImport.update({
+  id: '/relationship',
+  path: '/relationship',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioRoute = StudioRouteImport.update({
@@ -161,6 +192,11 @@ const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
   path: '/waitlist',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const CharactersIdRoute = CharactersIdRouteImport.update({
+  id: '/characters/$id',
+  path: '/characters/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUsersIdRoute = AdminUsersIdRouteImport.update({
   id: '/users_/$id',
   path: '/users/$id',
@@ -170,8 +206,13 @@ const AdminUsersIdRoute = AdminUsersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/account': typeof AccountRoute
+  '/daily': typeof DailyRoute
+  '/discover': typeof DiscoverRoute
+  '/memories': typeof MemoriesRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/relationship': typeof RelationshipRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -192,13 +233,19 @@ export interface FileRoutesByFullPath {
   '/admin/updates': typeof AdminUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
+  '/characters/$id': typeof CharactersIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/daily': typeof DailyRoute
+  '/discover': typeof DiscoverRoute
+  '/memories': typeof MemoriesRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/relationship': typeof RelationshipRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -219,6 +266,7 @@ export interface FileRoutesByTo {
   '/admin/updates': typeof AdminUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
+  '/characters/$id': typeof CharactersIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
 }
@@ -226,8 +274,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/account': typeof AccountRoute
+  '/daily': typeof DailyRoute
+  '/discover': typeof DiscoverRoute
+  '/memories': typeof MemoriesRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/relationship': typeof RelationshipRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin/agents': typeof AdminAgentsRoute
@@ -248,6 +301,7 @@ export interface FileRoutesById {
   '/admin/updates': typeof AdminUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
+  '/characters/$id': typeof CharactersIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/users_/$id': typeof AdminUsersIdRoute
 }
@@ -256,8 +310,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/account'
+    | '/daily'
+    | '/discover'
+    | '/memories'
     | '/privacy'
     | '/refund'
+    | '/relationship'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -278,13 +337,19 @@ export interface FileRouteTypes {
     | '/admin/updates'
     | '/admin/users'
     | '/admin/waitlist'
+    | '/characters/$id'
     | '/admin/'
     | '/admin/users/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
+    | '/daily'
+    | '/discover'
+    | '/memories'
     | '/privacy'
     | '/refund'
+    | '/relationship'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -305,14 +370,20 @@ export interface FileRouteTypes {
     | '/admin/updates'
     | '/admin/users'
     | '/admin/waitlist'
+    | '/characters/$id'
     | '/admin'
     | '/admin/users/$id'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/account'
+    | '/daily'
+    | '/discover'
+    | '/memories'
     | '/privacy'
     | '/refund'
+    | '/relationship'
     | '/studio'
     | '/terms'
     | '/admin/agents'
@@ -333,6 +404,7 @@ export interface FileRouteTypes {
     | '/admin/updates'
     | '/admin/users'
     | '/admin/waitlist'
+    | '/characters/$id'
     | '/admin/'
     | '/admin/users_/$id'
   fileRoutesById: FileRoutesById
@@ -340,10 +412,16 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  AccountRoute: typeof AccountRoute
+  DailyRoute: typeof DailyRoute
+  DiscoverRoute: typeof DiscoverRoute
+  MemoriesRoute: typeof MemoriesRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
+  RelationshipRoute: typeof RelationshipRoute
   StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
+  CharactersIdRoute: typeof CharactersIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -355,11 +433,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily': {
+      id: '/daily'
+      path: '/daily'
+      fullPath: '/daily'
+      preLoaderRoute: typeof DailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memories': {
+      id: '/memories'
+      path: '/memories'
+      fullPath: '/memories'
+      preLoaderRoute: typeof MemoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -374,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/refund'
       fullPath: '/refund'
       preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relationship': {
+      id: '/relationship'
+      path: '/relationship'
+      fullPath: '/relationship'
+      preLoaderRoute: typeof RelationshipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio': {
@@ -523,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWaitlistRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/characters/$id': {
+      id: '/characters/$id'
+      path: '/characters/$id'
+      fullPath: '/characters/$id'
+      preLoaderRoute: typeof CharactersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/users_/$id': {
       id: '/admin/users_/$id'
       path: '/users/$id'
@@ -586,10 +706,16 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  AccountRoute: AccountRoute,
+  DailyRoute: DailyRoute,
+  DiscoverRoute: DiscoverRoute,
+  MemoriesRoute: MemoriesRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
+  RelationshipRoute: RelationshipRoute,
   StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,
+  CharactersIdRoute: CharactersIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

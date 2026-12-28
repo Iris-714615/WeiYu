@@ -1,45 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { routeHead } from '../route-head'
-import { resolveHeadOrigin } from '../seo'
-import { officialDemo, siteSeo, testProtection } from '../studio/site'
+import { ProductPage } from '../ProductPages'
 import { Room } from '../Room'
-
-const defaultTitle = officialDemo ? 'A7s Builder' : (siteSeo.title || 'Launch Studio')
+import { routeHead } from '../route-head'
+import { siteSeo, officialDemo, testProtection } from '../studio/site'
 
 export const Route = createFileRoute('/')({
-  head: ({ match }) => {
-    const head = routeHead({
-      match,
-      title: defaultTitle,
-      siteName: officialDemo ? 'A7s Builder' : (siteSeo.siteName || defaultTitle),
-      description: siteSeo.description,
-      siteUrl: siteSeo.siteUrl,
-      canonicalPath: '/',
-      ogImage: siteSeo.ogImage,
-      twitterCard: siteSeo.twitterCard,
-      robots: { officialDemo, testProtection },
-    })
-    const origin = resolveHeadOrigin(siteSeo.siteUrl)
-    if (!origin) return head
-    const siteName = officialDemo ? 'A7s Builder' : (siteSeo.siteName || defaultTitle)
-    const jsonLd = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': [
-        { '@type': 'Organization', '@id': `${origin}/#organization`, name: siteName, url: `${origin}/` },
-        {
-          '@type': 'WebSite',
-          '@id': `${origin}/#website`,
-          name: siteName,
-          url: `${origin}/`,
-          publisher: { '@id': `${origin}/#organization` },
-        },
-      ],
-    }).replace(/</g, '\\u003c')
-    return { ...head, scripts: [{ type: 'application/ld+json', children: jsonLd }] }
+  head: ({ match }) => routeHead({ match, title: siteSeo.title || '未語 WeiYu', siteName: siteSeo.siteName || '未語 WeiYu', description: siteSeo.description, siteUrl: siteSeo.siteUrl, canonicalPath: '/', ogImage: siteSeo.ogImage, twitterCard: siteSeo.twitterCard, robots: { officialDemo, testProtection } }),
+  validateSearch: (search: Record<string, unknown>): { view?: 'characters' | 'chat' | 'home' } => ({ view: search.view === 'characters' || search.view === 'chat' || search.view === 'home' ? search.view : undefined }),
+  component: () => {
+    const view = Route.useSearch().view
+    return view ? <Room view={view} /> : <ProductPage kind="landing" />
   },
-  validateSearch: (search: Record<string, unknown>): { view?: 'characters' | 'chat' | 'home' } => ({
-    view: search.view === 'characters' || search.view === 'chat' || search.view === 'home' ? search.view : undefined,
-  }),
-  component: () => <Room view={Route.useSearch().view} />,
   headers: () => ({ 'Cache-Control': 'private, no-store', Vary: 'Accept-Language' }),
 })
