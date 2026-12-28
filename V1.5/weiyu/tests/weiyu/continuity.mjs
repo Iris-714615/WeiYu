@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { closeness, conversationFacts, meet, recall, remembered, trackingEnabled, suggestsMemory } from '../../src/bond.ts'
+import { finishedWork, personalReaction } from '../../src/reactions.ts'
+import { voiceMood, cloudVoiceText, playbackTrim } from '../../src/voice-delivery.ts'
+import { auditionText, auditionMoods } from '../../src/voice-audition.ts'
+
+const store = new Map()
+globalThis.localStorage = {
+  getItem: (key) => store.get(key) ?? null,
+  setItem: (key, value) => store.set(key, String(value)),
+  removeItem: (key) => store.delete(key),
+}
+
+test('relationship progression counts distinct days and an accepted return', () => {
+  const key = 'weiyu.bond.ko.nagi'
+  assert.equal(trackingEnabled(key), false)
+  localStorage.setItem(key + '.on', '1')
+  assert.equal(trackingEnabled(key), true)
+  let bond = meet(key, 'visit', 0, '2026-12-19')
+  assert.equal(closeness(bond), 0)
+  bond = meet(key, 'visit', 0, '2026-12-19')
+  assert.equal(bond.days.length, 1)
+  bond = meet(key, 'visit', 0, '2026-12-20')
+  assert.equal(closeness(bond), 1)
+  meet(key, 'moment', 0, '2026-12-21')
+  bond = meet(key, 'return', 0, '2026-12-22')
+  assert.equal(closeness(bond), 2)
+  assert.equal(trackingEnabled('weiyu.bond.ko.ren'), false)
+})
+
+test('saved, updated, paused and isolated memory produce grounded recall', () => {
+  const entry = { id: 'example', date: '2026-12-22', kind: 'fact', text: '제 고양이 이름은 모카예요.' }
+  const query = '제 고양이 이름 기억나요?'
+  assert.match(remembered('ko', query, conversationFacts([entry], [], query), 'nagi'), /모카/)
+  const updated = { ...entry, text: '제 고양이 이름은 라떼예요.' }
+  assert.match(remembered('ko', query, conversationFacts([updated], [], query), 'nagi'), /라떼/)
+  assert.deepEqual(recall([{ ...entry, muted: true }], query), [])
+  assert.equal(remembered('ko', query, [], 'ren'), '그건 잘 기억이 안 나요. 짐작으로 말하긴 싫어요.')
+})
+
+test('a positive everyday turn can produce a concrete and differentiated fallback', () => {
+  for (const [lang, user, noun] of [
+    ['ja', 'でも帰り道に好きなパンを買えたよ。', 'パン'],
+    ['ko', '그런데 퇴근길에 좋아하는 빵을 샀어요.', '빵'],
+  ]) {
+    const results = ['nagi', 'ren', 'yul', 'seo'].map((id) => personalReaction(lang, id, user, noun))
+    assert.equal(new Set(results).size, 4)
+    for (const result of results) assert.ok(result.includes(noun), result)
+    assert.equal(personalReaction(lang, 'nagi', user, 'unmentioned'), '')
+  }
+})
+test('durable details invite explicit consent without treating questions as facts', () => {
+  assert.equal(suggestsMemory('제 고양이 이름은 모카예요.'), true)
+  assert.equal(suggestsMemory('猫の名前はモカです。'), true)
+  assert.equal(suggestsMemory('我喜欢听爵士乐。'), true)
+  assert.equal(suggestsMemory('우리 고양이 이름이 뭐였지?'), false)
+  assert.equal(suggestsMemory('오늘 피곤해요.'), false)
+})
+import { loadConversation, saveConversation, clearConversation } from '../../src/continuation.ts'
+test('conversation checkpoint is explicit, bounded, isolated and removable', () => {
+  const history = Array.from({ length: 16 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `line ${i}` }))
+  assert.equal(loadConversation('ja', 'ren'), null)
+  assert.equal(saveConversation('ja', 'ren', history.slice(0, 5)), null)
+  assert.equal(saveConversation('ja', 'ren', history).lines.length, 12)
+  assert.equal(loadConversation('ja', 'ren').lines[0].content, 'line 4')
+  assert.equal(loadConversation('ko', 'ren'), null)
+  assert.equal(loadConversation('ja', 'nagi'), null)
+  clearConversation('ja', 'ren')
+  assert.equal(loadConversation('ja', 'ren'), null)
+})
+
+
+test('voice delivery uses private user context for the scene and prioritizes distress', () => {
+  for (const [user, reply] of [
+    ['今日は本当につらい。', 'うん、ここにいるよ。'],
+    ['너무 속상해요!', '괜찮아요. 천천히 얘기해요.'],
+    ['今天真的好难过！', '嗯，我在。'],
+  ]) assert.equal(voiceMood(reply,user),'comfort')
+  for (const [user, reply] of [
+    ['嬉しい！', 'おめでとう！'], ['해냈어요!', '축하해요!'], ['我好开心！', '太棒了！'],
+  ]) assert.equal(voiceMood(reply,user),'joy')
+  for (const bedtime of ['おやすみ。','잘 자요.','晚安。']) assert.equal(voiceMood(bedtime),'night')
+  assert.equal(voiceMood('今夜も、ここにいるよ。'),'everyday')
+  assert.equal(voiceMood('晚安。','我好难过，想哭。'),'comfort')
+})
+
+
+test('all four locales have distinct auditions for each of four characters and moods', () => {
+  for (const lang of ['ja','ko','zh','en']) {
+    for (const mood of auditionMoods) {
+      const samples = ['nagi','ren','yul','seo'].map(person => auditionText(lang,person,mood))
+      assert.ok(samples.every(Boolean))
+      assert.equal(new Set(samples).size,4)
+    }
+  }
+  assert.equal(cloudVoiceText('今日も、今夜も。','ja','seo'),'きょうも、こんやも。')
+  assert.equal(cloudVoiceText('今日も、今夜も。','ja','nagi'),'今日も、今夜も。')
+  assert.equal(cloudVoiceText('今天也辛苦了','zh','seo'),'今天也辛苦了')
+  assert.ok(playbackTrim('zh','yul','joy') < playbackTrim('zh','yul','comfort'))
+  assert.equal(playbackTrim('ko','nagi','joy'),1)
+})
+
+
+test('English recall selects the requested memory and ignores muted details', () => {
+  const cat = { id: 'cat', date: '2026-12-22', kind: 'fact', text: "My cat's name is Miso and she naps all day." }
+  const dog = { ...cat, id: 'dog', text: "My dog's name is Pepper." }
+  const query = 'Do you remember my cat’s name?'
+  assert.equal(suggestsMemory(cat.text), true)
+  assert.equal(suggestsMemory(query), false)
+  assert.deepEqual(recall([dog, cat], query), [cat.text])
+  assert.equal(remembered('en', query, conversationFacts([dog, cat], [], query), 'nagi'), 'Miso, right?')
+  assert.deepEqual(recall([dog, { ...cat, muted: true }], query), [])
+})
+
+test('English speech selects comfort and celebration from the current message', () => {
+  assert.equal(voiceMood('Take your time.', 'I’m really overwhelmed.'), 'comfort')
+  assert.equal(voiceMood('That’s brilliant!', 'I passed my exam!'), 'joy')
+  assert.equal(voiceMood('Sleep well.'), 'night')
+})
+
+import { checkInReply, clearCheckIn, makeCheckIn, promiseKey, readCheckIn } from '../../src/check-in.ts'
+import { guidance, listeningRequest } from '../../src/dialogue.ts'
+import { subtext } from '../../src/subtext.ts'
+
+test('check-ins keep existing keys, become due at local midnight and resolve only once', () => {
+  const key = promiseKey('ja', 'nagi')
+  assert.equal(key, 'weiyu.promise.ja')
+  const now = new Date(2026, 11, 31, 23, 45)
+  const note = makeCheckIn(' 青い器 ', now)
+  assert.deepEqual(note, { text: '青い器', due: new Date(2027, 0, 1).getTime() })
+  localStorage.setItem(key, JSON.stringify(note))
+  assert.deepEqual(readCheckIn(key), note)
+  assert.equal(readCheckIn(promiseKey('ko', 'nagi')), null)
+  assert.equal(readCheckIn(promiseKey('ja', 'ren')), null)
+  assert.equal(clearCheckIn(key, note, true, note.due - 1), false)
+  const revised = { ...note, text: '赤い器' }
+  localStorage.setItem(key, JSON.stringify(revised))
+  assert.equal(clearCheckIn(key, note, true, note.due), false)
+  assert.equal(clearCheckIn(key, revised, true, note.due), true)
+  assert.equal(clearCheckIn(key, revised, true, note.due), false)
+  localStorage.setItem(key, '{')
+  assert.equal(readCheckIn(key), null)
+  localStorage.removeItem(key)
+})
+
+test('check-in wording differs for all companions in every language and keeps the chosen topic', () => {
+  for (const lang of ['ja', 'ko', 'zh', 'en']) {
+    const replies = ['nagi', 'ren', 'yul', 'seo'].map((id) => checkInReply(lang, id, '$& QA topic'))
+    assert.equal(new Set(replies).size, 4)
+    assert.ok(replies.every((value) => value.includes('$& QA topic')))
+  }
+})
+
+test('a request to listen after sharing a detail uses contextual chat instead of a fixed acknowledgement', () => {
+  for (const [lang, brief, context] of [
+    ['ja', '今は聞いてるだけでいい。', '青い器にひびが入ってた。今は聞いてるだけでいい。'],
+    ['ko', '그냥 들어줘요.', '파란 그릇에 금이 갔어. 지금은 그냥 들어주면 돼.'],
+    ['zh', '听我说就好。', '我准备送人的花蔫了。听我说就好。'],
+    ['en', 'Just listen.', 'The bowl I made has a crack. Just listen.'],
+  ]) {
+    assert.deepEqual(listeningRequest(brief), { requested: true, standalone: true })
+    assert.deepEqual(listeningRequest(context), { requested: true, standalone: false })
+    const lines = [{ role: 'user', content: context }]
+    assert.equal(guidance(lang, 'ren', 2, lines, 0).effective, 0)
+    assert.equal(subtext(lang, 'ren', lines, 0, false), '')
+    assert.equal(new Set(['nagi', 'ren', 'yul', 'seo'].map((id) => subtext(lang, id, [{role:'user',content:brief}], 0, false))).size, 4)
+  }
+})
+
+
+test('affirmative completed work has a distinct grounded fallback without guessing the result', () => {
+  for (const [lang, text, object] of [
+    ['ja', '来週の陶芸展に出す青い器が焼き上がった。', '青い器'],
+    ['ko', '다음 주 도예 전시회에 낼 파란 그릇이 다 구워졌어.', '파란 그릇'],
+  ]) {
+    const results = ['nagi', 'ren', 'yul', 'seo'].map((id) => finishedWork(lang, id, text))
+    assert.ok(results.every((result) => result?.object === object && result.line.includes(object)))
+    assert.equal(new Set(results.map((result) => result.line)).size, 4)
+  }
+  assert.equal(finishedWork('ja', 'nagi', 'この皿が完成したい'), null)
+  assert.equal(finishedWork('ko', 'nagi', '접시가 다 구워졌어요?'), null)
+})

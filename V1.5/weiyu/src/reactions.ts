@@ -1,0 +1,210 @@
+import type { Lang, Line } from './words'
+import { ids, type Person } from './cast'
+
+// A short response for turns where the model can't produce a usable message.
+const reactions = {
+  en: {
+    tired: ['That sounds like a long day. You can take your time here.', 'Sounds like you’ve had enough for one day.', 'Oh, that would wear me out too.', 'That sounds like the kind of day that needs a quiet ending.'],
+    disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
+    joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
+    listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
+  },
+  ja: {
+    tired: [
+      'ああ…。今日はずいぶん疲れたんだね。',
+      'そうか。今日は消耗したね。',
+      'うわ…聞いてるだけで、ぎゅっとなるよ。',
+      'それを聞いたら、ちょっと笑えなくなったな。',
+    ],
+    disappointed: [
+      '楽しみにしてた分、ぽつんとしちゃうね。',
+      'そのために空けてた時間だもんな。',
+      'ええ…。せっかくの予定だったのに。',
+      '予定が消えても、楽しみにしてた気持ちは急には消えないよね。',
+    ],
+    joy: [
+      'ふふ。聞いてる僕まで、ちょっとうれしい。',
+      'いいな。そういうの、僕も好きだ。',
+      'やった！ なんか僕まで顔がゆるんじゃう。',
+      'いいね。今のひと言で、僕もちょっと得した気分。',
+    ],
+    listen: [
+      'うん。もう少し、ここにいるよ。',
+      'ああ。聞いてる。',
+      'うん、急がなくていいよ。',
+      'うん。今はこっちが聞く番だね。',
+    ],
+  },
+  ko: {
+    tired: [
+      '아… 오늘 많이 지쳤나 봐요.',
+      '많이 지친 하루였겠네요.',
+      '아이고, 듣는 저도 마음이 쓰여요.',
+      '그 얘길 듣고 나니 웃어넘길 일이 아니네요.',
+    ],
+    disappointed: [
+      '기대했던 만큼 허전했겠어요.',
+      '그 시간은 미리 비워 둔 거잖아요.',
+      '아… 모처럼 잡은 약속인데 제가 다 아쉬워요.',
+      '약속은 취소해도 기대하던 마음까지 취소되진 않죠.',
+    ],
+    joy: [
+      '듣고 있으니 저도 살짝 웃게 되네요.',
+      '좋네요. 저도 그런 순간이 좋아요.',
+      '와, 저까지 덩달아 신났어요!',
+      '덕분에 기분 좋은 얘기 하나 얻어 가네요.',
+    ],
+    listen: [
+      '네, 저 여기 있어요.',
+      '듣고 있어요.',
+      '네, 천천히 얘기해도 돼요.',
+      '지금은 제가 들을 차례네요.',
+    ],
+  },
+  zh: {
+    tired: [
+      '唉，今天是真的累了吧。',
+      '听起来，今天消耗挺大。',
+      '啊，听得我心里都揪了一下。',
+      '听到这儿，我有点笑不出来了。',
+    ],
+    disappointed: [
+      '期待落空的那一下，很失落吧。',
+      '你也特意留出了时间啊。',
+      '啊，好不容易约好的呀。',
+      '约定能取消，期待可没法说收就收。',
+    ],
+    joy: [
+      '听着听着，我也笑了。',
+      '挺好。我也喜欢这样的时刻。',
+      '哇，我也跟着开心起来了！',
+      '今天我也跟着沾了点光。',
+    ],
+    listen: ['嗯，我在。', '听着呢。', '嗯，慢慢说呀。', '这会儿轮到我听了。'],
+  },
+}
+export function feeling(text: string) {
+  if (
+    /残業|疲れ|へとへと|くたくた|しんど|야근|피곤|지쳤|기운이 없|加班|好累|筋疲力尽|\b(?:worn out|exhausted|tired|drained|worked late|overtime)\b/i.test(text) &&
+    !/嬉し|よかった|終わった！|기뻐|开心|\b(?:good news|so happy|thrilled)\b/i.test(text)
+  )
+    return 'tired'
+  if (/ドタキャン|キャンセルされた|直前.*キャンセル|바람맞|약속.*취소|爽约|放鸽子|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute))\b/i.test(text))
+    return 'disappointed'
+  if (
+    /気に入っ|嬉し|やった|優勝|うれし|마음에 들|신난|기뻐|해냈|开心|太好了|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
+    !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)
+  )
+    return 'joy'
+  return 'listen'
+}
+export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string) {
+  const mood = feeling(lines.at(-1)?.content ?? '')
+  const options = [reactions[lang][mood], reactions[lang].listen].map((row) => row[ids.indexOf(id)])
+  const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
+  return options.find((s) => s !== avoid && !previous.some((l) => l.content === s))
+}
+
+export const nostalgic = /懐かし|なつかし|昔を思い出|어릴 때 생각|옛날 생각|추억이 떠|怀念|想起小时候/
+
+// Only nouns copied verbatim from the current message may be inserted into a reaction.
+export function personalReaction(lang: Lang, id: Person, text: string, noun: string) {
+  if (!noun || !text.includes(noun) || !/^\p{L}{1,12}(?: \p{L}{1,6})?$/u.test(noun)) return ''
+  const index = ids.indexOf(id)
+  if (nostalgic.test(text)) {
+    return {
+      en: [`Something about ${noun} took you right back.`, `${noun} brought that back pretty quickly.`, `Oh, ${noun}! That must’ve caught you off guard.`, `Funny how ${noun} can take you back years in a second.`],
+      ja: [
+        `${noun}、ふいに昔の空気まで戻ってくること、あるよね。`,
+        `${noun}がきっかけだったんだ。思い出すのって一瞬だよな。`,
+        `あ、どんな頃のことが浮かんだのか、僕もちょっと気になる。`,
+        `${noun}って、ずいぶん遠くまで連れていってくれるね。`,
+      ],
+      ko: [
+        `${noun} 때문에 그때의 공기까지 떠올랐나 봐요.`,
+        `${noun} 하나로 기억이 돌아오는 건 한순간이네요.`,
+        `아, 어떤 시절이 떠올랐을지 저도 살짝 궁금해요.`,
+        `${noun} 덕에 잠깐 시간 여행을 다녀오셨네요.`,
+      ],
+      zh: [
+        `原来是${noun}，一下把那时的感觉带回来了。`,
+        `没想到，${noun}就能让人想起那么久以前的事。`,
+        `啊，我有点好奇你想起的是哪段日子了。`,
+        `${noun}，倒像一张回到过去的车票。`,
+      ],
+    }[lang][index]
+  }
+  const made = /焼いた|作った|編んだ|描いた|만들었|구웠|그렸|织了|做了|画了/.test(text)
+  const won = /買えた|買った|手に入れた|샀어|샀어요|구했어|买到了|买了|抢到了/.test(text)
+
+  if (!made && !won) return ''
+  if (feeling(text) !== 'joy' && !/이걸로 됐다!|よかった|好きな|気に入っ|うれし|嬉し|좋아하는|마음에 드는|고마웠|开心|喜欢/.test(text)) return ''
+  const lines = made
+    ? {
+        en: [`I like that you made ${noun} yourself.`, `You made ${noun}. That’s something to keep.`, `Wait, you made ${noun}? I want to see!`, `Original ${noun}. Limited edition, by the sound of it.`],
+        ja: [
+          `${noun}、見るたびに今日のこと思い出しそうだね。`,
+          `${noun}、自分の手で作ると愛着がわくよな。`,
+          `わ、僕もその${noun}、見てみたくなった！`,
+          `${noun}、もう一点ものだね。`,
+        ],
+        ko: [
+          `${noun}, 볼 때마다 오늘 생각이 나겠어요.`,
+          `${noun}, 직접 만들면 더 정이 가죠.`,
+          `와, 저도 그 ${noun} 한번 보고 싶어요!`,
+          `${noun}, 세상에 딱 하나뿐이네요.`,
+        ],
+        zh: [
+          `以后看到${noun}，大概都会想起今天。`,
+          `自己做的${noun}，确实会更喜欢。`,
+          `哇，我也好想看看这个${noun}！`,
+          `这下有了独一份的${noun}。`,
+        ],
+      }
+    : {
+        en: [`I’m glad you found ${noun}.`, `Good find. Glad you got ${noun}.`, `Oh, ${noun}! That’s such a good find.`, `Looks like ${noun} gets top billing today.`],
+        ja: [
+          `${noun}の話、なんか僕までうれしくなった。`,
+          `${noun}、手に入ってよかったな。`,
+          `わ、${noun}！ それはうれしいね。`,
+          `${noun}、今日の主役が決まったね。`,
+        ],
+        ko: [
+          `${noun} 얘기에 저도 살짝 웃게 돼요.`,
+          `${noun}, 그거 좋네요. 오늘 마음에 드는 것도 있었군요.`,
+          `와, ${noun}! 그런 소소한 기쁨도 좋아요.`,
+          `${noun}, 오늘의 주인공이네요.`,
+        ],
+        zh: [
+          `听你说起${noun}，我也跟着笑了。`,
+          `${noun}，今天运气不错。`,
+          `哇，${noun}！我也跟着开心起来了。`,
+          `${noun}，今天的主角有了。`,
+        ],
+      }
+  return lines[lang][index]
+}
+
+// Ground the fallback in a short object phrase immediately before a completion verb.
+export function finishedWork(lang: Lang, id: Person, text: string) {
+  if (/[?？]/.test(text)) return null
+  const object = {
+    ja: () => text.split(/出す|向けの|[。！？、]/u).filter((part) => part.trim()).at(-1)?.match(/^\s*([\p{L}ー]{1,14}?)(?:が|は)(?:もう)?(?:焼き上がった|完成した)(?:よ|んだ|。)?\s*$/u)?.[1],
+    ko: () => text.split(/(?:낼|쓰려고|줄)\s+|[.!?]/u).filter((part) => part.trim()).at(-1)?.match(/^\s*([가-힣]{1,8}(?: [가-힣]{1,8}){0,2})[이가] (?:다 )?(?:구워졌|완성됐)(?:어요|어|습니다|다)\s*$/u)?.[1],
+    zh: () => undefined,
+    en: () => undefined,
+  }[lang]()
+  if (!object) return null
+  const lines = lang === 'ja' ? [
+    `${object}、できあがったんだね。聞けてうれしい。`,
+    `${object}、できたんだな。ひと仕事、終わったな。`,
+    `わ、${object}ができたんだ！ おめでとう。`,
+    `今日の主役は${object}だね。完成、おめでとう。`,
+  ] : [
+    `${object}, 드디어 다 됐네요. 소식 들으니 저도 좋아요.`,
+    `${object}, 완성이네요. 한 고비 넘겼어요.`,
+    `와, ${object} 완성이라니요! 축하해요.`,
+    `오늘의 주인공은 ${object}네요. 완성 축하해요.`,
+  ]
+  return { object, line: lines[ids.indexOf(id)] }
+}
