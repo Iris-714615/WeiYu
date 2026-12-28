@@ -65,7 +65,7 @@ export const words = {
     topic: '例：明日の面接',
     crisis:
       '今すぐ自分を傷つけそうなら、危険な物から離れ、近くの人にそばにいてもらってください。地域の緊急窓口に連絡してください。今、安全な場所にいますか？',
-    local: '端末内のAI · 18歳以上',
+    local: 'AIコンパニオン · 18歳以上',
     context: '昨日、残してくれた「{topic}」のこと。そのあと、どうだった？',
   },
   ko: {
@@ -100,7 +100,7 @@ export const words = {
     topic: '예: 내일 면접',
     crisis:
       '지금 자신을 해칠 위험이 있다면 위험한 물건과 거리를 두고 가까운 사람에게 곁에 있어 달라고 해 주세요. 지역 응급 서비스에 연락해 주세요. 지금 안전한 곳에 있나요?',
-    local: '기기 내 AI · 만 18세 이상',
+    local: 'AI 동반자 · 만 18세 이상',
     context: '어제 남겨 준 “{topic}” 말이에요. 그 뒤로 어떻게 됐어요?',
   },
   zh: {
@@ -135,7 +135,7 @@ export const words = {
     topic: '例如，明天的面试',
     crisis:
       '如果你可能马上伤害自己，请先远离危险物品，联系身边可信任的人来陪你，并联系当地紧急救援。你现在在安全的地方吗？',
-    local: '本机 AI · 仅限 18 岁以上',
+    local: 'AI 陪伴 · 仅限 18 岁以上',
     context: '昨天你特意留了这句话：「{topic}」。后来怎么样了？',
   },
 }
@@ -171,7 +171,7 @@ function nearDuplicate(left: string, right: string) {
 }
 
 async function complete(messages: LineWithSystem[], signal: AbortSignal, temperature: number, tokenLimit = 150) {
-  const response = await fetch('/v1/chat/completions', {
+  const response = await fetch('/api/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal,

@@ -58,6 +58,19 @@
 # RATE_LIMIT_WAITLIST_WINDOW=60
 
 # ------------------------------------------------------------------------------
+# 未语产品运行时服务
+# ------------------------------------------------------------------------------
+# Qwen 兼容 OpenAI Chat Completions 接口。密钥只在 Worker 服务端读取，不会下发到浏览器。
+QWEN_API_KEY=
+QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+QWEN_MODEL=qwen-plus
+# Optional OpenAI-compatible speech-to-text endpoint; leave blank to use the Qwen base URL.
+QWEN_ASR_URL=
+QWEN_ASR_MODEL=qwen3-asr-flash
+
+# 角色语音服务。使用火山引擎 TTS 2.0，密钥只在 Worker 服务端读取。
+WEIYU_DOUBAO_API_KEY=
+# ------------------------------------------------------------------------------
 # 2. AI Model Provider Secrets & Strategy Selection (Optional `--add media`)
 # ------------------------------------------------------------------------------
 # Default TextProvider (BF16.ai, sponsor) and Image/Video/TTS Providers (EvoLink, sponsor).

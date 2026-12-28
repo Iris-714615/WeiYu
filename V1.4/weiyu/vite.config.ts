@@ -30,7 +30,6 @@ if (officialDemo && !testProtection) {
 export default defineConfig(({ command, isPreview }) => ({
   server: {
     host: '127.0.0.1',
-    proxy: { '^/v1/chat/completions$': 'http://127.0.0.1:8080' },
   },
   environments: {
     client: {

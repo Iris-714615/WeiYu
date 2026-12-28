@@ -10,7 +10,7 @@ const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字
 let silence = () => {}
 export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) }: { id: Person; lang: Lang; text: string; preview?: boolean; mood?: VoiceMood }) {
   const t = copy[lang]
-  const { label: providerLabel, error: cloudError, checking } = useVoiceProvider(lang)
+  const { label: providerLabel, error: cloudError, checking, online } = useVoiceProvider(lang)
   const [state, set] = useState<'off' | 'preparing' | 'on' | 'error'>('off')
   const cancel = useRef(() => {})
   useEffect(() => () => cancel.current(), [id, lang, text, mood])
@@ -44,9 +44,10 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
     silence = cancel.current = stop
     set('preparing')
     try {
-      const r = await fetch('http://127.0.0.1:18994/voice', {
+      const r = await fetch('/api/voice', {
         method: 'POST',
-        body: JSON.stringify({ id, lang, text: cloudVoiceText(text, lang, id), provider: 'doubao', mood }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, lang, text: cloudVoiceText(text, lang, id), mood }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       })
       if (!r.ok) throw Error()
@@ -71,7 +72,7 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
       <button
         type="button"
         className="speak"
-        disabled={checking && state !== 'on' && state !== 'preparing'}
+        disabled={!online || (checking && state !== 'on' && state !== 'preparing')}
         onClick={play}
         aria-label={preview ? `${persona(lang, id).name} · ${label}` : label}
       >
@@ -125,7 +126,7 @@ export function Dictate({ lang, append }: { lang: Lang; append: (s: string) => v
         if (controller.signal.aborted) return
         set('decoding')
         try {
-          const response = await fetch('http://127.0.0.1:18993/' + lang, {
+          const response = await fetch('/api/transcribe/' + lang, {
             method: 'POST',
             body: new Blob(chunks),
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),

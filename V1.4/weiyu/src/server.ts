@@ -56,6 +56,7 @@ import {
   withViewAsGuard,
 } from './kernel/view-as-guard'
 import { composeWorkerPipeline } from './kernel/worker-pipeline'
+import { doubaoVoice, qwenChat, remoteVoiceCapabilities, transcribeAudio, type RemoteLang } from './remote-services'
 
 import {
   injectAdminLocaleIntoHtml,
@@ -86,6 +87,13 @@ interface Env extends AdminEnv, RateLimitEnv, TurnstileEnv {
   A7S_ENABLED?: string
   A7S_SITE_KEY?: string
   A7S_COOKIELESS?: string
+  QWEN_API_KEY?: string
+  QWEN_BASE_URL?: string
+  QWEN_MODEL?: string
+  QWEN_ASR_URL?: string
+  QWEN_ASR_MODEL?: string
+  WEIYU_DOUBAO_API_KEY?: string
+  DOUBAO_API_KEY?: string
 }
 
 const accounts = Object.values(import.meta.glob('./commerce/accounts.ts', { eager: true }))[0] as {
@@ -253,6 +261,19 @@ function setCookie(value: string, maxAge: number, url: URL) {
 
 async function api(request: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname
+  if (path === '/api/chat/completions' && request.method === 'POST') {
+    return qwenChat(request, env)
+  }
+  if (path === '/api/voice/capabilities' && request.method === 'GET') {
+    return json(remoteVoiceCapabilities(env))
+  }
+  if (path === '/api/voice' && request.method === 'POST') {
+    return doubaoVoice(request, env)
+  }
+  const transcribe = /^\/api\/transcribe\/(ja|ko|zh|en)$/.exec(path)
+  if (transcribe && request.method === 'POST') {
+    return transcribeAudio(request, env, transcribe[1] as RemoteLang)
+  }
   if (path === '/api/version' && request.method === 'GET') {
     if (!await canReadVersion(request, env)) return json({ error: 'sign_in_required' }, 401)
     return json({
