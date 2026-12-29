@@ -1,15 +1,17 @@
 import { resolveEntitlements } from './entitlements'
 export type MembershipPlan = 'free' | 'plus' | 'premium'
-export type MembershipStatus = 'free' | 'preview' | 'paused' | 'expired'
+export type MembershipStatus = 'free' | 'preview' | 'paused' | 'expired' | 'active'
 
 export type MembershipState = {
   plan: MembershipPlan
   status: MembershipStatus
   startedAt: string | null
   expiresAt: string | null
+  source?: 'local' | 'commerce'
 }
 
 const key = 'weiyu.membership.v1'
+const serverKey = 'weiyu.membership.server.v1'
 const previewDays = 7
 
 const empty: MembershipState = {
@@ -23,21 +25,50 @@ const duration = previewDays * 86_400_000
 export function readMembership(now = Date.now()): MembershipState {
   if (typeof window === 'undefined') return empty
   try {
+    const server = JSON.parse(localStorage.getItem(serverKey) ?? 'null') as Partial<MembershipState> | null
+    if (server?.status === 'active' && server.source === 'commerce' && (server.plan === 'plus' || server.plan === 'premium')) {
+      return { plan: server.plan, status: 'active', startedAt: null, expiresAt: null, source: 'commerce' }
+    }
     const state = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!state || !['plus', 'premium'].includes(state.plan) || !['preview', 'paused'].includes(state.status)) return empty
     const start = Date.parse(state.startedAt)
     const end = Date.parse(state.expiresAt)
     if (!Number.isFinite(start) || !Number.isFinite(end) || start > now || end <= start || end - start > duration) return empty
-    return { plan: state.plan, startedAt: state.startedAt, expiresAt: state.expiresAt, status: end <= now ? 'expired' : state.status }
+    return { plan: state.plan, startedAt: state.startedAt, expiresAt: state.expiresAt, status: end <= now ? 'expired' : state.status, source: 'local' }
   } catch { return empty }
+}
+
+/** Refresh the client-side entitlement cache from the signed-in Commerce session. */
+export async function refreshMembershipFromCommerce(): Promise<MembershipState> {
+  if (typeof window === 'undefined') return empty
+  try {
+    const response = await fetch('/api/commerce/session', { credentials: 'same-origin', cache: 'no-store' })
+    const payload = await response.json().catch(() => null) as { signedIn?: boolean; planTier?: string } | null
+    if (!response.ok || payload?.signedIn !== true) {
+      localStorage.removeItem(serverKey)
+      return readMembership()
+    }
+    const tier = (payload.planTier ?? '').toLowerCase()
+    const plan = tier.includes('between-us') || tier.includes('premium') ? 'premium' : tier.includes('night-plus') || tier.includes('plus') ? 'plus' : null
+    if (!plan) {
+      localStorage.removeItem(serverKey)
+      localStorage.removeItem(key)
+      return empty
+    }
+    const next: MembershipState = { plan, status: 'active', startedAt: null, expiresAt: null, source: 'commerce' }
+    localStorage.setItem(serverKey, JSON.stringify(next))
+    return next
+  } catch {
+    return readMembership()
+  }
 }
 
 export function startMembershipPreview(plan: Exclude<MembershipPlan, 'free'>, now = Date.now()): MembershipState {
   const current = readMembership(now)
-  if (current.status === 'expired' || (plan !== 'plus' && plan !== 'premium')) return current
+  if (current.status === 'expired' || current.status === 'active' || (plan !== 'plus' && plan !== 'premium')) return current
   const next: MembershipState = {
     plan, status: 'preview', startedAt: current.startedAt ?? new Date(now).toISOString(),
-    expiresAt: current.expiresAt ?? new Date(now + duration).toISOString(),
+    expiresAt: current.expiresAt ?? new Date(now + duration).toISOString(), source: 'local',
   }
   localStorage.setItem(key, JSON.stringify(next))
   return next

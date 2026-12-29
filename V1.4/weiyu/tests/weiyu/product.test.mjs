@@ -7,6 +7,7 @@ import { saveConversationPreferences, readConversationPreferences } from '../../
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction } from '../../src/reactions.ts'
+import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 
 const data = new Map()
@@ -88,6 +89,21 @@ test('restore rolls back a partial write on storage failure', async () => {
   try { assert.equal(await restoreSyncSnapshot(snapshot), false) } finally { storage.setItem = write }
   assert.equal(data.get('weiyu.person'), 'nagi')
 })
+test('commerce membership refresh unlocks paid limits without trusting local preview fields', async () => {
+  data.clear()
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = async () => Response.json({ signedIn: true, planTier: 'weiyu.between-us.monthly' })
+  try {
+    const membership = await refreshMembershipFromCommerce()
+    assert.equal(membership.status, 'active')
+    assert.equal(membership.plan, 'premium')
+    assert.deepEqual(readMembership(), membership)
+  } finally {
+    globalThis.fetch = async () => Response.json({ signedIn: false })
+    await refreshMembershipFromCommerce()
+    globalThis.fetch = previousFetch
+  }
+})
 test('account sync is opt-in, uploads once, and blocks stale overwrite', async () => {
   data.clear()
   data.set('weiyu.person', 'ren')
@@ -155,7 +171,7 @@ test('all 16 voice profiles distinguish scenes and slower bedtime speech', () =>
   }
 })
 
-import { readMembership, canUseVoiceLetter, canSaveDeepMemory } from '../../src/membership.ts'
+import { canUseVoiceLetter, canSaveDeepMemory } from '../../src/membership.ts'
 import { capacity, resolveEntitlements } from '../../src/entitlements.ts'
 import { changePreview } from '../../src/subscription-lifecycle.ts'
 import { createCheckoutIntent } from '../../src/billing.ts'
@@ -218,3 +234,6 @@ test('the real reply path uses personal settings and repairs a mixed-language dr
   assert.doesNotMatch(result,/那种/)
   assert.ok(calls.length >= 2)
 })
+
+
+

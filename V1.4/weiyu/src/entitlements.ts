@@ -8,8 +8,10 @@ export const capacity = {
 } as const
 
 export function resolveEntitlements(state: MembershipState, now = Date.now()) {
-  const valid = state.status === 'preview' && state.startedAt && state.expiresAt
-    && Date.parse(state.startedAt) <= now && Date.parse(state.expiresAt) > now
+  const valid = state.status === 'active' || (state.status === 'preview' && state.startedAt && state.expiresAt
+    && Date.parse(state.startedAt) <= now && Date.parse(state.expiresAt) > now)
   const plan: MembershipPlan = valid && (state.plan === 'plus' || state.plan === 'premium') ? state.plan : 'free'
   return { plan, ...capacity[plan] }
 }
+
+

@@ -14,7 +14,7 @@ const copy = {
   ja: {
     title: 'どの夜も、あとから聴き返せるように。',
     detail: '相手ごとに思い出と声の手紙を残せます。7日間の無料体験は2つのプランで共通です。料金は予定額で、支払いや自動更新はありません。',
-    states: { free: '無料で利用中', preview: '無料体験中', paused: '体験を一時停止中', expired: '無料体験は終了しました' },
+    states: { free: '無料で利用中', preview: '無料体験中', paused: '体験を一時停止中', expired: '無料体験は終了しました', active: 'メンバーシップ利用中' },
     until: '体験終了', pause: '無料に戻す', resume: '体験を再開', start: '7日間無料で試す', change: 'このプランに変更', current: '利用中',
     memory: '思い出', letter: '声の手紙', all: '4人全員と会話', each: '相手ごとの保存枠', manage: '思い出を整理',
     keep: 'プランを変更しても終了日は変わりません。保存済みの内容はいつでも見返せます。非表示の記録も保存枠に含まれます。',
@@ -24,7 +24,7 @@ const copy = {
   ko: {
     title: '다시 듣고 싶은 밤을 남겨요.',
     detail: '상대별로 기억과 목소리 편지를 보관해요. 두 플랜의 무료 체험 기간은 합쳐서 7일이에요. 표시된 금액은 예정 가격이며 결제나 자동 갱신은 없어요.',
-    states: { free: '무료 이용 중', preview: '무료 체험 중', paused: '체험 일시 중지', expired: '무료 체험이 끝났어요' },
+    states: { free: '무료 이용 중', preview: '무료 체험 중', paused: '체험 일시 중지', expired: '무료 체험이 끝났어요', active: '멤버십 이용 중' },
     until: '체험 종료', pause: '무료로 돌아가기', resume: '체험 다시 시작', start: '7일 무료 체험', change: '이 플랜으로 변경', current: '이용 중',
     memory: '기억', letter: '목소리 편지', all: '네 명 모두와 대화', each: '상대별 보관 한도', manage: '기억 정리하기',
     keep: '플랜을 바꿔도 종료일은 그대로예요. 저장한 내용은 언제든 다시 볼 수 있어요. 숨긴 기록도 보관 한도에 포함돼요.',
@@ -34,7 +34,7 @@ const copy = {
   zh: {
     title: '把想重听的夜晚留下来。',
     detail: '每位角色都有自己的回忆册和语音信。两档方案共用 7 天免费体验，以下为拟定价格，体验期间和到期后都不会扣费或自动续订。',
-    states: { free: '免费使用中', preview: '免费体验中', paused: '体验已暂停', expired: '免费体验已结束' },
+    states: { free: '免费使用中', preview: '免费体验中', paused: '体验已暂停', expired: '免费体验已结束', active: '会员方案生效中' },
     until: '体验截止', pause: '暂停体验，回到免费版', resume: '恢复体验', start: '免费体验 7 天', change: '切换到此方案', current: '正在使用',
     memory: '记忆', letter: '语音信', all: '四位角色均可聊天', each: '每位角色可保存', manage: '整理回忆册',
     keep: '暂停或切换方案共用原截止时间。已有内容随时可以回看和重听，隐藏的记录也计入保存额度。',
@@ -44,7 +44,7 @@ const copy = {
   en: {
     title: 'Keep the nights you want to hear again.',
     detail: 'Each companion has a separate album. Both plans share one seven-day preview. Prices are estimates. There is no charge or automatic renewal.',
-    states: { free: 'Free plan', preview: 'Free preview', paused: 'Preview paused', expired: 'Preview ended' },
+    states: { free: 'Free plan', preview: 'Free preview', paused: 'Preview paused', expired: 'Preview ended', active: 'Membership active' },
     until: 'Preview ends', pause: 'Pause and return to Free', resume: 'Resume preview', start: 'Try free for 7 days', change: 'Switch plan', current: 'Current plan',
     memory: 'Memories', letter: 'Voice letters', all: 'Chat with all four companions', each: 'Storage per companion', manage: 'Manage album',
     keep: 'Pausing or switching keeps the original end date. Everything you saved remains available to read and replay. Hidden records count toward storage.',
@@ -142,3 +142,4 @@ export function AccountPage({ lang }: { lang: Lang }) {
     })}</div>
   </section>
 }
+

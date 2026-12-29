@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { SupportChatWidget } from '../components/site/SupportChatWidget'
 import { ViewAsBannerProvider } from '../components/site/ViewAsBanner'
 import { AccountSyncBridge } from '../AccountSyncBridge'
+import { MembershipBridge } from '../MembershipBridge'
 import { Toaster } from '../components/ui/sonner'
 import { PublicSiteConfigProvider } from '../kernel/public-config-context'
 import { ModuleRootProviders, ModuleRootSlots } from '../kernel/root-slots'
@@ -83,6 +84,7 @@ function Document({ children }: { children: ReactNode }) {
             <ViewAsBannerProvider>
               <ModuleRootProviders>
                 <AccountSyncBridge />
+                <MembershipBridge />
                 <ModuleRootSlots slot="nav" />
                 {children}
                 <ModuleRootSlots slot="footer" />
@@ -97,3 +99,6 @@ function Document({ children }: { children: ReactNode }) {
     </html>
   )
 }
+
+
+
