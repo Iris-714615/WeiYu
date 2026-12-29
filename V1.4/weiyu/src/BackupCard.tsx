@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Download, Upload } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Cloud, Download, Upload } from 'lucide-react'
 import { createSyncSnapshot, maxBackupBytes, restoreSyncSnapshot, validateSyncSnapshot, type SyncSnapshot } from './sync'
+import { readAccountSync, restoreAccountSync, uploadAccountSync } from './account-sync'
 import type { Lang } from './words'
 
 const copy = {
@@ -15,10 +16,27 @@ export function BackupCard({ lang }: { lang: Lang }) {
   const [pending, setPending] = useState<SyncSnapshot | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [cloudRevision, setCloudRevision] = useState<number | null>(null)
+  const [cloudReady, setCloudReady] = useState(false)
+  const cloud = {
+    ja: { title: 'アカウント同期', detail: 'ログイン中のアカウントに保存して、別の端末から続けられます。', upload: 'アカウントに保存', restore: 'アカウントから復元', empty: 'アカウントに保存された記録はありません。', done: 'アカウントに保存しました。', restored: 'アカウントから復元しました。', unavailable: 'ログインするとアカウント同期を使えます。', conflict: '別の端末で更新されています。もう一度読み込んでから保存してください。' },
+    ko: { title: '계정 동기화', detail: '로그인한 계정에 저장하고 다른 기기에서 이어서 사용할 수 있어요.', upload: '계정에 저장', restore: '계정에서 복원', empty: '계정에 저장된 기록이 없어요.', done: '계정에 저장했어요.', restored: '계정에서 복원했어요.', unavailable: '로그인하면 계정 동기화를 사용할 수 있어요.', conflict: '다른 기기에서 변경됐어요. 다시 읽은 후 저장해 주세요.' },
+    zh: { title: '账户同步', detail: '登录账户后保存，换设备也能继续使用。', upload: '保存到账户', restore: '从账户恢复', empty: '账户里还没有保存的记录。', done: '已经保存到账户。', restored: '已经从账户恢复。', unavailable: '登录后可以使用账户同步。', conflict: '其他设备已经更新过。请重新读取后再保存。' },
+    en: { title: 'Account sync', detail: 'Save to your signed-in account and continue on another device.', upload: 'Save to account', restore: 'Restore from account', empty: 'There is no saved account snapshot yet.', done: 'Saved to your account.', restored: 'Restored from your account.', unavailable: 'Sign in to use account sync.', conflict: 'Another device updated this snapshot. Read it again before saving.' },
+  }[lang]
+  useEffect(() => {
+    let active = true
+    void readAccountSync().then(result => {
+      if (!active || !result) return
+      setCloudReady(true)
+      setCloudRevision(result.revision)
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [])
   async function run(action: () => Promise<void>) {
     setBusy(true)
     setMessage('')
-    try { await action() } catch { setMessage(error) } finally { setBusy(false) }
+    try { await action() } catch (reason) { setMessage(reason instanceof Error && reason.message === 'sync_conflict' ? cloud.conflict : error) } finally { setBusy(false) }
   }
   async function save() {
     const snapshot = await createSyncSnapshot()
@@ -40,6 +58,20 @@ export function BackupCard({ lang }: { lang: Lang }) {
     if (!pending || !await restoreSyncSnapshot(pending)) return setMessage(error)
     window.location.reload()
   }
+  async function uploadCloud() {
+    if (!cloudReady) return setMessage(cloud.unavailable)
+    const result = await uploadAccountSync(cloudRevision ?? 0)
+    setCloudRevision(result.revision)
+    setMessage(cloud.done)
+  }
+  async function restoreCloud() {
+    if (!cloudReady) return setMessage(cloud.unavailable)
+    const result = await restoreAccountSync()
+    if (!result) return setMessage(cloud.empty)
+    setCloudRevision(result.revision)
+    setMessage(cloud.restored)
+    window.setTimeout(() => window.location.reload(), 350)
+  }
   return <article className="settings-card sync-card">
     <Download size={22} /><h2>{title}</h2><p>{detail}</p>
     <div className="settings-actions">
@@ -52,6 +84,13 @@ export function BackupCard({ lang }: { lang: Lang }) {
         }} />
       </label>
     </div>
+    <div className="settings-actions" style={{ marginTop: '0.75rem' }}>
+      <Cloud size={16} aria-hidden="true" />
+      <span>{cloud.detail}</span>
+      <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(uploadCloud)}>{cloud.upload}</button>
+      <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(restoreCloud)}>{cloud.restore}</button>
+    </div>
+    {!cloudReady && <p>{cloud.unavailable}</p>}
     {pending && <><p>{new Date(pending.exportedAt).toLocaleString(lang)} · {Object.keys(pending.data).length}{preview}</p>
       <div className="settings-actions">
         <button type="button" className="button-primary" disabled={busy} onClick={() => run(apply)}>{restore}</button>

@@ -63,3 +63,5 @@ node commerce/local.mjs --simulate-refund latest
 - **技术支持与版权**：如有接入或安全反馈，请联系 `builder@a7s.ai`。版权所有 © A7s AI。
 
 在一次性生成目录执行 `pnpm test:commerce`、`node commerce/local-smoke.mjs` 和 `STUDIO_TEST_CHROME=true pnpm test:e2e account-settings.spec.ts account-ui.spec.ts`。
+
+未语额外使用 `0013_weiyu_sync.sql` 保存已登录账户的加密前快照元数据。账户同步只接受 `weiyu.*` 可移植记录，使用版本号进行冲突检测；未登录用户仍可使用本机 JSON 备份。

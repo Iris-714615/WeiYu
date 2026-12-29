@@ -34,6 +34,7 @@ import { readSettings, revokeSession, savePreferences } from './settings.ts'
 import { appendUserSupportMessage, createSupportTicket, getUserSupportTicket, listUserSupportTickets } from './support.ts'
 import { readTask } from './tasks.ts'
 import { turnstilePublicSiteKey, verifyTurnstileToken, type TurnstileEnv } from '../turnstile.ts'
+import { readWeiYuSnapshot, writeWeiYuSnapshot } from './weiyu-sync.ts'
 
 declare const __OFFICIAL_DEMO__: boolean
 
@@ -70,6 +71,17 @@ async function body(request: Request): Promise<Record<string, unknown>> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new CommerceError('invalid_request')
   try {
     const value: unknown = JSON.parse(await readText(request, 8192))
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>
+  } catch (error) {
+    if (error instanceof CommerceError) throw error
+  }
+  throw new CommerceError('invalid_request')
+}
+
+async function syncBody(request: Request): Promise<Record<string, unknown>> {
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new CommerceError('invalid_request')
+  try {
+    const value: unknown = JSON.parse(await readText(request, 10 * 1024 * 1024))
     if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>
   } catch (error) {
     if (error instanceof CommerceError) throw error
@@ -539,6 +551,13 @@ export async function commerce(
       return await readUserAvatar(db, env, context, request)
     }
     requireCurrentScope(request, context)
+    if (action === 'weiyu/snapshot' && method === 'GET') {
+      return json(await readWeiYuSnapshot(db, context))
+    }
+    if (action === 'weiyu/snapshot' && method === 'POST') {
+      await enforceRateLimit(db, env, request, RATE_LIMITS.accountMutation, context.accountId)
+      return json(await writeWeiYuSnapshot(db, context, await syncBody(request)))
+    }
     if (action === 'entitlements' && method === 'GET') return json(await entitlements(db, context))
     if (action.startsWith('tasks/') && method === 'GET') {
       const task = await readTask(db, context, action.slice('tasks/'.length))

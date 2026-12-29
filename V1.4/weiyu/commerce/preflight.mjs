@@ -266,11 +266,18 @@ export const REQUIRED_0012_SCHEMA_CONTRACT = {
   ],
 }
 
+export const REQUIRED_0013_SCHEMA_CONTRACT = {
+  migration: '0013_weiyu_sync.sql',
+  tables: ['starter_weiyu_snapshots'],
+  triggers: [],
+}
+
 const POST_0008_CONTRACTS = [
   REQUIRED_0009_SCHEMA_CONTRACT,
   REQUIRED_0010_SCHEMA_CONTRACT,
   REQUIRED_0011_SCHEMA_CONTRACT,
   REQUIRED_0012_SCHEMA_CONTRACT,
+  REQUIRED_0013_SCHEMA_CONTRACT,
 ]
 
 const POST_0008_TABLE_SOURCES = Object.fromEntries(
