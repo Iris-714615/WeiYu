@@ -120,10 +120,9 @@ export function meet(key: string, action: 'visit' | 'moment' | 'return', mode: n
 
 export function markMilestone(key: string, milestone: Milestone) {
   const b = readBond(key)
-  if (!b.milestones.includes(milestone)) {
-    b.milestones = milestoneOrder.filter((item) => item === milestone || b.milestones.includes(item))
-    localStorage.setItem(key, JSON.stringify(b))
-  }
+  if (!trackingEnabled(key) || b.milestones.includes(milestone)) return b
+  b.milestones = milestoneOrder.filter((item) => item === milestone || b.milestones.includes(item))
+  localStorage.setItem(key, JSON.stringify(b))
   return b
 }
 

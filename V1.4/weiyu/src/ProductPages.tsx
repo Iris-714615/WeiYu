@@ -170,8 +170,11 @@ function RelationshipPage({ lang }: { lang: Lang }) {
   const totalDays = rows.reduce((sum, row) => sum + row.state.days, 0)
   const totalMoments = rows.reduce((sum, row) => sum + row.state.facts + row.state.letters, 0)
   const totalMilestones = rows.reduce((sum, row) => sum + row.state.milestones.length, 0)
-  const latest = rows.find((row) => row.latest)?.latest
-  const latestRow = rows.find((row) => row.latest)
+  const latestRecord = rows
+    .filter((row): row is typeof row & { latest: Entry } => !!row.latest)
+    .sort((a, b) => b.latest.date.localeCompare(a.latest.date))[0]
+  const latest = latestRecord?.latest
+  const latestRow = latestRecord
   const activeRow = rows.find((row) => row.state.days > 0) ?? rows[0]
   const returnCopy = lang === 'ja' ? '次に会ったら、ここから続きを聞かせて。' : lang === 'ko' ? '다음에 만나면 여기서 이어서 들려줘요.' : lang === 'en' ? 'When you come back, we can start here.' : '下次回来，可以从这里接着说。'
   const emptyCopy = lang === 'ja' ? 'まだ残した言葉はありません。今夜、ひとつだけ置いていきませんか。' : lang === 'ko' ? '아직 남긴 말이 없어요. 오늘 밤 하나만 남겨 볼까요?' : lang === 'en' ? 'Nothing is waiting yet. Leave one small thread for tonight.' : '还没有留下的话。今晚先留下一条小小的线索吧。'
