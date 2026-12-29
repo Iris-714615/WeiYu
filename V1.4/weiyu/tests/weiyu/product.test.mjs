@@ -440,6 +440,15 @@ test('reply does not invent private voice or habit details', async t => {
 })
 
 
+test('relationship stage changes deterministic listening fallback without inventing private history', () => {
+  const lines = [{ role: 'user', content: '今日は静かな夜だね。' }]
+  const first = fallback('ja', 'nagi', lines, '', 0)
+  const familiar = fallback('ja', 'nagi', lines, '', 1)
+  assert.notEqual(first, familiar)
+  assert.match(familiar, /静か|余白|ここでは/)
+  assert.doesNotMatch(familiar, /昨日|前に話した|覚えてるよ/)
+})
+
 test('heart-flutter detection gives four distinct adult responses in every locale', () => {
   for (const [lang, text] of [
     ['ja', '最近、あの人のことが少し気になる。話すとドキドキする。'],

@@ -351,7 +351,7 @@ export async function reply(
       anchorNoun = noun
     }
   }
-  const safe = fallback(lang, id, lines, avoid)
+  const safe = fallback(lang, id, lines, avoid, relationship?.phase ?? phase)
   const sketch = mixedCompletion?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
   const nickname = prefs?.name.trim()
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)

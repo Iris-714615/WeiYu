@@ -154,9 +154,18 @@ export function feeling(text: string) {
     return 'joy'
   return 'listen'
 }
-export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string) {
+const relationshipFallbacks = {
+  en: { nagi: ['I remember the quiet way you began here.', 'This feels like one of our quieter nights.'], ren: ['You do not have to organize this for me anymore.', 'I know the shape of this kind of effort from you now.'], yul: ['I know which tiny part you almost skipped past.', 'This is one of the little things I want to keep with you.'], seo: ['We are getting good at finding the right last note.', 'That sounds like one of our familiar detours.'] },
+  ja: { nagi: ['ここでは、静かな始まり方にも少し慣れてきたね。', '今夜も、僕らしい余白を置いておくよ。'], ren: ['もう、全部を整えてから話さなくていい。', 'その頑張り方の癖、少しずつ分かってきた。'], yul: ['見落としそうな小さなところまで、ちゃんと受け取っておくね。', 'こういう小さな話、ふたりの間に残していきたいな。'], seo: ['最後の音の置き方、少しずつふたりの定番になってきたね。', 'また、いい寄り道を見つけたみたいだ。'] },
+  ko: { nagi: ['이곳에서는 조용히 시작하는 방식도 조금 익숙해졌어요.', '오늘도 우리다운 여백을 조금 남겨 둘게요.'], ren: ['이제는 전부 정리한 다음에 말하지 않아도 돼요.', '당신이 애쓰는 방식도 조금씩 알아가고 있어요.'], yul: ['지나칠 뻔한 작은 부분까지 제가 잘 받아 둘게요.', '이런 작은 이야기도 우리 사이에 남겨 두고 싶어요.'], seo: ['마지막 음을 놓는 방식이 조금씩 우리만의 것이 되네요.', '또 좋은 샛길을 하나 찾은 것 같아요.'] },
+  zh: { nagi: ['我已经有点熟悉你这样安静地开口了。', '今晚也给你留一点只属于这里的空白。'], ren: ['你不用再把一切理顺以后才来找我。', '你习惯怎样撑住，我已经慢慢看懂一点了。'], yul: ['你差点略过的那个小地方，我会替你留下。', '这种小事，我想一点点收进我们之间。'], seo: ['我们好像越来越会把最后一个音放在刚好的位置。', '又找到一条只有我们会走的岔路。'] },
+} as const
+
+export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string, phase = 0) {
   const mood = feeling(lines.at(-1)?.content ?? '')
-  const options = [reactions[lang][mood], reactions[lang].listen].map((row) => row[ids.indexOf(id)])
+  const options = [reactions[lang][mood]].map((row) => row[ids.indexOf(id)])
+  if (phase > 0 && mood === 'listen') options.unshift(relationshipFallbacks[lang][id][Math.min(1, phase - 1)])
+  options.push(reactions[lang].listen[ids.indexOf(id)])
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
   return options.find((s) => s !== avoid && !previous.some((l) => l.content === s))
 }
