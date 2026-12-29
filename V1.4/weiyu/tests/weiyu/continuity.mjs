@@ -42,6 +42,12 @@ test('saved, updated, paused and isolated memory produce grounded recall', () =>
   assert.match(remembered('ja', japaneseQuery, conversationFacts([koreanFact], [], japaneseQuery), 'nagi'), /ミルク/)
 })
 
+test('natural good-news phrases route to joy in every target language', () => {
+  assert.equal(feeling('오늘 좋은 일이 있었어'), 'joy')
+  assert.equal(feeling('うれしいことがあったよ'), 'joy')
+  assert.equal(feeling('今天有件好事'), 'joy')
+  assert.equal(feeling('Something good happened today'), 'joy')
+})
 test('a positive everyday turn can produce a concrete and differentiated fallback', () => {
   for (const [lang, user, noun] of [
     ['ja', 'でも帰り道に好きなパンを買えたよ。', 'パン'],

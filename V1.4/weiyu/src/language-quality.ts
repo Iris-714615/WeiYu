@@ -20,6 +20,7 @@ export function evaluateKorean(text: string): LanguageQuality {
   if (/[.!?。！？]/.test(text)) checks.push('punctuation')
   if (/(요|어요|아요|죠|네요|돼요|할게요)[.!?。！？]?$/u.test(text.trim())) checks.push('haeyo-ending')
   if (/당신|그 감정|공감합니다|인용/.test(text)) flags.push('translationese')
+  if (/들으면 듣고 싶|기대됐나 봐|제가 다 이해해요|마음이 느껴져요/.test(text)) flags.push('awkward-korean')
   if (text.length > 70) flags.push('too-long')
   if (!/[가-힣]/.test(text) || /[ぁ-ゖァ-ヺ]|那种|这样|那个|这个/.test(text)) flags.push('non-korean')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }

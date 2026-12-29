@@ -453,9 +453,9 @@ export async function reply(
   const source = recent.filter((l) => l.role === 'user').map((l) => l.content)
   async function acceptable(candidate: string) {
     const flags = evaluateLanguage(lang, candidate).flags
-    if (flags.some(flag => ['non-japanese', 'non-korean', 'translationese', 'template-or-explanation'].includes(flag))) return false
+    if (flags.some(flag => ['non-japanese', 'non-korean', 'translationese', 'awkward-korean', 'template-or-explanation'].includes(flag))) return false
     const concreteTurn = completedWork || /烧好了|做好了|完成了|做完了|구워졌|완성됐|焼き上がった|完成した|finished|made\s+my/i.test(last)
-    if (concreteTurn && /^(?:嗯[，, ]?我在|嗯，?听着呢|听着呢|네,? 저 여기 있어요|듣고 있어요|うん。?ここにいる|I['’]?m listening\.?|Mm\.? I['’]?m here\.?)[。.!！]?$/i.test(candidate.trim())) return false
+    if ((concreteTurn || mood === 'joy') && /^(?:嗯[，, ]?我在|嗯，?听着呢|听着呢|네,? 저 여기 있어요|듣고 있어요|うん。?ここにいる|I['’]?m listening\.?|Mm\.? I['’]?m here\.?)[。.!！]?$/i.test(candidate.trim())) return false
     if (!wording && !voice && rhythm.initiative === 'listen' && /[?？]/.test(candidate)) return false
     if (!wording && !voice && rhythm.pace === 'quiet' && candidate.length > (lang === 'en' ? 120 : 55)) return false
     if (isRepetitive(recent, candidate)) return false
