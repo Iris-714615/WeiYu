@@ -9,7 +9,7 @@ export function evaluateJapanese(text: string): LanguageQuality {
   if (/[。！？]/.test(text)) checks.push('punctuation')
   if (!/あなた|君|ちゃん|です|ます|だよ|よね/.test(text)) checks.push('pronoun-safe')
   if (/^つまり、|^要するに、|お気持ちお察しします|お気持ちはよく分かります/.test(text)) flags.push('template-or-explanation')
-  if (/容子よく|聞いてみたいよ.*よ|何だったの.*何だったの/.test(text)) flags.push('awkward-japanese')
+  if (/容子よく|聞いてみたいよ.*よ|何だったの.*何だったの|の見え方|の感じ方|に見え方/.test(text)) flags.push('awkward-japanese')
   if (text.length > 80) flags.push('too-long')
   if (!/[ぁ-ゖァ-ヺ]/.test(text) || /那种|这样|那个|这个|因为|真的很|店里|那里|这里|我的|你的|已经|没有|可以|不是|然后|[가-힣]/.test(text)) flags.push('non-japanese')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }

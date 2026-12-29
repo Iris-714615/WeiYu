@@ -66,6 +66,7 @@ test('Korean quality rejects awkward machine-like connective phrases', () => {
 test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {
   assert.ok(evaluateLanguage('ja', '静かな店里で、少し休もう。').flags.includes('non-japanese'))
   assert.ok(evaluateLanguage('ja', '容子よく見えないけど、聞かせてよ。').flags.includes('awkward-japanese'))
+  assert.ok(evaluateLanguage('ja', '結果だけ切り取られるの見え方、理不尽だ。').flags.includes('awkward-japanese'))
   assert.deepEqual(evaluateLanguage('ja', '静かな店で、少し休もう。').flags, [])
 })
 test('localized conversation checks preserve natural words and catch repetitions', () => {
