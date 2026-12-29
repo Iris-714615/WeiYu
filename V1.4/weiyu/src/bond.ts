@@ -3,9 +3,12 @@ import type { Entry } from './album'
 import type { Person } from './cast'
 import { today } from './album'
 
-export type Bond = { days: string[]; moments: number; returns: number; lastMode: number }
+export type Milestone = 'first_meet' | 'remembered_detail' | 'first_return' | 'shared_ritual' | 'seven_nights'
+export type Bond = { days: string[]; moments: number; returns: number; lastMode: number; milestones: Milestone[] }
 
 const supportedMemoryLanguages: Lang[] = ['ja', 'ko', 'zh', 'en']
+const milestoneOrder: Milestone[] = ['first_meet', 'remembered_detail', 'first_return', 'shared_ritual', 'seven_nights']
+const milestoneSet = new Set<Milestone>(milestoneOrder)
 
 export function relationshipKey(id: Person) {
   return `weiyu.relationship.${id}.v2`
@@ -40,12 +43,13 @@ export function migrateRelationship(id: Person) {
     localStorage.setItem(`${relationshipKey(id)}.migrated`, '1')
     return
   }
-  const bond: Bond = {
-    days: [...new Set(legacyBonds.flatMap((value) => Array.isArray(value.days) ? value.days : []))].sort(),
+  const days = [...new Set(legacyBonds.flatMap((value) => Array.isArray(value.days) ? value.days : []))].sort()
+  const bond: Bond = normalizeBond({
+    days,
     moments: legacyBonds.reduce((sum, value) => sum + (typeof value.moments === 'number' ? value.moments : 0), 0),
     returns: legacyBonds.reduce((sum, value) => sum + (typeof value.returns === 'number' ? value.returns : 0), 0),
     lastMode: legacyBonds.at(-1)?.lastMode === 1 || legacyBonds.some((value) => value.lastMode === 1) ? 1 : 0,
-  }
+  })
   const preferencesValue: Preferences = {
     name: legacyPreferences.find((value) => typeof value.name === 'string' && value.name.trim())?.name?.slice(0, 18) ?? '',
     friend: legacyPreferences.some((value) => value.friend === true),
@@ -67,13 +71,30 @@ export function migrateRelationship(id: Person) {
   })
   localStorage.setItem(`${relationshipKey(id)}.migrated`, '1')
 }
+export function normalizeBond(value: unknown): Bond {
+  const source = value && typeof value === 'object' ? value as Partial<Bond> : {}
+  const days = Array.isArray(source.days) ? [...new Set(source.days.filter((day): day is string => typeof day === 'string'))].sort() : []
+  const milestones = Array.isArray(source.milestones)
+    ? source.milestones.filter((milestone): milestone is Milestone => typeof milestone === 'string' && milestoneSet.has(milestone as Milestone))
+    : []
+  const next = new Set<Milestone>(milestones)
+  if (days.length > 0) next.add('first_meet')
+  if (source.returns && source.returns > 0) next.add('first_return')
+  if (days.length >= 7) next.add('seven_nights')
+  return {
+    days,
+    moments: typeof source.moments === 'number' && Number.isFinite(source.moments) ? Math.max(0, source.moments) : 0,
+    returns: typeof source.returns === 'number' && Number.isFinite(source.returns) ? Math.max(0, source.returns) : 0,
+    lastMode: source.lastMode === 1 ? 1 : 0,
+    milestones: milestoneOrder.filter((milestone) => next.has(milestone)),
+  }
+}
+
 export function readBond(key: string): Bond {
-  const empty = { days: [], moments: 0, returns: 0, lastMode: 0 }
   try {
-    const result = JSON.parse(localStorage.getItem(key) ?? 'null')
-    return Array.isArray(result?.days) ? { ...empty, ...result } : empty
+    return normalizeBond(JSON.parse(localStorage.getItem(key) ?? 'null'))
   } catch {
-    return empty
+    return normalizeBond(null)
   }
 }
 export function trackingEnabled(key: string) {
@@ -88,8 +109,68 @@ export function meet(key: string, action: 'visit' | 'moment' | 'return', mode: n
   if (action === 'moment') b.moments++
   if (action === 'return') b.returns++
   b.lastMode = mode
+  const milestones = new Set<Milestone>(b.milestones)
+  if (action === 'visit' || action === 'moment') milestones.add('first_meet')
+  if (action === 'return') milestones.add('first_return')
+  if (b.days.length >= 7) milestones.add('seven_nights')
+  b.milestones = milestoneOrder.filter((milestone) => milestones.has(milestone))
   localStorage.setItem(key, JSON.stringify(b))
   return b
+}
+
+export function markMilestone(key: string, milestone: Milestone) {
+  const b = readBond(key)
+  if (!b.milestones.includes(milestone)) {
+    b.milestones = milestoneOrder.filter((item) => item === milestone || b.milestones.includes(item))
+    localStorage.setItem(key, JSON.stringify(b))
+  }
+  return b
+}
+
+export function milestoneProgress(bond: Bond) {
+  const done = milestoneOrder.filter((milestone) => bond.milestones.includes(milestone))
+  return { done, next: milestoneOrder.find((milestone) => !done.includes(milestone)) ?? null, total: milestoneOrder.length }
+}
+
+export function milestoneLabel(lang: Lang, milestone: Milestone) {
+  const labels: Record<Lang, Record<Milestone, string>> = {
+    ja: { first_meet: '最初の夜', remembered_detail: '覚えていること', first_return: 'また会えた日', shared_ritual: 'ふたりの約束', seven_nights: '七つの夜' },
+    ko: { first_meet: '첫 번째 밤', remembered_detail: '기억해 둔 한 가지', first_return: '다시 만난 날', shared_ritual: '우리의 약속', seven_nights: '일곱 번의 밤' },
+    zh: { first_meet: '第一次相遇', remembered_detail: '留下一个细节', first_return: '第一次回来', shared_ritual: '你们的约定', seven_nights: '一起走过七晚' },
+    en: { first_meet: 'First night', remembered_detail: 'A detail remembered', first_return: 'First return', shared_ritual: 'A ritual together', seven_nights: 'Seven nights' },
+  }
+  return labels[lang][milestone]
+}
+
+export function milestoneNextText(lang: Lang, id: Person, milestone: Milestone | null) {
+  if (!milestone) return { ja: 'この夜は、もうふたりのもの。', ko: '이 밤은 이미 둘만의 것이에요.', zh: '这一段夜晚，已经成为你们的共同记忆。', en: 'This part of the night already belongs to both of you.' }[lang]
+  const copy: Record<Lang, Record<Person, Record<Milestone, string>>> = {
+    ja: {
+      nagi: { first_meet: 'まずは一度、ここで夜を過ごす', remembered_detail: '覚えていてほしい小さなことを残す', first_return: '同じ話の続きを、もう一度聞かせる', shared_ritual: '明日のための約束をひとつ残す', seven_nights: 'もう一度、眠る前に戻ってくる' },
+      ren: { first_meet: '今夜の考えをひとつ、一緒にほどく', remembered_detail: '次の判断に役立つ事実を残す', first_return: '前回の続きを持って戻ってくる', shared_ritual: '明日の最初の一歩を約束する', seven_nights: '七つ目の夜を一緒に終える' },
+      yul: { first_meet: '今日の小さな前進をひとつ見つける', remembered_detail: 'あなたらしい好きなものを残す', first_return: '前に見つけた小さな勝ちを聞かせる', shared_ritual: '明日も祝える小さな約束を作る', seven_nights: '七つ目の夜も、ちゃんと褒める' },
+      seo: { first_meet: '今日の気分に名前をつけてみる', remembered_detail: 'あとで笑える小さな話を残す', first_return: '前の冗談の続きを持って戻る', shared_ritual: 'ふたりだけの夜の合図を作る', seven_nights: '七つ目の夜に、少しだけ本音を足す' },
+    },
+    ko: {
+      nagi: { first_meet: '오늘은 여기서 한 번 쉬어 가요', remembered_detail: '기억해 줬으면 하는 작은 일을 남겨요', first_return: '같은 이야기의 다음 장으로 돌아와요', shared_ritual: '내일을 위한 약속 하나를 남겨요', seven_nights: '잠들기 전 한 번 더 돌아와요' },
+      ren: { first_meet: '오늘 생각 하나를 함께 정리해요', remembered_detail: '다음 선택에 도움이 될 사실을 남겨요', first_return: '지난 이야기의 다음 장을 가져와요', shared_ritual: '내일의 첫걸음을 같이 정해요', seven_nights: '일곱 번째 밤도 함께 마무리해요' },
+      yul: { first_meet: '오늘의 작은 전진을 하나 찾아요', remembered_detail: '나만 아는 좋아하는 것을 남겨요', first_return: '지난번의 작은 승리를 들려줘요', shared_ritual: '내일도 축하할 약속을 만들어 봐요', seven_nights: '일곱 번째 밤에도 잘했다고 말해요' },
+      seo: { first_meet: '오늘 기분에 제목을 하나 붙여 봐요', remembered_detail: '나중에 웃을 작은 이야기를 남겨요', first_return: '지난 농담의 다음 장을 들고 와요', shared_ritual: '둘만의 밤 신호를 하나 만들어 봐요', seven_nights: '일곱 번째 밤에 솔직함을 조금 더해요' },
+    },
+    zh: {
+      nagi: { first_meet: '先在这里，安静地坐过一个晚上', remembered_detail: '留下一件希望我记住的小事', first_return: '把上次那句话的后来带回来', shared_ritual: '为明天留下一份小约定', seven_nights: '睡前再回来一次，让夜晚连起来' },
+      ren: { first_meet: '把今晚的一件烦恼理清一点', remembered_detail: '留下一个能帮你做决定的事实', first_return: '带着上次的下一步回来', shared_ritual: '一起定下明天的第一步', seven_nights: '把第七个夜晚也好好走完' },
+      yul: { first_meet: '找出今天一个值得庆祝的小进步', remembered_detail: '留下一个只属于你的喜欢', first_return: '把上次发现的小胜利告诉我', shared_ritual: '留下一件明天也能庆祝的小事', seven_nights: '第七个晚上，也认真夸夸你' },
+      seo: { first_meet: '给今天的心情取一个名字', remembered_detail: '留下一件以后想起来会笑的小事', first_return: '带着上次玩笑的后续回来', shared_ritual: '做一个只属于你们的夜晚暗号', seven_nights: '第七个晚上，多说一点真心话' },
+    },
+    en: {
+      nagi: { first_meet: 'Spend one quiet night here together', remembered_detail: 'Leave one small thing you want remembered', first_return: 'Bring back what came after that last sentence', shared_ritual: 'Leave one promise for tomorrow', seven_nights: 'Come back once more before sleep' },
+      ren: { first_meet: 'Untangle one thought from tonight', remembered_detail: 'Leave one fact that helps with your next choice', first_return: 'Return with the next step from last time', shared_ritual: 'Choose tomorrow’s first small step together', seven_nights: 'Finish a seventh night together' },
+      yul: { first_meet: 'Find one small win from today', remembered_detail: 'Leave one favorite that feels like you', first_return: 'Tell me about the small win we found last time', shared_ritual: 'Make one promise you can celebrate tomorrow', seven_nights: 'Let me praise you on the seventh night too' },
+      seo: { first_meet: 'Give today’s feeling a title', remembered_detail: 'Leave one story you will smile about later', first_return: 'Come back with the next line of our last joke', shared_ritual: 'Make a tiny night signal that is yours', seven_nights: 'Add one more honest line on night seven' },
+    },
+  }
+  return copy[lang][id][milestone]
 }
 export function closeness(b: Bond) {
   if (b.days.length >= 4 && (b.returns > 0 || b.moments >= 2 || b.days.length >= 7)) return 2

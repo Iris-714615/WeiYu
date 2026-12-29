@@ -2,7 +2,7 @@ import { ArrowRight, BookHeart, CalendarDays, Mail, MessageCircle, Moon, UsersRo
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
 import { copy, type Entry } from './album'
 import { promiseKey, readCheckIn } from './check-in'
-import { bondText, closeness, memoryKey, migrateRelationship, readBond, relationshipKey, trackingEnabled } from './bond'
+import { bondText, closeness, memoryKey, milestoneNextText, milestoneProgress, migrateRelationship, readBond, relationshipKey, trackingEnabled } from './bond'
 import { color, ids, persona, type Person } from './cast'
 import { loadConversation, conversationText } from './continuation'
 import { VoiceSettings } from './voice-settings'
@@ -16,13 +16,14 @@ export const homeText = {
   zh: { title: '我的夜晚', welcome: '欢迎回来。', sub: '今天，想怎么度过这一小段时间？', last: '上次陪你的角色', continue: '继续聊聊', choose: '发现其他角色', home: '首页', due: '到了约好的日子', upcoming: '有一份未完的约定', noNote: '留下一件以后想聊的事', letter: '睡前语音信', letters: '来信', others: '其他角色', private: '记忆保存在当前设备。', noTracking: '未开启相处记录', memory: '打开回忆册' },
 }
 
-type Summary = { facts: number; letters: number; promise: 'none' | 'upcoming' | 'due'; phase: number; days: number; tracking: boolean }
+type Summary = { facts: number; letters: number; promise: 'none' | 'upcoming' | 'due'; phase: number; days: number; tracking: boolean; next: string }
 function summary(lang: Lang, id: Person): Summary {
   migrateRelationship(id)
   const key = relationshipKey(id)
   const bond = readBond(key)
   const tracking = trackingEnabled(key)
-  const result: Summary = { facts: 0, letters: 0, promise: 'none', phase: tracking ? closeness(bond) : 0, days: tracking ? bond.days.length : 0, tracking }
+  const progress = milestoneProgress(bond)
+  const result: Summary = { facts: 0, letters: 0, promise: 'none', phase: tracking ? closeness(bond) : 0, days: tracking ? bond.days.length : 0, tracking, next: milestoneNextText(lang, id, tracking ? progress.next : 'first_meet') }
   try {
     const entries: Entry[] = JSON.parse(localStorage.getItem(memoryKey(id)) ?? '[]')
     if (Array.isArray(entries)) {
@@ -65,7 +66,7 @@ export function Home({ lang, selected, open, choose, languageMenu }: {
         <div className="homePortrait"><img src={`/${selected}.png`} alt="" /></div>
         <div className="homeFeatureBody">
           <small>{t.last}</small><h2>{current.profile.name}</h2><p>{current.profile.bio} · {current.profile.style}</p>
-          <div className="homeStatus">{state.tracking && <span>{a.phase[state.phase]}</span>}<span>{state.tracking ? `${bondText[lang].days} ${state.days}` : t.noTracking}</span></div>
+          <div className="homeStatus">{state.tracking && <span>{a.phase[state.phase]}</span>}<span>{state.tracking ? `${bondText[lang].days} ${state.days}` : t.noTracking}</span></div><small className="homeNext">{state.next}</small>
           <button type="button" className="homePrimary" onClick={() => open(selected, 'chat')}><MessageCircle />{saved ? conversationText[lang].resume : t.continue}<ArrowRight /></button>
         </div>
       </div>

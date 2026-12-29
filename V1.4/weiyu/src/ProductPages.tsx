@@ -3,7 +3,7 @@ import { ArrowRight, BookHeart, Check, Clock3, Compass, Crown, Download, Heart, 
 import { ids, color, persona, type Person } from './cast'
 import { Voice } from './voice'
 import { VoiceProvider } from './voice-settings'
-import { bondNextText, bondPhaseText, closeness, bondText, memoryKey, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
+import { bondNextText, bondPhaseText, closeness, bondText, memoryKey, milestoneLabel, milestoneNextText, milestoneProgress, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
@@ -113,7 +113,16 @@ function stats(lang: Lang, id: Person) {
   const bond = readBond(key)
   const entries = readEntries(lang, id)
   const tracked = typeof window !== 'undefined' && trackingEnabled(key)
-  return { days: tracked ? bond.days.length : 0, phase: closeness(bond), facts: entries.filter((entry) => entry.kind === 'fact' && !entry.muted).length, letters: entries.filter((entry) => entry.kind === 'letter' && !entry.muted).length }
+  const progress = milestoneProgress(bond)
+  return {
+    days: tracked ? bond.days.length : 0,
+    phase: closeness(bond),
+    facts: entries.filter((entry) => entry.kind === 'fact' && !entry.muted).length,
+    letters: entries.filter((entry) => entry.kind === 'letter' && !entry.muted).length,
+    milestones: tracked ? progress.done : [],
+    nextMilestone: tracked ? progress.next : 'first_meet',
+    milestoneTotal: progress.total,
+  }
 }
 
 function href(path: string) { return path }
@@ -160,11 +169,37 @@ function RelationshipPage({ lang }: { lang: Lang }) {
   })
   const totalDays = rows.reduce((sum, row) => sum + row.state.days, 0)
   const totalMoments = rows.reduce((sum, row) => sum + row.state.facts + row.state.letters, 0)
+  const totalMilestones = rows.reduce((sum, row) => sum + row.state.milestones.length, 0)
   const latest = rows.find((row) => row.latest)?.latest
   const latestRow = rows.find((row) => row.latest)
+  const activeRow = rows.find((row) => row.state.days > 0) ?? rows[0]
   const returnCopy = lang === 'ja' ? '次に会ったら、ここから続きを聞かせて。' : lang === 'ko' ? '다음에 만나면 여기서 이어서 들려줘요.' : lang === 'en' ? 'When you come back, we can start here.' : '下次回来，可以从这里接着说。'
   const emptyCopy = lang === 'ja' ? 'まだ残した言葉はありません。今夜、ひとつだけ置いていきませんか。' : lang === 'ko' ? '아직 남긴 말이 없어요. 오늘 밤 하나만 남겨 볼까요?' : lang === 'en' ? 'Nothing is waiting yet. Leave one small thread for tonight.' : '还没有留下的话。今晚先留下一条小小的线索吧。'
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>{String(Math.min(3, Math.max(1, rows.filter((row) => row.state.phase > 0).length + 1))).padStart(2, '0')}</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}<small>{bondPhaseText(lang, id, state.phase)}</small><small className="relationship-next">{bondNextText(lang, id, state.phase)}</small></div><ArrowRight size={17} /></a>)}</div><div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
+  const journeyLabel = lang === 'ja' ? 'ふたりの次の節目' : lang === 'ko' ? '우리의 다음 장면' : lang === 'en' ? 'Your next shared milestone' : '你们的下一个关系节点'
+  const journeyBody = milestoneNextText(lang, activeRow.id, activeRow.state.nextMilestone)
+  return <section className="product-section page-section">
+    <div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div>
+    <div className="relationship-summary">
+      <div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div>
+      <div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div>
+      <div><span>{journeyLabel}</span><strong>{String(totalMilestones).padStart(2, '0')}</strong><small>{journeyBody}</small></div>
+    </div>
+    <div className="relationship-list">
+      {rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}>
+        <img src={`/${id}.png`} alt="" />
+        <div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div>
+        <div className="relationship-meter" aria-label={`${state.milestones.length} / ${state.milestoneTotal}`}><span style={{ width: `${Math.max(8, (state.milestones.length / state.milestoneTotal) * 100)}%` }} /></div>
+        <div className="relationship-count"><span>{state.days} {t.days}</span><small>{bondPhaseText(lang, id, state.phase)}</small><small className="relationship-next">{milestoneNextText(lang, id, state.nextMilestone)}</small></div>
+        <ArrowRight size={17} />
+      </a>)}
+    </div>
+    <div className="relationship-milestone-strip">
+      <div><p className="product-eyebrow"><Sparkles size={15} /> {journeyLabel}</p><h2>{journeyBody}</h2><p>{activeRow.state.milestones.length} / {activeRow.state.milestoneTotal} · {activeRow.state.nextMilestone ? milestoneLabel(lang, activeRow.state.nextMilestone) : (lang === 'en' ? 'all milestones complete' : lang === 'ja' ? 'すべての節目を達成' : lang === 'ko' ? '모든 장면을 지나왔어요' : '所有节点都已走过')}</p></div>
+      <a className="button-primary" href={`/characters/${activeRow.id}`}>{t.start}<ArrowRight size={17} /></a>
+    </div>
+    <div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div>
+    <div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div>
+  </section>
 }
 function MemoriesPage({ lang }: { lang: Lang }) {
   const t = text[lang].memories

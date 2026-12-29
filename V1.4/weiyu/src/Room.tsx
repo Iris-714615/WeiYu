@@ -29,6 +29,9 @@ import {
   suggestsMemory,
   readBond,
   meet,
+  markMilestone,
+  milestoneNextText,
+  milestoneProgress,
   closeness,
   bondText,
   memoryKey,
@@ -276,7 +279,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [writing, setWriting] = useState(false)
   const [letterError, setLetterError] = useState(false)
   const bondKey = relationshipKey(id)
-  const [bond, setBond] = useState({ days: [] as string[], moments: 0, returns: 0, lastMode: 0 })
+  const [bond, setBond] = useState({ days: [] as string[], moments: 0, returns: 0, lastMode: 0, milestones: [] as import('./bond').Milestone[] })
   const [tracking, setTracking] = useState(false)
   const prefKey = preferenceKey(id)
   const [prefs, setPrefs] = useState({ name: '', quiet: false, friend: false })
@@ -291,6 +294,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   }
   const [since, setSince] = useState(0)
   const phase = tracking ? closeness(bond) : 0
+  const nextMilestone = milestoneProgress(bond).next
   const bt = bondText[lang]
   const dailyCheckin = readLatestDailyCheckinForPerson(id)
   const dailyMood = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
@@ -304,7 +308,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     : ''
   const similar = !editing && panel === 'fact' ? matches(entries, draft, true)[0] : undefined
   function encounter(action: 'visit' | 'moment' | 'return', preferred = mode, date = today()) {
-    if (trackingEnabled(bondKey)) setBond(meet(bondKey, action, preferred, date))
+    if (!trackingEnabled(bondKey)) return
+    let next = meet(bondKey, action, preferred, date)
+    if (action === 'return') next = markMilestone(bondKey, 'first_return')
+    setBond(next)
   }
   function forgetContext() {
     clearConversation(lang, id)
@@ -400,6 +407,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       text: value.trim(),
     }
     update([entry, ...all.filter((e) => e.id !== entry.id && !(e.kind === kind && e.text === entry.text))])
+    if (kind === 'fact') setBond(markMilestone(bondKey, 'remembered_detail'))
     setEditing('')
     setDraft('')
     record(lang, id, kind)
@@ -618,6 +626,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }
     setNote(saved)
     setDue(false)
+    setBond(markMilestone(bondKey, 'shared_ritual'))
     record(lang, id, 'promise')
     setPanel('')
   }
@@ -784,6 +793,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 {tracking && `${bondPhaseText(lang, id, phase)} · `}{a.book} {entries.length}
               </button>
             )}
+            <p className="relationship-next-step">{milestoneNextText(lang, id, nextMilestone)}</p>
             {thread && !suppressRecall && (
               <button className="thread" onClick={() => continueThread(thread)}>
                 <BookHeart />
