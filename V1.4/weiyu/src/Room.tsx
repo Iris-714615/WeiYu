@@ -17,7 +17,7 @@ import {
 import { ids, labels, persona, color, voices, moments, type Person } from './cast'
 import { words, reply, type Lang, type Line } from './words'
 import { buildReturnOpener } from './return-opener'
-import { availableMemories, buildRecallBundle } from './memory-recall'
+import { availableMemories, buildRecallBundle, inferMemoryLanguage } from './memory-recall'
 import { letterLanguage, migrateVoiceLetters } from './voice-letters'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
@@ -350,7 +350,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     checkInTopic: note?.text,
   }
   const dailyCheckin = readLatestDailyCheckinForPerson(id)
-  const dailyMood = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
+  const dailyMood = dailyCheckin && dailyCheckin.lang === lang && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
   const dailyGreeting = dailyMood
     ? {
         en: `I kept your “${dailyMood}” close. We can take tonight at that pace.`,
@@ -421,7 +421,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         '「{topic}」，今天从这里接着讲。',
       ],
     }[lang][ids.indexOf(id)]
-    setLines([...lines, { role: 'assistant', content: prompt.replace('{topic}', () => entry.text) }])
+    const content = entry.lang && entry.lang !== lang
+      ? ({ en: 'There is a thread from before. We can pick it up whenever you want.', ja: '前に残してくれた話、続きを聞かせて。', ko: '전에 남겨 둔 이야기, 괜찮다면 이어서 들려줘요.', zh: '之前留下的话，如果愿意，我们可以接着说。' }[lang])
+      : prompt.replace('{topic}', () => entry.text)
+    setLines([...lines, { role: 'assistant', content }])
   }
   const loadEntries = useCallback((): Entry[] => {
     try {
@@ -431,7 +434,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         .filter((entry: Entry) => (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string')
         .map((entry: Entry) => {
           const text = entry.kind === 'fact' ? cleanMemoryText(entry.text) : entry.text.trim()
-          return text === entry.text ? entry : { ...entry, text }
+          const lang = entry.lang ?? inferMemoryLanguage(text)
+          return text === entry.text && lang === entry.lang ? entry : { ...entry, text, ...(lang ? { lang } : {}) }
         })
       if (JSON.stringify(entries) !== JSON.stringify(saved)) localStorage.setItem(albumKey, JSON.stringify(entries))
       return entries
@@ -821,7 +825,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setDraft('')
     setTopic('')
   }
-  const returnPrompt = !suppressRecall && thread ? buildReturnOpener(lang, id, thread.text) : ''
+  const threadMatchesLanguage = thread && (!thread.lang || thread.lang === lang)
+  const returnPrompt = !suppressRecall && thread
+    ? threadMatchesLanguage
+      ? buildReturnOpener(lang, id, thread.text)
+      : ({ en: 'There is a thread from before. We can pick it up whenever you want.', ja: '前に残してくれた話、続きを聞かせて。', ko: '전에 남겨 둔 이야기, 괜찮다면 이어서 들려줘요.', zh: '之前留下的话，如果愿意，我们可以接着说。' }[lang])
+    : ''
   const returnCopy = {
     en: 'Next time, we can start from this exact feeling.',
     ja: '次に会ったら、この気持ちの続きから始めよう。',

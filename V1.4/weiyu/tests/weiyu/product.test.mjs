@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { availableMemories, buildRecallBundle } from '../../src/memory-recall.ts'
+import { availableMemories, buildRecallBundle, inferMemoryLanguage } from '../../src/memory-recall.ts'
 import { meet, normalizeBond, markMilestone } from '../../src/bond.ts'
 import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
@@ -29,6 +29,12 @@ for (const [first, second] of [['猫の名前はミル', '猫の名前はソラ'
     assert.deepEqual(availableMemories(pair).map(entry => entry.text), [second])
   })
 }
+test('legacy memory language is inferred before cross-language display', () => {
+  assert.equal(inferMemoryLanguage('내 고양이 이름은 밀크예요.'), 'ko')
+  assert.equal(inferMemoryLanguage('会議で何も言えなかった。'), 'ja')
+  assert.equal(inferMemoryLanguage('I love coffee'), 'en')
+  assert.equal(inferMemoryLanguage('我住在南京'), 'zh')
+})
 test('letters, old feelings and hidden notes stay out of recall', () => {
   const entries = [note('今日は疲れた'), { ...note('my cat is called Tilly'), muted: true }, { ...note('my cat is called Lily'), kind: 'letter' }]
   assert.deepEqual(buildRecallBundle(entries, [], 'Do you remember my cat’s name?'), [])

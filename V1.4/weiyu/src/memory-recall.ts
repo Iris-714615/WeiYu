@@ -1,7 +1,15 @@
 import { today, type Entry } from './album'
 import { conversationFacts, memoryQuestion } from './bond'
 import { layerMemories, detectMemoryConflicts } from './memory-layers'
-import type { Line } from './words'
+import type { Lang, Line } from './words'
+
+export function inferMemoryLanguage(text: string): Lang | undefined {
+  if (/[가-힣]/.test(text)) return 'ko'
+  if (/[ぁ-んァ-ヶ]/.test(text)) return 'ja'
+  if (/[a-z]/i.test(text) && !/[一-鿿]/.test(text)) return 'en'
+  if (/[一-鿿]/.test(text)) return 'zh'
+  return undefined
+}
 
 export function availableMemories(entries: Entry[], date = today()) {
   const blocked = new Set(detectMemoryConflicts(entries).flatMap(group => group.entries.map(entry => entry.id)))

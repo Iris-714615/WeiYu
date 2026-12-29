@@ -13,7 +13,7 @@ import { accountLabel, ensureLocalAccount, readAccount, readDeviceId } from './a
 import { BackupCard } from './BackupCard'
 import { buildRelationshipTimeline } from './relationship-events'
 import { detectMemoryConflicts, layerLabel, layerMemories } from './memory-layers'
-import { availableMemories } from './memory-recall'
+import { availableMemories, inferMemoryLanguage } from './memory-recall'
 import { preferencePrompt, readConversationPreferences, saveConversationPreferences, type ConversationPreferences } from './conversation-preferences'
 import { clearProductData, dailyStreak, productEventCount, readDailyCheckins, readOnboardingProfile, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
 
@@ -118,7 +118,8 @@ function readEntries(_lang: Lang, id: Person): Entry[] {
       .filter((entry): entry is Entry => entry && typeof entry.text === 'string' && (entry.kind === 'fact' || entry.kind === 'letter'))
       .map((entry) => {
         const text = entry.kind === 'fact' ? cleanMemoryText(entry.text) : entry.text.trim()
-        return text === entry.text ? entry : { ...entry, text }
+        const lang = entry.lang ?? inferMemoryLanguage(text)
+        return text === entry.text && lang === entry.lang ? entry : { ...entry, text, ...(lang ? { lang } : {}) }
       })
     if (JSON.stringify(normalized) !== JSON.stringify(entries)) window.localStorage.setItem(memoryKey(id), JSON.stringify(normalized))
     return normalized
