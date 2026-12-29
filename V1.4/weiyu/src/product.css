@@ -273,6 +273,9 @@
 .button-danger { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1rem; border: 1px solid rgba(151, 70, 70, .22); border-radius: 999px; background: rgba(255, 244, 242, .8); color: #98534e; font: inherit; font-size: .76rem; cursor: pointer; }
 .button-danger:hover { border-color: #98534e; background: #fff; }
 @media (max-width: 720px) { .product-onboarding-link { display: none; } .product-settings-link { display: none; } .onboarding-card { border-radius: 22px; } .need-grid, .settings-grid { grid-template-columns: 1fr; } .onboarding-actions { align-items: stretch; } .onboarding-actions .button-primary, .onboarding-actions .button-quiet { flex: 1; justify-content: center; } .match-person img { width: 80px; height: 98px; } }
+.memory-search { display: grid; gap: 0.35rem; min-width: min(100%, 18rem); }
+.memory-search span { font-size: 0.75rem; color: var(--ink-muted); }
+.memory-search input { width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 0.68rem 0.9rem; background: rgba(255,255,255,0.72); color: var(--ink); }
 .memory-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: .75rem; border: 1px solid var(--product-line); border-radius: 18px; background: rgba(255,255,255,.42); }
 .memory-filters { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .memory-filters button, .memory-card-actions button { border: 1px solid var(--product-line); border-radius: 999px; background: rgba(255,255,255,.72); color: var(--product-muted); font: inherit; font-size: .68rem; cursor: pointer; }
@@ -326,7 +329,7 @@
 .conversation-preferences-card select { background: white; color: inherit; border: 1px solid #eaded8; border-radius: .8rem; padding: .75rem; }
 
 .backup-file { position: relative; overflow: hidden; cursor: pointer; }
-.backup-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.backup-file input { display: none; }
 .backup-file:focus-within { outline: 2px solid currentColor; }
 .memory-card .speak { align-self: start; display: inline-flex; gap: .5rem; align-items: center; color: #754655; background: #f4e9e7; border: 0; border-radius: 2rem; padding: .65rem 1rem; cursor: pointer; }
 .memory-card .speak svg { width: 1.1rem; height: 1.1rem; }

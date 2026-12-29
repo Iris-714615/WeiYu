@@ -256,6 +256,7 @@ function MemoriesPage({ lang }: { lang: Lang }) {
   const [filter, setFilter] = useState<Person | 'all'>('all')
   const [lettersOnly, setLettersOnly] = useState(false)
   const [showHidden, setShowHidden] = useState(false)
+  const [query, setQuery] = useState('')
   useEffect(() => {
     const refresh = () => setRevision((value) => value + 1)
     window.addEventListener('storage', refresh)
@@ -263,7 +264,13 @@ function MemoriesPage({ lang }: { lang: Lang }) {
     window.addEventListener('focus', refresh)
     return () => { window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh) }
   }, [])
-  const memories = ids.flatMap((id) => readEntries(lang, id).map((entry) => ({ ...entry, id: `${id}-${entry.id}`, sourceId: entry.id, person: persona(lang, id), personId: id }))).filter((entry) => (showHidden || !entry.muted) && (filter === 'all' || entry.personId === filter)).sort((a, b) => b.date.localeCompare(a.date))
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  const memories = ids.flatMap((id) => readEntries(lang, id).map((entry) => ({ ...entry, id: `${id}-${entry.id}`, sourceId: entry.id, person: persona(lang, id), personId: id }))).filter((entry) => {
+    const matchesPerson = filter === 'all' || entry.personId === filter
+    const matchesVisibility = showHidden || !entry.muted
+    const matchesQuery = !normalizedQuery || entry.text.toLocaleLowerCase().includes(normalizedQuery)
+    return matchesPerson && matchesVisibility && matchesQuery
+  }).sort((a, b) => b.date.localeCompare(a.date))
   const displayed = lettersOnly ? memories.filter(entry => entry.kind === 'letter') : memories
   const visible = memories.filter((entry) => !entry.muted)
   const facts = visible.filter((entry) => entry.kind === 'fact')
@@ -289,6 +296,8 @@ function MemoriesPage({ lang }: { lang: Lang }) {
     remove: lang === 'ja' ? '削除' : lang === 'ko' ? '삭제' : lang === 'en' ? 'Delete' : '删除',
     hiddenTag: lang === 'ja' ? '非表示' : lang === 'ko' ? '숨김' : lang === 'en' ? 'Hidden' : '已隐藏',
     confirm: lang === 'ja' ? 'この思い出を削除しますか？' : lang === 'ko' ? '이 기억을 삭제할까요?' : lang === 'en' ? 'Delete this memory?' : '要删除这条记忆吗？',
+    search: lang === 'ja' ? '思い出を検索' : lang === 'ko' ? '기억 검색' : lang === 'en' ? 'Search memories' : '搜索回忆',
+    searchPlaceholder: lang === 'ja' ? '言葉や約束を探す' : lang === 'ko' ? '단어나 약속을 찾아요' : lang === 'en' ? 'Find a word or promise' : '查找一句话或约定',
   }
   function updateMemory(personId: Person, sourceId: string, action: 'hide' | 'restore' | 'delete') {
     migrateRelationship(personId)
@@ -306,7 +315,7 @@ function MemoriesPage({ lang }: { lang: Lang }) {
     trackProductEvent(action === 'delete' ? 'memory_deleted' : action === 'hide' ? 'memory_hidden' : 'memory_restored', { person: personId, kind: 'memory' })
     setRevision((value) => value + 1)
   }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><BookHeart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="memory-toolbar"><fieldset className="memory-filters" aria-label={lang === 'en' ? 'Filter memories' : lang === 'ja' ? '思い出を絞り込む' : lang === 'ko' ? '기억 필터' : '筛选记忆'}><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>{labels.all}</button>{ids.map((id) => <button type="button" key={id} className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)}>{persona(lang, id).name}</button>)}</fieldset><label className="memory-hidden-toggle"><input type="checkbox" checked={lettersOnly} onChange={event => setLettersOnly(event.target.checked)} />{t.letters}</label><label className="memory-hidden-toggle"><input type="checkbox" checked={showHidden} onChange={(event) => setShowHidden(event.target.checked)} />{labels.hidden}</label></div>{conflicts.map(group => <section className="memory-conflict-banner" key={`${group.personId}-${group.phrase}`}>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><BookHeart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="memory-toolbar"><label className="memory-search"><span>{labels.search}</span><input type="search" value={query} placeholder={labels.searchPlaceholder} onChange={(event) => setQuery(event.target.value)} /></label><fieldset className="memory-filters" aria-label={lang === 'en' ? 'Filter memories' : lang === 'ja' ? '思い出を絞り込む' : lang === 'ko' ? '기억 필터' : '筛选记忆'}><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>{labels.all}</button>{ids.map((id) => <button type="button" key={id} className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)}>{persona(lang, id).name}</button>)}</fieldset><label className="memory-hidden-toggle"><input type="checkbox" checked={lettersOnly} onChange={event => setLettersOnly(event.target.checked)} />{t.letters}</label><label className="memory-hidden-toggle"><input type="checkbox" checked={showHidden} onChange={(event) => setShowHidden(event.target.checked)} />{labels.hidden}</label></div>{conflicts.map(group => <section className="memory-conflict-banner" key={`${group.personId}-${group.phrase}`}>
     <strong>{persona(lang, group.personId).name} · {{ja:'覚えておく内容を選んでください', ko:'기억할 내용을 골라 주세요', zh:'选一条保留在对话中', en:'Choose what to remember'}[lang]}</strong>
     <p>{{ja:'ほかの記録は非表示になります。後から戻せます。',ko:'나머지는 숨겨 두고 나중에 복원할 수 있어요.', zh:'其他记录将隐藏，随时可以恢复。',en:'Other versions will be hidden. You can restore them later.'}[lang]}</p>
     {group.entries.map(entry => <button type="button" className="button-quiet" key={entry.id} onClick={() => resolveConflict(group, entry.id)}>{entry.text}</button>)}
