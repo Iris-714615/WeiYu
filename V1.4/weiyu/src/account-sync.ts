@@ -91,9 +91,11 @@ export async function syncAccountSnapshot(): Promise<'disabled' | 'signed_out' |
   if (!Object.keys(snapshot.data).length) return 'empty'
   const baseline = readBaseline()
   if (baseline?.revision === remote.revision && baseline.checksum === snapshot.checksum) return 'unchanged'
+  if (!baseline && remote.snapshot) return 'conflict'
   if (baseline && (remote.revision !== baseline.revision || remote.snapshot?.checksum !== baseline.checksum)) return 'conflict'
   await uploadAccountSync(remote.revision, snapshot)
   return 'uploaded'
 }
+
 
 

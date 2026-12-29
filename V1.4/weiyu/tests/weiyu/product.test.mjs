@@ -142,6 +142,8 @@ test('account sync is opt-in, uploads once, and blocks stale overwrite', async (
     setAccountSyncEnabled(true)
     assert.equal(await syncAccountSnapshot(), 'uploaded')
     assert.equal(await syncAccountSnapshot(), 'unchanged')
+    localStorage.removeItem('weiyu.account-sync.baseline.v1')
+    assert.equal(await syncAccountSnapshot(), 'conflict')
     remote = { ...remote, revision: remote.revision + 1, snapshot: { ...remote.snapshot, checksum: 'f'.repeat(64) } }
     data.set('weiyu.person', 'seo')
     assert.equal(await syncAccountSnapshot(), 'conflict')
@@ -248,6 +250,7 @@ test('the real reply path uses personal settings and repairs a mixed-language dr
   assert.doesNotMatch(result,/那种/)
   assert.ok(calls.length >= 2)
 })
+
 
 
 
