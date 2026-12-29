@@ -61,6 +61,15 @@ export async function uploadAccountSync(expectedRevision = 0, snapshot?: SyncSna
   return result
 }
 
+export async function deleteAccountSync() {
+  await readJson<{ deleted: boolean }>(await fetch('/api/commerce/weiyu/snapshot', {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+  }))
+  localStorage.removeItem(accountSyncBaselineKey)
+}
+
 export async function restoreAccountSync(): Promise<{ snapshot: SyncSnapshot; revision: number } | null> {
   const remote = await readAccountSync()
   if (!remote?.snapshot) return null
@@ -86,4 +95,5 @@ export async function syncAccountSnapshot(): Promise<'disabled' | 'signed_out' |
   await uploadAccountSync(remote.revision, snapshot)
   return 'uploaded'
 }
+
 

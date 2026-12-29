@@ -8,7 +8,7 @@ import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
-import { accountSyncEnabled, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
+import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 
 const data = new Map()
 const storage = {
@@ -101,6 +101,20 @@ test('commerce membership refresh unlocks paid limits without trusting local pre
   } finally {
     globalThis.fetch = async () => Response.json({ signedIn: false })
     await refreshMembershipFromCommerce()
+    globalThis.fetch = previousFetch
+  }
+})
+test('account sync deletion calls the account-scoped delete endpoint', async () => {
+  const previousFetch = globalThis.fetch
+  let method = ''
+  globalThis.fetch = async (_input, init) => {
+    method = init?.method ?? 'GET'
+    return Response.json({ deleted: true })
+  }
+  try {
+    await deleteAccountSync()
+    assert.equal(method, 'DELETE')
+  } finally {
     globalThis.fetch = previousFetch
   }
 })
@@ -234,6 +248,9 @@ test('the real reply path uses personal settings and repairs a mixed-language dr
   assert.doesNotMatch(result,/那种/)
   assert.ok(calls.length >= 2)
 })
+
+
+
 
 
 

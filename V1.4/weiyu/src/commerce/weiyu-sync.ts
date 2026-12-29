@@ -69,3 +69,9 @@ export async function writeWeiYuSnapshot(db: Database, context: AccountContext, 
   if (result.meta.changes !== 1) throw new CommerceError('sync_conflict', 409)
   return { snapshot, revision, updated }
 }
+
+export async function deleteWeiYuSnapshot(db: Database, context: AccountContext) {
+  await sql(db, 'DELETE FROM starter_weiyu_snapshots WHERE account_id = ?', context.accountId).run()
+  return { deleted: true }
+}
+

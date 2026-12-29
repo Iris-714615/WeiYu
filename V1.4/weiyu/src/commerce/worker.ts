@@ -34,7 +34,7 @@ import { readSettings, revokeSession, savePreferences } from './settings.ts'
 import { appendUserSupportMessage, createSupportTicket, getUserSupportTicket, listUserSupportTickets } from './support.ts'
 import { readTask } from './tasks.ts'
 import { turnstilePublicSiteKey, verifyTurnstileToken, type TurnstileEnv } from '../turnstile.ts'
-import { readWeiYuSnapshot, writeWeiYuSnapshot } from './weiyu-sync.ts'
+import { deleteWeiYuSnapshot, readWeiYuSnapshot, writeWeiYuSnapshot } from './weiyu-sync.ts'
 
 declare const __OFFICIAL_DEMO__: boolean
 
@@ -201,7 +201,7 @@ export async function commerce(
       )
     }
 
-    if (!['GET', 'POST', 'DELETE'].includes(method) || (method === 'DELETE' && action !== 'profile/avatar')) {
+    if (!['GET', 'POST', 'DELETE'].includes(method) || (method === 'DELETE' && !['profile/avatar', 'weiyu/snapshot'].includes(action))) {
       return json({ error: 'method_not_allowed' }, 405)
     }
     if (env.OFFICIAL_DEMO === 'true' || env.MEDIA_OWNER_MODE === 'true' ||
@@ -558,6 +558,10 @@ export async function commerce(
       await enforceRateLimit(db, env, request, RATE_LIMITS.accountMutation, context.accountId)
       return json(await writeWeiYuSnapshot(db, context, await syncBody(request)))
     }
+    if (action === 'weiyu/snapshot' && method === 'DELETE') {
+      await enforceRateLimit(db, env, request, RATE_LIMITS.accountMutation, context.accountId)
+      return json(await deleteWeiYuSnapshot(db, context))
+    }
     if (action === 'entitlements' && method === 'GET') return json(await entitlements(db, context))
     if (action.startsWith('tasks/') && method === 'GET') {
       const task = await readTask(db, context, action.slice('tasks/'.length))
@@ -734,3 +738,5 @@ export async function commerce(
     return json({ error: 'commerce_retry' }, 503)
   }
 }
+
+

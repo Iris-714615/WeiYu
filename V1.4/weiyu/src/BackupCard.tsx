@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Cloud, Download, Upload } from 'lucide-react'
 import { createSyncSnapshot, maxBackupBytes, restoreSyncSnapshot, validateSyncSnapshot, type SyncSnapshot } from './sync'
-import { accountSyncEnabled, readAccountSync, restoreAccountSync, setAccountSyncEnabled, uploadAccountSync } from './account-sync'
+import { accountSyncEnabled, deleteAccountSync, readAccountSync, restoreAccountSync, setAccountSyncEnabled, uploadAccountSync } from './account-sync'
 import { trackProductEvent } from './product-data'
 import type { Lang } from './words'
 
@@ -21,10 +21,10 @@ export function BackupCard({ lang }: { lang: Lang }) {
   const [cloudReady, setCloudReady] = useState(false)
   const [autoSync, setAutoSync] = useState(() => accountSyncEnabled())
   const cloud = {
-    ja: { title: 'アカウント同期', detail: 'ログイン中のアカウントに保存して、別の端末から続けられます。', upload: 'アカウントに保存', restore: 'アカウントから復元', auto: 'このアカウントに自動保存する', autoDetail: 'オンにすると、画面を戻した時と数分ごとに新しい記録を保存します。', uploadDone: '自動保存をオンにしました。', titleManual: '手動で保存', empty: 'アカウントに保存された記録はありません。', done: 'アカウントに保存しました。', restored: 'アカウントから復元しました。', unavailable: 'ログインするとアカウント同期を使えます。', conflict: '別の端末で更新されています。もう一度読み込んでから保存してください。' },
-    ko: { title: '계정 동기화', detail: '로그인한 계정에 저장하고 다른 기기에서 이어서 사용할 수 있어요.', upload: '계정에 저장', restore: '계정에서 복원', auto: '이 계정에 자동 저장하기', autoDetail: '켜면 화면에 돌아왔을 때와 몇 분마다 새 기록을 저장해요.', uploadDone: '자동 저장을 켰어요.', titleManual: '수동으로 저장', empty: '계정에 저장된 기록이 없어요.', done: '계정에 저장했어요.', restored: '계정에서 복원했어요.', unavailable: '로그인하면 계정 동기화를 사용할 수 있어요.', conflict: '다른 기기에서 변경됐어요. 다시 읽은 후 저장해 주세요.' },
-    zh: { title: '账户同步', detail: '登录账户后保存，换设备也能继续使用。', upload: '保存到账户', restore: '从账户恢复', auto: '自动保存到这个账户', autoDetail: '打开后，回到页面和每隔几分钟会保存新的对话、回忆与关系记录。', uploadDone: '已打开自动保存。', titleManual: '手动保存', empty: '账户里还没有保存的记录。', done: '已经保存到账户。', restored: '已经从账户恢复。', unavailable: '登录后可以使用账户同步。', conflict: '其他设备已经更新过。请重新读取后再保存。' },
-    en: { title: 'Account sync', detail: 'Save to your signed-in account and continue on another device.', upload: 'Save to account', restore: 'Restore from account', auto: 'Save new memories to this account automatically', autoDetail: 'When enabled, new records are saved when you return and every few minutes.', uploadDone: 'Automatic saving is on.', titleManual: 'Save manually', empty: 'There is no saved account snapshot yet.', done: 'Saved to your account.', restored: 'Restored from your account.', unavailable: 'Sign in to use account sync.', conflict: 'Another device updated this snapshot. Read it again before saving.' },
+    ja: { title: 'アカウント同期', detail: 'ログイン中のアカウントに保存して、別の端末から続けられます。', upload: 'アカウントに保存', restore: 'アカウントから復元', auto: 'このアカウントに自動保存する', autoDetail: 'オンにすると、画面を戻した時と数分ごとに新しい記録を保存します。', delete: 'アカウントから保存データを削除', deleteConfirm: 'このアカウントに保存した未語の記録を削除します。続けますか？', deleted: 'アカウントの保存データを削除しました。', uploadDone: '自動保存をオンにしました。', titleManual: '手動で保存', empty: 'アカウントに保存された記録はありません。', done: 'アカウントに保存しました。', restored: 'アカウントから復元しました。', unavailable: 'ログインするとアカウント同期を使えます。', conflict: '別の端末で更新されています。もう一度読み込んでから保存してください。' },
+    ko: { title: '계정 동기화', detail: '로그인한 계정에 저장하고 다른 기기에서 이어서 사용할 수 있어요.', upload: '계정에 저장', restore: '계정에서 복원', auto: '이 계정에 자동 저장하기', autoDetail: '켜면 화면에 돌아왔을 때와 몇 분마다 새 기록을 저장해요.', delete: '계정에서 저장 데이터 삭제', deleteConfirm: '이 계정에 저장한 未語 기록을 삭제할까요?', deleted: '계정 저장 데이터를 삭제했어요.', uploadDone: '자동 저장을 켰어요.', titleManual: '수동으로 저장', empty: '계정에 저장된 기록이 없어요.', done: '계정에 저장했어요.', restored: '계정에서 복원했어요.', unavailable: '로그인하면 계정 동기화를 사용할 수 있어요.', conflict: '다른 기기에서 변경됐어요. 다시 읽은 후 저장해 주세요.' },
+    zh: { title: '账户同步', detail: '登录账户后保存，换设备也能继续使用。', upload: '保存到账户', restore: '从账户恢复', auto: '自动保存到这个账户', autoDetail: '打开后，回到页面和每隔几分钟会保存新的对话、回忆与关系记录。', delete: '删除账户里的保存数据', deleteConfirm: '要删除保存在这个账户里的未语记录吗？删除后可以重新同步。', deleted: '账户里的保存数据已删除。', uploadDone: '已打开自动保存。', titleManual: '手动保存', empty: '账户里还没有保存的记录。', done: '已经保存到账户。', restored: '已经从账户恢复。', unavailable: '登录后可以使用账户同步。', conflict: '其他设备已经更新过。请重新读取后再保存。' },
+    en: { title: 'Account sync', detail: 'Save to your signed-in account and continue on another device.', upload: 'Save to account', restore: 'Restore from account', auto: 'Save new memories to this account automatically', autoDetail: 'When enabled, new records are saved when you return and every few minutes.', delete: 'Delete saved data from this account', deleteConfirm: 'Delete WeiYu records saved to this account?', deleted: 'Saved account data was deleted.', uploadDone: 'Automatic saving is on.', titleManual: 'Save manually', empty: 'There is no saved account snapshot yet.', done: 'Saved to your account.', restored: 'Restored from your account.', unavailable: 'Sign in to use account sync.', conflict: 'Another device updated this snapshot. Read it again before saving.' },
   }[lang]
   useEffect(() => {
     let active = true
@@ -66,6 +66,14 @@ export function BackupCard({ lang }: { lang: Lang }) {
     setCloudRevision(result.revision)
     setMessage(cloud.done)
   }
+  async function removeCloud() {
+    if (!cloudReady || !window.confirm(cloud.deleteConfirm)) return
+    await deleteAccountSync()
+    setAccountSyncEnabled(false)
+    setAutoSync(false)
+    setCloudRevision(null)
+    setMessage(cloud.deleted)
+  }
   function toggleAutoSync(enabled: boolean) {
     setAccountSyncEnabled(enabled)
     setAutoSync(enabled)
@@ -97,6 +105,7 @@ export function BackupCard({ lang }: { lang: Lang }) {
       <span>{cloud.detail}</span>
       <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(uploadCloud)}>{cloud.upload}</button>
       <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(restoreCloud)}>{cloud.restore}</button>
+      <button type="button" className="button-danger" disabled={busy || !cloudReady} onClick={() => run(removeCloud)}>{cloud.delete}</button>
     </div>
     <label className="choice-row" style={{ marginTop: '0.75rem' }}>
       <input type="checkbox" checked={autoSync} disabled={!cloudReady || busy} onChange={event => toggleAutoSync(event.target.checked)} />
@@ -111,3 +120,4 @@ export function BackupCard({ lang }: { lang: Lang }) {
     {message && <p role="status">{message}</p>}
   </article>
 }
+
