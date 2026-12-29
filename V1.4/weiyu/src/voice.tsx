@@ -16,7 +16,8 @@ export function Voice(props: VoiceProps) {
 }
 function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = voiceMood(text) }: VoiceProps) {
   const t = copy[uiLang]
-  const { label: providerLabel, error: cloudError, checking, online, refresh } = useVoiceProvider(uiLang)
+  const { available, label: providerLabel, error: cloudError, unavailable, checking, online, refresh } = useVoiceProvider(uiLang)
+  const voiceReady = online && available[lang].includes(id)
   const [state, set] = useState<'off' | 'preparing' | 'on' | 'error'>('off')
   const cancel = useRef(() => {})
   useEffect(() => () => cancel.current(), [])
@@ -50,6 +51,11 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
     silence = cancel.current = stop
     set('preparing')
     const key = `${id}-${lang}`
+    if (!voiceReady) {
+      refresh()
+      set('off')
+      return
+    }
     if (!canTryVoice(key)) {
       fail()
       return
@@ -88,12 +94,12 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
       <button
         type="button"
         className="speak"
-        disabled={(checking && state !== 'on' && state !== 'preparing')}
-        onClick={online ? play : refresh}
-        aria-label={preview ? `${persona(lang, id).name} · ${label}` : label}
+        disabled={checking && state !== 'on' && state !== 'preparing'}
+        onClick={voiceReady ? play : refresh}
+        aria-label={preview ? `${persona(lang, id).name} · ${voiceReady ? label : unavailable}` : (voiceReady ? label : unavailable)}
       >
         {state === 'off' || state === 'error' ? <Volume2 /> : <Square />}
-        {online ? label : {ja:'再接続',ko:'다시 연결',zh:'重新连接',en:'Reconnect'}[uiLang]}
+        {voiceReady ? label : online ? unavailable : {ja:'再接続',ko:'다시 연결',zh:'重新连接',en:'Reconnect'}[uiLang]}
         {providerLabel && <small className="voiceProviderLabel">{providerLabel}</small>}
       </button>
       {state === 'error' && (

@@ -45,8 +45,8 @@ const copy = {
   zh: { title: '声音设置', cloud: '语音', offline: '语音服务暂未连接', ready: '可用角色声线', waiting: '检查中…', unavailable: '角色声线暂不可用', check: '重新检查', error: '语音播放失败，请稍后重试。', privacy: '播放语音时，朗读文本及角色、语气设置将发送至语音服务。' },
 }
 export function useVoiceProvider(lang: Lang) {
-  const { checking, online, refresh } = useContext(VoiceContext)
-  return { checking, online, refresh, label: '', error: online ? copy[lang].error : copy[lang].offline }
+  const { available, checking, online, refresh } = useContext(VoiceContext)
+  return { available, checking, online, refresh, label: '', unavailable: copy[lang].unavailable, error: online ? copy[lang].error : copy[lang].offline }
 }
 
 export function VoiceSettings({ lang }: { lang: Lang }) {
