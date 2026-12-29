@@ -325,6 +325,12 @@ export async function reply(
   }[lang]
   const last = recent.at(-1)?.content ?? ''
   const mood = feeling(last)
+  const socialUnseen = mood === 'unseen' && (
+    /誰にも.*(?:見せられなかった|見せられなくて|喜んでもらえなかった)/.test(last) ||
+    /(?:아무도|아무에게도).*(?:보여주지 못했|기뻐해 주지 않았|축하해 주지 않았)/.test(last) ||
+    /(?:没人|没能给任何人|没能给人).*(?:看|开心|高兴)/.test(last) ||
+    /(?:couldn['’]t show anyone|nobody was happy for me|no one saw)/i.test(last)
+  )
   const moodMismatch = (candidate: string) => {
     if (!['tired', 'disappointed', 'isolated', 'unseen'].includes(mood)) return false
     const cheerful = {
@@ -671,7 +677,7 @@ export async function reply(
       ko: { nagi: /알아|보고|조용히|품/, ren: /눈치|조용|시선|필요/, yul: /봐|알아|바람|조용/, seo: /시선|보고|방|제대로/ },
       zh: { nagi: /注意|看见|安静|抱/, ren: /注意|安静|房间|转/, yul: /看见|注意|愿|安静/, seo: /视线|看着|房间|朝你/ },
     }[lang][id]
-    if (mood === 'unseen' && effective === 0 && !unseenTexture.test(candidate)) return false
+    if (mood === 'unseen' && (effective === 0 || socialUnseen) && !unseenTexture.test(candidate)) return false
     if (mood === 'isolated' && effective === 0 && !isolatedTexture.test(candidate)) return false
     if (mood === 'crush' && effective === 0 && !crushTexture.test(candidate)) return false
     if (mood === 'crush' && !prefs?.friend && /我也喜欢你|好きだよ|좋아해요|I love you|両想い|우리 마음|definitely likes you/i.test(candidate)) return false

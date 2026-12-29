@@ -62,6 +62,10 @@ test('emotion detection keeps celebration-without-recognition in unseen', () => 
   assert.equal(feeling('新しい仕事が決まった。でも、誰にも喜んでもらえなかった。'), 'unseen')
   assert.equal(feeling('새 일을 해냈는데 아무도 기뻐해 주지 않았어요.'), 'unseen')
   assert.equal(feeling('I got the job, but nobody was happy for me.'), 'unseen')
+  assert.equal(feeling('今日は小さな鉢を作った。うれしいけど、誰にも見せられなかった。'), 'unseen')
+  assert.equal(feeling('오늘 작은 화분을 만들었는데 아무에게도 보여주지 못했어요.'), 'unseen')
+  assert.equal(feeling('I made a small planter, but I couldn’t show anyone.'), 'unseen')
+  assert.equal(feeling('我做了一个小花盆，却没能给任何人看。'), 'unseen')
 })
 test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '오, 뭔가 기대됐나 봐요. 들으면 듣고 싶어요.').flags.includes('awkward-korean'))
