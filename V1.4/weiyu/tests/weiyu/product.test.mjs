@@ -439,6 +439,20 @@ test('model outage keeps a grounded companion reply available', async t => {
   assert.match(result, /뒤처진|말이|다른/)
 })
 
+
+test('reply repairs stage-direction prose into a direct text message', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    calls.push(request.messages[0].content)
+    const content = request.messages[0].content.startsWith('审查聊天回复') ? 'N' : calls.length === 1 ? 'うなずいたような静けさが一段続いて、少し客席の照明を落とした。そうなんだね。' : '今日は少し静かにいたいんだね。'
+    return Response.json({ choices: [{ message: { content } }] })
+  })
+  const result = await reply([{ role: 'user', content: '今日は少し静かにいたい。' }], 'ja', 2, '', new AbortController().signal, [], false, 'nagi')
+  assert.equal(result, '今日は少し静かにいたいんだね。')
+  assert.ok(calls.length >= 2)
+})
+
 test('reply rejects third-person self references and repairs Japanese shape variants', async t => {
   t.mock.method(globalThis, 'fetch', async (_, options) => {
     const request = JSON.parse(options.body)

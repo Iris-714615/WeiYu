@@ -481,6 +481,12 @@ export async function reply(
       zh: '这是心动话题。保持成年人的克制和暧昧，不替她确认对方心意，也不催告白。',
     }[lang] : '',
     roleTexture,
+    {
+      ja: 'チャットの一通として自然に書く。舞台説明、カメラの描写、ナレーション、客席や照明のような場面転換は使わない。相手に直接返す。',
+      ko: '실제 메신저에서 보내는 한 통처럼 자연스럽게 써요. 장면 설명, 카메라나 조명 묘사, 내레이션처럼 들리는 문장은 쓰지 말고 상대에게 바로 답해요.',
+      en: 'Write like one real text message. Do not narrate a scene or mention cameras, lighting, a narrator, or an imagined setting. Reply directly to the person.',
+      zh: '写成真实聊天中的一条消息。不要写镜头、灯光、旁白、场景调度或小说式描写，直接对她说话。',
+    }[lang],
     languageQualityHint(lang, id),
     relationshipGuidance,
     mixed ? (lang === 'ja'
@@ -566,6 +572,16 @@ export async function reply(
     if (!wording && !voice && rhythm.initiative === 'listen' && /[?？]/.test(candidate)) return false
     if (!wording && !voice && rhythm.pace === 'quiet' && candidate.length > (lang === 'en' ? 120 : 55)) return false
     if (isRepetitive(recent, candidate)) return false
+    const stageDirection = {
+      ja: /客席|照明を落と|うなずいたような|カメラ|ナレーション|場面転換/,
+      ko: /장면 설명|카메라|조명|내레이션|장면 전환/,
+      zh: /镜头|灯光|旁白|场景调度|画面切换/,
+      en: /camera|lighting|narrator|scene direction|cut to|the room goes dark/i,
+    }[lang]
+    if (stageDirection.test(candidate)) return false
+    if ((lang === 'ja' || lang === 'ko') && candidate.length > 90) return false
+    if (lang === 'zh' && candidate.length > 100) return false
+    if (lang === 'en' && candidate.length > 180) return false
     if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|初回|溜め|抱えて|我慢|嬉し泣き|くらい嬉し|当然|泣く前|僕なら|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
     if (moodMismatch(candidate)) return false
