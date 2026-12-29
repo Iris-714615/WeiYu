@@ -22,6 +22,13 @@ export type ProductKind = 'landing' | 'discover' | 'relationship' | 'memories' |
 const languages: Lang[] = ['ja', 'ko', 'zh', 'en']
 const languageNames: Record<Lang, string> = { ja: '日本語', ko: '한국어', zh: '中文', en: 'English' }
 const originalLanguageLabel: Record<Lang, string> = { ja: '原文', ko: '원문', zh: '原文', en: 'Original' }
+function koreanWith(name: string) {
+  const last = name.trim().at(-1)
+  if (!last) return name + '와'
+  const code = last.charCodeAt(0)
+  const hasFinal = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
+  return name + (hasFinal ? '과' : '와')
+}
 const roleTraits: Record<Lang, Record<Person, string[]>> = {
   ja: {
     nagi: ['言葉が少なくても気まずくない', '夜の余白を守る', '静かな声の手紙'],
@@ -354,7 +361,7 @@ function DailyPage({ lang }: { lang: Lang }) {
     tomorrow: lang === 'ja' ? '明日、ここから続きを話せます。' : lang === 'ko' ? '내일 여기서 이어서 이야기할 수 있어요.' : lang === 'en' ? 'Tomorrow, we can start from this feeling.' : '明天可以从这份心情继续说。',
     saved: lang === 'ja' ? '今日の気持ちを受け取りました。' : lang === 'ko' ? '오늘의 마음을 잘 받아 두었어요.' : lang === 'en' ? 'I’ll keep this feeling close for tomorrow.' : '我已经替你把今天的心情留好了。',
   }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{lastMoodText}</strong><em>{labels.last}{lastMoodDate ? ` · ${lastMoodDate}` : ''}</em></span></div>{lastMemory && <div className="daily-return"><p className="product-eyebrow">{returnLabels.eyebrow}</p><p>{returnLabels.body}</p><blockquote>“{returnLabels.memory}”{lastMemorySource}</blockquote><a className="text-link" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<ArrowRight size={14} /></a></div>}<div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood.id} className={selectedMood === mood.id ? 'is-done' : ''} onClick={() => markDone(mood.id)}><span>0{index + 1}</span>{mood.label}{selectedMood === mood.id && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<MessageCircle size={17} /></a></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${koreanWith(activeProfile.name)}` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{lastMoodText}</strong><em>{labels.last}{lastMoodDate ? ` · ${lastMoodDate}` : ''}</em></span></div>{lastMemory && <div className="daily-return"><p className="product-eyebrow">{returnLabels.eyebrow}</p><p>{returnLabels.body}</p><blockquote>“{returnLabels.memory}”{lastMemorySource}</blockquote><a className="text-link" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<ArrowRight size={14} /></a></div>}<div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood.id} className={selectedMood === mood.id ? 'is-done' : ''} onClick={() => markDone(mood.id)}><span>0{index + 1}</span>{mood.label}{selectedMood === mood.id && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<MessageCircle size={17} /></a></div></section>
 }
 const onboardingNeeds: Record<Lang, { id: CompanionNeed; label: string; description: string }[]> = {
   ja: [
