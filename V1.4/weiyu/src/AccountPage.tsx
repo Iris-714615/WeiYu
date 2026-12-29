@@ -133,7 +133,7 @@ export function AccountPage({ lang }: { lang: Lang }) {
         <h2>{membershipPlanName(lang, plan)}</h2><p>{t.each}</p><strong>{t.prices[index]}</strong>
         <ul><li><Check size={15} />{t.all}</li><li><Check size={15} />{t.memory} · {capacity[plan].memories}</li><li><Check size={15} />{t.letter} · {capacity[plan].letters}</li></ul>
         {current ? <a className="button-primary" href={`/?view=chat&person=${person}&lang=${lang}`}>{t.current} · {t.chat}<ArrowRight size={15}/></a>
-          : <button type="button" className="button-quiet" onClick={() => update(() => {
+          : <button type="button" className="button-quiet" aria-label={plan === 'free' ? t.pause : expired ? t.states.expired : membership.status === 'free' ? t.checkout : label} onClick={() => update(() => {
             if (plan === 'free') {
               changePreview(plan, lang)
               return
@@ -142,7 +142,7 @@ export function AccountPage({ lang }: { lang: Lang }) {
             const returnTo = `/account/billing?lang=${encodeURIComponent(lang)}&sku=${encodeURIComponent(WEIYU_PLAN_SKUS[plan])}`
             window.location.assign(`/sign-in?lang=${encodeURIComponent(lang)}&returnTo=${encodeURIComponent(returnTo)}`)
           })} disabled={expired}>{plan === 'free' ? t.pause : expired ? t.states.expired : membership.status === 'free' ? t.checkout : label}</button>}
-        {plan !== 'free' && <button type="button" className="save-interest" aria-pressed={intent?.plan === plan} onClick={() => update(() => {
+        {plan !== 'free' && <button type="button" className="save-interest" aria-label={intent?.plan === plan ? `${t.saved} · ${t.remove}` : t.save} aria-pressed={intent?.plan === plan} onClick={() => update(() => {
           if (intent?.plan === plan) forgetCheckoutIntent()
           else createCheckoutIntent(plan, lang)
           trackProductEvent('plan_preference', { plan, saved: intent?.plan !== plan, language: lang })
