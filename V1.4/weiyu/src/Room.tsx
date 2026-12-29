@@ -19,6 +19,7 @@ import { words, reply, type Lang, type Line } from './words'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
+  bondPhaseText,
   preferences,
   trackingEnabled,
   conversationFacts,
@@ -39,7 +40,7 @@ import { Home, homeText, type HomeAction } from './Home'
 import { checkInReply, checkInText, clearCheckIn, makeCheckIn, promiseKey, readCheckIn, type CheckIn } from './check-in'
 import { Trial } from './Trial'
 import { loadConversation, saveConversation, clearConversation, conversationText, scenarios, type Conversation } from './continuation'
-import { trackProductEvent } from './product-data'
+import { readLatestDailyCheckin, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
 
@@ -77,7 +78,7 @@ function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
     '--peach': color[selected],
   } as CSSProperties
   useEffect(() => {
-    const saved = localStorage.getItem('weiyu.language')
+    const saved = localStorage.getItem('weiyu.language') || localStorage.getItem('weiyu.lang')
     const preferred = saved || navigator.language.slice(0, 2)
     setLang(preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
     const last = ids.find((id) => id === localStorage.getItem('weiyu.person'))
@@ -105,6 +106,7 @@ function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
         value={lang}
         onChange={(e) => {
           localStorage.setItem('weiyu.language', e.target.value)
+          localStorage.setItem('weiyu.lang', e.target.value)
           setLang(e.target.value as Lang)
         }}
       >
@@ -265,6 +267,16 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [since, setSince] = useState(0)
   const phase = tracking ? closeness(bond) : 0
   const bt = bondText[lang]
+  const dailyCheckin = readLatestDailyCheckin(lang, id)
+  const dailyMood = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
+  const dailyGreeting = dailyMood
+    ? {
+        en: `I kept your “${dailyMood}” close. We can take tonight at that pace.`,
+        ja: `「${dailyMood}」の気分、そっと受け取ってるよ。今夜はその速さでいよう。`,
+        ko: `“${dailyMood}”라는 마음, 조용히 받아 두었어요. 오늘은 그 속도로 함께해요.`,
+        zh: `你留下的“${dailyMood}”，我先替你放在这里。今晚就按这个速度来。`,
+      }[lang]
+    : ''
   const similar = !editing && panel === 'fact' ? matches(entries, draft, true)[0] : undefined
   function encounter(action: 'visit' | 'moment' | 'return', preferred = mode, date = today()) {
     if (trackingEnabled(bondKey)) setBond(meet(bondKey, action, preferred, date))
@@ -638,6 +650,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             phase,
             retry && lines.at(-1)?.role === 'assistant' ? lines.at(-1)?.content : '',
             settings,
+            dailyMood,
           ))
       if (!controller.signal.aborted) {
         setLines([...history, { role: 'assistant', content }])
@@ -683,7 +696,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     ko: '다음에 만나면 이 마음에서 이어서 시작해요.',
     zh: '下次回来，我们可以从这份心情接着说。',
   }[lang]
-  const phaseCopy = tracking ? `${a.phase[phase]} · ${bond.days.length} ${bt.days}` : bt.off
+  const phaseCopy = tracking ? `${bondPhaseText(lang, id, phase)} · ${bond.days.length} ${bt.days}` : bt.off
   if (!active) return null
   return (
     <>
@@ -721,14 +734,14 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 ? { en: 'I’m listening. Take your time.', ja: '今日は、ゆっくり聞くよ。', ko: '오늘은 천천히 들을게요.', zh: '今天我慢慢听。' }[
                     lang
                   ]
-                : phase
+                : dailyGreeting || (phase
                   ? greeting(lang, id, phase)
-                  : t.intro}
+                  : t.intro)}
             </p>
             {(entries.length > 0 || tracking) && (
               <button className="returning" onClick={() => setPanel('book')}>
                 <BookHeart />
-                {tracking && `${a.phase[phase]} · `}{a.book} {entries.length}
+                {tracking && `${bondPhaseText(lang, id, phase)} · `}{a.book} {entries.length}
               </button>
             )}
             {thread && !suppressRecall && (
@@ -943,7 +956,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
           <>
             <VoiceSettings lang={lang} />
             <p>
-              {t.name}{tracking && ` · ${a.phase[phase]}`}
+              {t.name}{tracking && ` · ${bondPhaseText(lang, id, phase)}`}
             </p>
             <details className="bond conversationArchive" open={!!savedConversation}>
               <summary>{ct.title}</summary>

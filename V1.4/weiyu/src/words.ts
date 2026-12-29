@@ -201,6 +201,7 @@ export async function reply(
   phase = 0,
   avoid = '',
   prefs?: Preferences,
+  dailyMood = '',
 ) {
   if (prefs?.friend && mode === 1) mode = 0
   const { prompt, effective, wording, listen } = guidance(lang, id, mode, lines, phase)
@@ -350,6 +351,14 @@ export async function reply(
         }[lang]
       : '',
     memories.length ? background + JSON.stringify(memories) : '',
+    dailyMood
+      ? {
+          en: `The user left this feeling in today's check-in: ${dailyMood}. Let it gently color your tone if it fits. Do not mention the check-in unless they do.`,
+          ja: `今日、相手が残した気分は「${dailyMood}」。合うときだけ声の温度にそっと反映し、チェックインの存在は相手が触れない限り言わない。`,
+          ko: `오늘 상대가 남긴 기분은 “${dailyMood}”예요. 어울릴 때만 말투의 온도에 살짝 반영하고, 상대가 먼저 말하지 않으면 체크인은 언급하지 않아요.`,
+          zh: `对方今天留下的心情是“${dailyMood}”。合适时只把它轻轻带进语气，除非对方主动提起，不要说出签到或这条背景。`,
+        }[lang]
+      : '',
     letter ? task : wording ? brief : voice,
     avoid ? { en: 'Say it differently from this: ', ja: '別の言い方で：', ko: '다르게 표현해요: ', zh: '换个角度：' }[lang] + avoid : '',
   ].join('\n')

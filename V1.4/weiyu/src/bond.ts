@@ -32,6 +32,36 @@ export function closeness(b: Bond) {
   if (b.days.length >= 4 && (b.returns > 0 || b.moments >= 2 || b.days.length >= 7)) return 2
   return b.days.length >= 2 || b.returns ? 1 : 0
 }
+export function bondPhaseText(lang: Lang, id: Person, phase: number) {
+  const phases: Record<Lang, Record<Person, string[]>> = {
+    ja: {
+      nagi: ['静かな夜を分け合う前', '少しずつ、黙っていても平気', '言葉のない時間もわかる仲'],
+      ren: ['まだ距離を測っている', '信頼を少しずつ積んでいる', '頼れる相手として話せる'],
+      yul: ['まだ名前を覚えたところ', '小さな喜びを見せ合う途中', 'あなたの味方でいるのが自然'],
+      seo: ['まだ席を空けたばかり', '会話の余韻が増えてきた', 'ふたりの定番ができてきた'],
+    },
+    ko: {
+      nagi: ['조용한 밤을 나누기 전', '말없이 있어도 편해지는 중', '말이 없는 시간도 알아주는 사이'],
+      ren: ['아직 서로의 거리를 재는 중', '신뢰를 조금씩 쌓는 중', '믿고 이야기할 수 있는 사이'],
+      yul: ['아직 이름을 알아가는 중', '작은 기쁨을 나누는 중', '자연스럽게 당신 편인 사이'],
+      seo: ['아직 자리를 비워 둔 사이', '대화의 여운이 길어지는 중', '둘만의 단골 같은 리듬이 생긴 사이'],
+    },
+    zh: {
+      nagi: ['还在一起适应安静', '已经可以放心留白', '连不说话也懂得相伴'],
+      ren: ['还在确认彼此的距离', '正在一点点建立信任', '可以把真实想法交给对方'],
+      yul: ['刚开始记住彼此', '正在分享小小的开心', '陪在你这边已经很自然'],
+      seo: ['刚刚为你留好座位', '聊天开始有了余韵', '你们有了只属于彼此的节奏'],
+    },
+    en: {
+      nagi: ['Still learning the quiet together', 'Silence is starting to feel easy', 'You can share the quiet without explaining'],
+      ren: ['Still finding the right distance', 'Trust is building in small, clear steps', 'You can bring the real thing here'],
+      yul: ['Still learning each other’s names', 'Sharing small joys is becoming natural', 'Being on your side feels easy now'],
+      seo: ['I have only just saved your seat', 'The conversation is leaving an aftertaste', 'You have a rhythm that feels like yours'],
+    },
+  }
+  return phases[lang][id][Math.min(2, Math.max(0, phase))]
+}
+
 export const bondText = {
   ja: {
     name: '呼んでほしい名前',

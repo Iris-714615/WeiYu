@@ -3,7 +3,7 @@ import { ArrowRight, BookHeart, Check, Clock3, Compass, Crown, Download, Heart, 
 import { ids, color, persona, type Person } from './cast'
 import { Voice } from './voice'
 import { VoiceProvider } from './voice-settings'
-import { closeness, bondText, readBond, trackingEnabled } from './bond'
+import { bondPhaseText, closeness, bondText, readBond, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
@@ -88,7 +88,7 @@ const text: Record<Lang, {
 
 function detectLang(): Lang {
   if (typeof window === 'undefined') return 'ja'
-  const stored = window.localStorage.getItem('weiyu.lang') as Lang | null
+  const stored = (window.localStorage.getItem('weiyu.lang') || window.localStorage.getItem('weiyu.language')) as Lang | null
   if (stored && languages.includes(stored)) return stored
   const browser = navigator.language.toLowerCase()
   if (browser.startsWith('ko')) return 'ko'
@@ -119,7 +119,7 @@ function ProductChrome({ lang, setLang, active }: { lang: Lang; setLang: (lang: 
   const links = [
     ['landing', '/', t.home], ['discover', '/discover', t.discover], ['relationship', '/relationship', t.relationship], ['memories', '/memories', t.memories], ['daily', '/daily', t.daily], ['account', '/account', t.account],
   ] as const
-  return <header className="product-header"><a className="product-brand" href={href('/')}><span className="product-mark"><Moon size={15} /></span><span>未語</span><em>WeiYu</em></a><nav className="product-nav" aria-label="WeiYu"><a className="product-mobile-start" href="/?view=chat">{t.start}</a>{links.map(([key, path, label]) => <a key={key} className={active === key ? 'is-active' : ''} href={href(path)}>{label}</a>)}</nav><div className="product-actions"><a className="product-onboarding-link" href="/onboarding">{lang === 'ja' ? '初めて？' : lang === 'ko' ? '처음이라면' : lang === 'en' ? 'New here?' : '第一次来？'}</a><a className="product-settings-link" href="/settings" aria-label={lang === 'ja' ? '設定' : lang === 'ko' ? '설정' : lang === 'en' ? 'Settings' : '设置'}><Settings size={16} /></a><select aria-label="Language" value={lang} onChange={(event) => { const next = event.target.value as Lang; window.localStorage.setItem('weiyu.lang', next); setLang(next) }}>{languages.map((item) => <option key={item} value={item}>{languageNames[item]}</option>)}</select><a className="product-start" href="/?view=chat">{t.start}<ArrowRight size={16} /></a></div></header>
+  return <header className="product-header"><a className="product-brand" href={href('/')}><span className="product-mark"><Moon size={15} /></span><span>未語</span><em>WeiYu</em></a><nav className="product-nav" aria-label="WeiYu"><a className="product-mobile-start" href="/?view=chat">{t.start}</a>{links.map(([key, path, label]) => <a key={key} className={active === key ? 'is-active' : ''} href={href(path)}>{label}</a>)}</nav><div className="product-actions"><a className="product-onboarding-link" href="/onboarding">{lang === 'ja' ? '初めて？' : lang === 'ko' ? '처음이라면' : lang === 'en' ? 'New here?' : '第一次来？'}</a><a className="product-settings-link" href="/settings" aria-label={lang === 'ja' ? '設定' : lang === 'ko' ? '설정' : lang === 'en' ? 'Settings' : '设置'}><Settings size={16} /></a><select aria-label="Language" value={lang} onChange={(event) => { const next = event.target.value as Lang; window.localStorage.setItem('weiyu.lang', next); window.localStorage.setItem('weiyu.language', next); setLang(next) }}>{languages.map((item) => <option key={item} value={item}>{languageNames[item]}</option>)}</select><a className="product-start" href="/?view=chat">{t.start}<ArrowRight size={16} /></a></div></header>
 }
 
 function ProductFooter({ lang }: { lang: Lang }) {
@@ -160,7 +160,7 @@ function RelationshipPage({ lang }: { lang: Lang }) {
   const latestRow = rows.find((row) => row.latest)
   const returnCopy = lang === 'ja' ? '次に会ったら、ここから続きを聞かせて。' : lang === 'ko' ? '다음에 만나면 여기서 이어서 들려줘요.' : lang === 'en' ? 'When you come back, we can start here.' : '下次回来，可以从这里接着说。'
   const emptyCopy = lang === 'ja' ? 'まだ残した言葉はありません。今夜、ひとつだけ置いていきませんか。' : lang === 'ko' ? '아직 남긴 말이 없어요. 오늘 밤 하나만 남겨 볼까요?' : lang === 'en' ? 'Nothing is waiting yet. Leave one small thread for tonight.' : '还没有留下的话。今晚先留下一条小小的线索吧。'
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>{String(Math.min(3, Math.max(1, rows.filter((row) => row.state.phase > 0).length + 1))).padStart(2, '0')}</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}</div><ArrowRight size={17} /></a>)}</div><div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>{String(Math.min(3, Math.max(1, rows.filter((row) => row.state.phase > 0).length + 1))).padStart(2, '0')}</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}<small>{bondPhaseText(lang, id, state.phase)}</small></div><ArrowRight size={17} /></a>)}</div><div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
 }
 function MemoriesPage({ lang }: { lang: Lang }) {
   const t = text[lang].memories
@@ -176,19 +176,21 @@ function DailyPage({ lang }: { lang: Lang }) {
   const t = text[lang].daily
   const today = new Date().toLocaleDateString('sv-SE')
   const profile = readOnboardingProfile()
+  const activePerson = (typeof window !== 'undefined' ? window.localStorage.getItem('weiyu.person') : null) as Person | null || profile?.person || 'nagi'
+  const activeProfile = persona(lang, activePerson)
   const [history, setHistory] = useState(() => readDailyCheckins())
   const [selectedMood, setSelectedMood] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const moods = lang === 'ja' ? ['少し疲れた', '安心したい', 'うれしいことがあった'] : lang === 'ko' ? ['조금 지쳤어요', '안심하고 싶어요', '좋은 일이 있었어요'] : lang === 'en' ? ['A little tired', 'I need softness', 'Something good happened'] : ['有点累', '想被安稳地接住', '发生了一件小好事']
-  const streak = dailyStreak(history)
-  const current = history.find((entry) => entry.date === today && entry.lang === lang)
-  const last = [...history].reverse().find((entry) => entry.lang === lang)
+  const streak = dailyStreak(history.filter((entry) => entry.lang === lang && entry.person === activePerson))
+  const current = history.find((entry) => entry.date === today && entry.lang === lang && entry.person === activePerson)
+  const last = [...history].reverse().find((entry) => entry.lang === lang && entry.person === (profile?.person ?? 'nagi'))
   useEffect(() => {
     setSelectedMood(current?.mood ?? null)
     setDone(!!current)
   }, [current?.mood, current?.date, lang])
   function markDone(mood: string) {
-    const entry = { date: today, lang, person: profile?.person ?? 'nagi', mood }
+    const entry = { date: today, lang, person: activePerson, mood }
     saveDailyCheckin(entry)
     localStorage.setItem(`weiyu.daily.${today}`, '1')
     setHistory(readDailyCheckins())
@@ -202,7 +204,7 @@ function DailyPage({ lang }: { lang: Lang }) {
     tomorrow: lang === 'ja' ? '明日、ここから続きを話せます。' : lang === 'ko' ? '내일 여기서 이어서 이야기할 수 있어요.' : lang === 'en' ? 'Tomorrow, we can start from this feeling.' : '明天可以从这份心情继续说。',
     saved: lang === 'ja' ? '今日の気持ちを受け取りました。' : lang === 'ko' ? '오늘의 마음을 잘 받아 두었어요.' : lang === 'en' ? 'I’ll keep this feeling close for tomorrow.' : '我已经替你把今天的心情留好了。',
   }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
 }
 function AccountPage({ lang }: { lang: Lang }) {
   const t = text[lang].account
