@@ -17,6 +17,7 @@ import {
 import { ids, labels, persona, color, voices, moments, type Person } from './cast'
 import { words, reply, type Lang, type Line } from './words'
 import { isRepetitive } from './reply-quality'
+import { buildReturnOpener } from './return-opener'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
@@ -741,9 +742,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setDraft('')
     setTopic('')
   }
-  const returnPrompt = lastUser.length > 0
-    ? lastUser.slice(0, 92) + (lastUser.length > 92 ? '…' : '')
-    : entries.find((entry) => entry.kind === 'fact' && !entry.muted)?.text ?? ''
+  const returnPrompt = buildReturnOpener(lang, id, lastUser, entries.find((entry) => entry.kind === 'fact' && !entry.muted)?.text ?? '', dailyMood, phase)
   const returnCopy = {
     en: 'Next time, we can start from this exact feeling.',
     ja: '次に会ったら、この気持ちの続きから始めよう。',
