@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { ids, labels, persona, color, voices, moments, type Person } from './cast'
 import { words, reply, type Lang, type Line } from './words'
+import { isRepetitive } from './reply-quality'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
@@ -681,7 +682,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         name && /私の呼び方|なんて呼んでくれる|何て呼ぶ|내 별명|뭐라고 부를|怎么称呼我|你叫我什么|\bwhat (?:do|would|should) you call me\b/i.test(value)
           ? { en: 'I call you ' + name + '.', ja: name + '、だよね。', ko: name + '! 그렇게 부를게요.', zh: '我叫你' + name + '呀。' }[lang]
           : ''
-      const content = danger
+      let content = danger
         ? t.crisis
         : boundaryReply(lang, id, value) ||
           callMe ||
@@ -701,6 +702,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             settings,
             dailyMood,
           ))
+      if (!danger && !controller.signal.aborted && isRepetitive(context, content)) {
+        const varied = await reply(context, lang, mode, '', AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]), facts, false, id, phase, content, { ...settings, quiet: true }, dailyMood)
+        if (varied && varied !== content) { content = varied; trackProductEvent('assistant_reply_varied', { language: lang, person: id }) }
+      }
       if (!controller.signal.aborted) {
         setLines([...history, { role: 'assistant', content }])
         if (!retry && !danger && tracking)
