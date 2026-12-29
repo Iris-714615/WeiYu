@@ -177,6 +177,13 @@
 .membership-preview ol { display: grid; gap: .55rem; margin: .2rem 0 .4rem; padding-left: 1.35rem; color: var(--product-ink); }
 .membership-preview li { padding-left: .25rem; }
 .membership-preview small { color: var(--product-muted); font-size: .72rem; }
+.benefit-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }
+.benefit-preview-card { border: 1px solid var(--product-line); border-radius: 1.1rem; background: rgba(255,255,255,.48); padding: 1rem; }
+.benefit-preview-meta { display: flex; align-items: center; gap: .4rem; color: var(--product-muted); font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; }
+.benefit-preview-meta svg { color: var(--product-accent); }
+.benefit-preview-card h3 { margin: .8rem 0 .35rem; font-size: 1rem; }
+.benefit-preview-card p { margin: 0; color: var(--product-ink); line-height: 1.65; font-size: .84rem; }
+.benefit-preview-card small { display: block; margin-top: .7rem; color: var(--product-muted); line-height: 1.55; }
 .account-note { display: flex; gap: .8rem; margin-top: 2rem; padding: 1rem; border: 1px solid var(--product-line); border-radius: 18px; color: var(--product-muted); }
 .account-note svg { flex: none; color: #92717d; }
 .account-note strong { color: var(--product-ink); font-size: .82rem; }
