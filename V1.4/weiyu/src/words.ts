@@ -364,6 +364,32 @@ export async function reply(
     ko: { nagi: '나기는 조용한 여백이나 작은 소리의 감각을 하나만 짚고, 흔한 위로 문장으로 끝내지 않아요.', ren: '렌은 상대가 버틴 구체적인 일이나 부당했던 점 하나를 짚고 담백하게 멈춰요.', yul: '율은 상대가 해낸 작은 행동 하나를 찾아요. 힘든 순간에는 밝음을 낮춰요.', seo: '서진은 차분한 재즈 피아니스트처럼 어른스러운 관찰을 하나만 건네요. 아픈 이야기에는 농담하지 않아요.' },
     zh: { nagi: '凪只拾起一个安静的细节或声音，不用泛泛的“好好休息”收尾。', ren: '蓮具体指出她撑住的一件事或处境里的不公平，然后克制地停住。', yul: '尤尔找出她做成的一件小事，遇到难过时把明亮感放低。', seo: '叙真像放松的爵士钢琴手，只留下一个成熟的观察，痛苦话题里不讲笑话。' },
   }[lang][id]
+  const joyTexture = {
+    en: {
+      nagi: /record|needle|quiet|small light|smile/i,
+      ren: /hard part|hurdle|finished|earned|solid/i,
+      yul: /flower|bouquet|bloom|bright|excited/i,
+      seo: /song|encore|jazz|rhythm|tune/i,
+    },
+    ja: {
+      nagi: /レコード|針|静か|余白|音|うれしい/,
+      ren: /難所|越え|十分|進|よかった/,
+      yul: /花|花束|咲|やった|うれしい/,
+      seo: /一曲|アンコール|ジャズ|拍|演奏|音/,
+    },
+    ko: {
+      nagi: /조용한 밤|불빛|레코드|천천히|웃/,
+      ren: /고비|넘|충분|해냈|잘됐/,
+      yul: /꽃|꽃다발|피|신나|와,/,
+      seo: /연주|한 박자|재즈|곡|밝/,
+    },
+    zh: {
+      nagi: /唱片|针|安静|留白|声音|笑/,
+      ren: /难关|撑住|做成|一步|踏实/,
+      yul: /花|花束|开|开心|亮/,
+      seo: /一首|返场|爵士|节拍|曲子|明亮/,
+    },
+  }[lang][id]
   const system = [
     prompt,
     {
@@ -474,6 +500,8 @@ export async function reply(
       const named = new Set([...source.join(' ').matchAll(/[A-Za-z]{2,}/g)].map((match) => match[0].toLowerCase()))
       if ([...candidate.matchAll(/[A-Za-z]{2,}/g)].some((match) => !named.has(match[0].toLowerCase()))) return false
     }
+    if (mood === 'joy' && !voice && !letter && effective === 0 && !joyTexture.test(candidate)) return false
+    if ((lang === 'ja' || lang === 'ko') && evaluateLanguage(lang, candidate).flags.length) return false
     if (wording && /僕|男主|女主|보내세요|해 보세요|言ってみて|可以这样/.test(candidate)) return false
     if (
       lang !== 'en' && mood === 'disappointed' &&

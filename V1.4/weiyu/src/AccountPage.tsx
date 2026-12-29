@@ -132,7 +132,7 @@ export function AccountPage({ lang }: { lang: Lang }) {
       return <article key={plan} className={`plan-card${current ? ' featured' : ''}`} data-plan={plan}>
         <h2>{membershipPlanName(lang, plan)}</h2><p>{t.each}</p><strong>{t.prices[index]}</strong>
         <ul><li><Check size={15} />{t.all}</li><li><Check size={15} />{t.memory} · {capacity[plan].memories}</li><li><Check size={15} />{t.letter} · {capacity[plan].letters}</li></ul>
-        {current ? <a className="button-primary" href={`/?view=chat&person=${person}`}>{t.current} · {t.chat}<ArrowRight size={15}/></a>
+        {current ? <a className="button-primary" href={`/?view=chat&person=${person}&lang=${lang}`}>{t.current} · {t.chat}<ArrowRight size={15}/></a>
           : <button type="button" className="button-quiet" onClick={() => update(() => {
             if (plan === 'free') {
               changePreview(plan, lang)
