@@ -106,6 +106,12 @@
 .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
 .detail-stats span { display: grid; gap: .3rem; padding: .7rem; background: rgba(247, 240, 235, .8); border-radius: 14px; color: var(--product-muted); font-size: .72rem; }
 .detail-stats strong { color: var(--product-ink); font-size: 1.6rem; }
+.character-growth p { margin: 0; color: var(--product-muted); font-size: .8rem; }
+.growth-steps { display: flex; flex-wrap: wrap; gap: .5rem; }
+.growth-steps span { display: inline-flex; align-items: center; gap: .3rem; padding: .48rem .65rem; border-radius: 999px; background: rgba(247, 240, 235, .8); color: var(--product-muted); font-size: .7rem; }
+.growth-steps .is-complete { color: #6f5661; }
+.growth-steps .is-complete svg { color: #a06f80; }
+.growth-steps .is-next { flex-basis: 100%; border-radius: 12px; background: rgba(216,195,185,.32); color: var(--product-ink); line-height: 1.4; }
 .relationship-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
 .relationship-summary > div { display: grid; gap: .35rem; min-height: 150px; padding: 1.25rem; border-radius: 24px; background: #302937; color: #fff; }
 .relationship-summary > div:nth-child(2) { background: #816b75; }
