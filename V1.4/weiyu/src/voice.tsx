@@ -6,6 +6,7 @@ import { copy, record } from './album'
 import { useVoiceProvider } from './voice-settings'
 import { voiceMood, cloudVoiceText, playbackTrim, type VoiceMood } from './voice-delivery'
 import { createVoiceDeliveryPlan } from './voice-delivery-plan'
+import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, recordVoiceSuccess } from './voice-resilience'
 
 const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字に変換中…', ko: '음성 변환 중…' }
 let silence = () => {}
@@ -45,14 +46,14 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
     silence = cancel.current = stop
     set('preparing')
     try {
+      if (!canTryVoice()) throw Error('voice-circuit-open')
       const delivery = createVoiceDeliveryPlan(text, lang, id, mood)
-      const r = await fetch('/api/voice', {
+      const r = await fetchVoiceWithRetry('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, lang, mood, ...delivery, text: cloudVoiceText(delivery.text, lang, id) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       })
-      if (!r.ok) throw Error()
       const blob = await r.blob()
       if (!live) return
       audio = new Audio(URL.createObjectURL(blob))
@@ -61,11 +62,13 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
       audio.onended = stop
       audio.onerror = fail
       await audio.play()
+      recordVoiceSuccess()
       if (live) {
         set('on')
         if (!preview) record(lang, id, 'listen')
       }
     } catch {
+      recordVoiceFailure()
       fail()
     }
   }
