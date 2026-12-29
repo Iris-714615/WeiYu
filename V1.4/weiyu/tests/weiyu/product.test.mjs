@@ -7,6 +7,7 @@ import { saveConversationPreferences, readConversationPreferences } from '../../
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction } from '../../src/reactions.ts'
+import { accountSyncEnabled, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 
 const data = new Map()
 const storage = {
@@ -86,6 +87,38 @@ test('restore rolls back a partial write on storage failure', async () => {
   }
   try { assert.equal(await restoreSyncSnapshot(snapshot), false) } finally { storage.setItem = write }
   assert.equal(data.get('weiyu.person'), 'nagi')
+})
+test('account sync is opt-in, uploads once, and blocks stale overwrite', async () => {
+  data.clear()
+  data.set('weiyu.person', 'ren')
+  data.set('weiyu.language', 'ja')
+  setAccountSyncEnabled(false)
+  assert.equal(accountSyncEnabled(), false)
+  assert.equal(await syncAccountSnapshot(), 'disabled')
+
+  let remote = { snapshot: null, revision: 0, updated: null }
+  const previousFetch = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    const url = String(input)
+    if (url.endsWith('/api/commerce/session')) return Response.json({ signedIn: true })
+    if (init?.method === 'POST') {
+      const body = JSON.parse(init.body)
+      remote = { snapshot: body.snapshot, revision: remote.revision + 1, updated: Date.now() }
+      return Response.json(remote)
+    }
+    return Response.json(remote)
+  }
+  try {
+    setAccountSyncEnabled(true)
+    assert.equal(await syncAccountSnapshot(), 'uploaded')
+    assert.equal(await syncAccountSnapshot(), 'unchanged')
+    remote = { ...remote, revision: remote.revision + 1, snapshot: { ...remote.snapshot, checksum: 'f'.repeat(64) } }
+    data.set('weiyu.person', 'seo')
+    assert.equal(await syncAccountSnapshot(), 'conflict')
+  } finally {
+    setAccountSyncEnabled(false)
+    globalThis.fetch = previousFetch
+  }
 })
 test('prior voice letters migrate language without restoring deleted content', () => {
   const letter = { ...note('おやすみ', 'kept'), kind: 'letter' }
