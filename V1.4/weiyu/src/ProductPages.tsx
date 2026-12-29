@@ -3,7 +3,7 @@ import { ArrowRight, BookHeart, Check, Clock3, Compass, Crown, Download, Heart, 
 import { ids, color, persona, type Person } from './cast'
 import { Voice } from './voice'
 import { VoiceProvider } from './voice-settings'
-import { bondNextText, bondPhaseText, closeness, bondText, preferences, readBond, trackingEnabled } from './bond'
+import { bondNextText, bondPhaseText, closeness, bondText, memoryKey, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
@@ -100,15 +100,18 @@ function detectLang(): Lang {
 function readEntries(lang: Lang, id: Person): Entry[] {
   if (typeof window === 'undefined') return []
   try {
-    const entries = JSON.parse(window.localStorage.getItem(`weiyu.album.${lang}.${id}`) ?? '[]')
+    migrateRelationship(id)
+    const entries = JSON.parse(window.localStorage.getItem(memoryKey(id)) ?? '[]')
     return Array.isArray(entries) ? entries.filter((entry): entry is Entry => entry && typeof entry.text === 'string' && (entry.kind === 'fact' || entry.kind === 'letter')) : []
   } catch { return [] }
 }
 
 function stats(lang: Lang, id: Person) {
-  const bond = readBond(`weiyu.bond.${lang}.${id}`)
+  migrateRelationship(id)
+  const key = relationshipKey(id)
+  const bond = readBond(key)
   const entries = readEntries(lang, id)
-  const tracked = typeof window !== 'undefined' && trackingEnabled(`weiyu.bond.${lang}.${id}`)
+  const tracked = typeof window !== 'undefined' && trackingEnabled(key)
   return { days: tracked ? bond.days.length : 0, phase: closeness(bond), facts: entries.filter((entry) => entry.kind === 'fact' && !entry.muted).length, letters: entries.filter((entry) => entry.kind === 'letter' && !entry.muted).length }
 }
 
@@ -165,13 +168,45 @@ function RelationshipPage({ lang }: { lang: Lang }) {
 function MemoriesPage({ lang }: { lang: Lang }) {
   const t = text[lang].memories
   const [revision, setRevision] = useState(0)
-  useEffect(() => { const refresh = () => setRevision((value) => value + 1); window.addEventListener('storage', refresh); window.addEventListener('focus', refresh); return () => { window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh) } }, [])
-  const memories = useMemo(() => ids.flatMap((id) => readEntries(lang, id).map((entry) => ({ ...entry, id: `${id}-${entry.id}`, person: persona(lang, id), personId: id }))).filter((entry) => !entry.muted).sort((a, b) => b.date.localeCompare(a.date)), [lang, revision])
-  const facts = memories.filter((entry) => entry.kind === 'fact')
-  const letters = memories.filter((entry) => entry.kind === 'letter')
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><BookHeart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="memory-tabs"><span><strong>{facts.length}</strong>{t.facts}</span><span><strong>{letters.length}</strong>{t.letters}</span></div>{memories.length === 0 ? <div className="empty-state"><BookHeart size={28} /><p>{t.empty}</p><a className="button-primary" href="/?view=chat">{text[lang].nav.start}<ArrowRight size={17} /></a></div> : <div className="memory-grid">{memories.map((entry) => <article className={`memory-card ${entry.kind}`} key={entry.id}><div className="memory-card-top"><span>{entry.kind === 'letter' ? <Moon size={15} /> : <LockKeyhole size={15} />}{entry.kind === 'letter' ? t.letters : t.facts}</span><time>{entry.date}</time></div><p>{entry.text}</p><a href={`/characters/${entry.personId}`}>{entry.person.name} · {t.open}<ArrowRight size={14} /></a></article>)}</div>}</section>
+  const [filter, setFilter] = useState<Person | 'all'>('all')
+  const [showHidden, setShowHidden] = useState(false)
+  useEffect(() => {
+    const refresh = () => setRevision((value) => value + 1)
+    window.addEventListener('storage', refresh)
+    window.addEventListener('focus', refresh)
+    return () => { window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh) }
+  }, [])
+  const memories = useMemo(() => ids.flatMap((id) => readEntries(lang, id).map((entry) => ({ ...entry, id: `${id}-${entry.id}`, sourceId: entry.id, person: persona(lang, id), personId: id }))).filter((entry) => (showHidden || !entry.muted) && (filter === 'all' || entry.personId === filter)).sort((a, b) => b.date.localeCompare(a.date)), [lang, revision, filter, showHidden])
+  const visible = memories.filter((entry) => !entry.muted)
+  const facts = visible.filter((entry) => entry.kind === 'fact')
+  const letters = visible.filter((entry) => entry.kind === 'letter')
+  const labels = {
+    all: lang === 'ja' ? 'すべて' : lang === 'ko' ? '전체' : lang === 'en' ? 'All' : '全部',
+    hidden: lang === 'ja' ? '非表示も見る' : lang === 'ko' ? '숨긴 기억 보기' : lang === 'en' ? 'Show hidden' : '显示已隐藏',
+    hide: lang === 'ja' ? 'しまう' : lang === 'ko' ? '숨기기' : lang === 'en' ? 'Hide' : '隐藏',
+    restore: lang === 'ja' ? '戻す' : lang === 'ko' ? '되돌리기' : lang === 'en' ? 'Restore' : '恢复',
+    remove: lang === 'ja' ? '削除' : lang === 'ko' ? '삭제' : lang === 'en' ? 'Delete' : '删除',
+    hiddenTag: lang === 'ja' ? '非表示' : lang === 'ko' ? '숨김' : lang === 'en' ? 'Hidden' : '已隐藏',
+    confirm: lang === 'ja' ? 'この思い出を削除しますか？' : lang === 'ko' ? '이 기억을 삭제할까요?' : lang === 'en' ? 'Delete this memory?' : '要删除这条记忆吗？',
+  }
+  function updateMemory(personId: Person, sourceId: string, action: 'hide' | 'restore' | 'delete') {
+    migrateRelationship(personId)
+    const key = memoryKey(personId)
+    let entries: Entry[] = []
+    try {
+      const value = JSON.parse(window.localStorage.getItem(key) ?? '[]')
+      entries = Array.isArray(value) ? value : []
+    } catch { entries = [] }
+    if (action === 'delete' && !window.confirm(labels.confirm)) return
+    const next = action === 'delete'
+      ? entries.filter((entry) => entry.id !== sourceId)
+      : entries.map((entry) => entry.id === sourceId ? { ...entry, muted: action === 'hide' } : entry)
+    window.localStorage.setItem(key, JSON.stringify(next))
+    trackProductEvent(action === 'delete' ? 'memory_deleted' : action === 'hide' ? 'memory_hidden' : 'memory_restored', { person: personId, kind: 'memory' })
+    setRevision((value) => value + 1)
+  }
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><BookHeart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="memory-toolbar"><div className="memory-filters" role="group" aria-label={lang === 'en' ? 'Filter memories' : lang === 'ja' ? '思い出を絞り込む' : lang === 'ko' ? '기억 필터' : '筛选记忆'}><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>{labels.all}</button>{ids.map((id) => <button type="button" key={id} className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)}>{persona(lang, id).name}</button>)}</div><label className="memory-hidden-toggle"><input type="checkbox" checked={showHidden} onChange={(event) => setShowHidden(event.target.checked)} />{labels.hidden}</label></div><div className="memory-tabs"><span><strong>{facts.length}</strong>{t.facts}</span><span><strong>{letters.length}</strong>{t.letters}</span><span><strong>{memories.filter((entry) => entry.muted).length}</strong>{labels.hiddenTag}</span></div>{memories.length === 0 ? <div className="empty-state"><BookHeart size={28} /><p>{t.empty}</p><a className="button-primary" href="/?view=chat">{text[lang].nav.start}<ArrowRight size={17} /></a></div> : <div className="memory-grid">{memories.map((entry) => <article className={`memory-card ${entry.kind}${entry.muted ? ' is-muted' : ''}`} key={entry.id}><div className="memory-card-top"><span>{entry.kind === 'letter' ? <Moon size={15} /> : <LockKeyhole size={15} />}{entry.kind === 'letter' ? t.letters : t.facts}{entry.muted && <em>{labels.hiddenTag}</em>}</span><time>{entry.date}</time></div><p>{entry.text}</p><div className="memory-card-footer"><a href={`/characters/${entry.personId}`}>{entry.person.name} · {t.open}<ArrowRight size={14} /></a><div className="memory-card-actions"><button type="button" onClick={() => updateMemory(entry.personId, entry.sourceId, entry.muted ? 'restore' : 'hide')}>{entry.muted ? labels.restore : labels.hide}</button><button type="button" onClick={() => updateMemory(entry.personId, entry.sourceId, 'delete')}>{labels.remove}</button></div></div></article>)}</div>}</section>
 }
-
 function DailyPage({ lang }: { lang: Lang }) {
   const t = text[lang].daily
   const today = new Date().toLocaleDateString('sv-SE')
@@ -185,6 +220,12 @@ function DailyPage({ lang }: { lang: Lang }) {
   const streak = dailyStreak(history.filter((entry) => entry.lang === lang && entry.person === activePerson))
   const current = history.find((entry) => entry.date === today && entry.lang === lang && entry.person === activePerson)
   const last = [...history].reverse().find((entry) => entry.lang === lang && entry.person === (profile?.person ?? 'nagi'))
+  const lastMemory = readEntries(lang, activePerson).find((entry) => entry.kind === 'fact' && !entry.muted)
+  const returnLabels = {
+    eyebrow: lang === 'ja' ? '前回の続き' : lang === 'ko' ? '지난 대화에서 이어서' : lang === 'en' ? 'Pick up where you left off' : '从上次的这里继续',
+    body: lang === 'ja' ? '前に残した言葉を、今夜の話の入口にできます。' : lang === 'ko' ? '지난번에 남긴 말을 오늘 밤 대화의 시작으로 삼을 수 있어요.' : lang === 'en' ? 'One saved detail can make tonight feel less like starting over.' : '一条你留下的话，就能让今晚不用从头开始。',
+    memory: lastMemory?.text ?? '',
+  }
   useEffect(() => {
     setSelectedMood(current?.mood ?? null)
     setDone(!!current)
@@ -204,7 +245,7 @@ function DailyPage({ lang }: { lang: Lang }) {
     tomorrow: lang === 'ja' ? '明日、ここから続きを話せます。' : lang === 'ko' ? '내일 여기서 이어서 이야기할 수 있어요.' : lang === 'en' ? 'Tomorrow, we can start from this feeling.' : '明天可以从这份心情继续说。',
     saved: lang === 'ja' ? '今日の気持ちを受け取りました。' : lang === 'ko' ? '오늘의 마음을 잘 받아 두었어요.' : lang === 'en' ? 'I’ll keep this feeling close for tomorrow.' : '我已经替你把今天的心情留好了。',
   }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div>{lastMemory && <div className="daily-return"><p className="product-eyebrow">{returnLabels.eyebrow}</p><p>{returnLabels.body}</p><blockquote>“{returnLabels.memory}”</blockquote><a className="text-link" href="/?view=chat">{t.chat}<ArrowRight size={14} /></a></div>}<div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
 }
 function AccountPage({ lang }: { lang: Lang }) {
   const t = text[lang].account
@@ -251,6 +292,15 @@ function AccountPage({ lang }: { lang: Lang }) {
     { id: 'premium', name: t.premium, price: lang === 'ja' ? '¥980 / 月' : lang === 'ko' ? '₩9,900 / 월' : lang === 'en' ? '$9.99 / mo' : '¥68 / 月', desc: lang === 'ja' ? 'ふたりの関係を深めたい人へ' : lang === 'ko' ? '더 깊은 관계를 만들고 싶다면' : lang === 'en' ? 'For a deeper relationship' : '适合想把关系走深的人', features: lang === 'en' ? ['Everything in Plus', 'Deeper memory', 'More relationship rituals'] : lang === 'ja' ? ['Plusのすべて', '深い記憶', '関係の儀式が増える'] : lang === 'ko' ? ['Plus의 모든 기능', '깊은 기억', '더 많은 관계 루틴'] : ['包含 Plus', '更深的长期记忆', '更多关系仪式'] },
   ]
   const selectedPlan = plans.find((plan) => plan.id === selected)
+  const currentProfile = readOnboardingProfile()
+  const arcDays = currentProfile ? Math.min(7, stats(lang, currentProfile.person).days) : 0
+  const arcCopy = lang === 'ja'
+    ? { eyebrow: '今の7日間', title: `${arcDays} / 7 夜を重ねています`, body: '無料の会話から始めて、戻った夜が関係の深さになります。', action: '今夜の続きへ' }
+    : lang === 'ko'
+      ? { eyebrow: '지금의 7일 여정', title: `${arcDays} / 7 밤을 함께했어요`, body: '무료 대화로 시작해도, 다시 돌아온 밤이 관계를 깊게 만들어요.', action: '오늘 밤 이어가기' }
+      : lang === 'en'
+        ? { eyebrow: 'Your seven-night path', title: `${arcDays} / 7 nights together`, body: 'Start free. The nights you return are what make the relationship feel personal.', action: 'Continue tonight' }
+        : { eyebrow: '你的 7 夜路径', title: `已经走过 ${arcDays} / 7 夜`, body: '先从免费聊天开始，每一次回来都会让关系更贴近你。', action: '继续今晚的陪伴' }
   const intentCopy = lang === 'ja'
     ? { eyebrow: '保存した希望', body: 'この端末では無料の機能をそのまま使えます。決済が始まったら、このプランから続けられます。', action: '今夜の相手に戻る' }
     : lang === 'ko'
@@ -258,7 +308,7 @@ function AccountPage({ lang }: { lang: Lang }) {
       : lang === 'en'
         ? { eyebrow: 'Saved preference', body: 'You can keep using the free experience now. When payments open, you can continue with this plan.', action: 'Return to tonight' }
         : { eyebrow: '已保存的选择', body: '现在仍可继续使用免费体验。支付正式开放后，可以从这个方案继续。', action: '回到今晚的陪伴' }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); trackProductEvent('plan_intent_selected', { plan: plan.id, language: lang }); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && selectedPlan && <><div className="saved-banner"><Check size={17} /> {t.saved} · {selectedPlan.name}</div><div className="plan-intent-card"><div><p className="product-eyebrow"><LockKeyhole size={14} /> {intentCopy.eyebrow}</p><strong>{selectedPlan.name}</strong><p>{intentCopy.body}</p></div><a className="button-quiet" href="/?view=chat">{intentCopy.action}<ArrowRight size={15} /></a></div></>}<div className="membership-preview"><p className="product-eyebrow"><Sparkles size={15} /> {valuePath.eyebrow}</p><h2>{valuePath.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h2><p>{valuePath.lead}</p><ol>{valuePath.steps.map((step) => <li key={step}>{step}</li>)}</ol><button type="button" className="button-primary" onClick={() => { window.localStorage.setItem('weiyu.plan.preview.v1', '1'); trackProductEvent('plan_preview_started', { plan: selected || 'plus', language: lang }); setPreviewReady(true) }}>{previewReady ? valuePath.ready : valuePath.cta}<ArrowRight size={16} /></button><small>{valuePath.foot}</small></div><div className="benefit-preview-grid">{benefits.map((benefit) => <article className="benefit-preview-card" key={benefit.title}><div className="benefit-preview-meta"><LockKeyhole size={15} /><span>{benefit.plan}</span></div><h3>{benefit.title}</h3><p>{benefit.body}</p><small>{benefit.detail}</small></article>)}</div><div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); trackProductEvent('plan_intent_selected', { plan: plan.id, language: lang }); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && selectedPlan && <><div className="saved-banner"><Check size={17} /> {t.saved} · {selectedPlan.name}</div><div className="plan-intent-card"><div><p className="product-eyebrow"><LockKeyhole size={14} /> {intentCopy.eyebrow}</p><strong>{selectedPlan.name}</strong><p>{intentCopy.body}</p></div><a className="button-quiet" href="/?view=chat">{intentCopy.action}<ArrowRight size={15} /></a></div></>}<div className="arc-progress-card"><div><p className="product-eyebrow"><Moon size={14} /> {arcCopy.eyebrow}</p><h2>{arcCopy.title}</h2><p>{arcCopy.body}</p></div><div className="arc-progress-track" aria-label={arcCopy.title}><span style={{ width: `${Math.max(4, (arcDays / 7) * 100)}%` }} /></div><a className="button-primary" href="/?view=chat">{arcCopy.action}<ArrowRight size={15} /></a></div><div className="membership-preview"><p className="product-eyebrow"><Sparkles size={15} /> {valuePath.eyebrow}</p><h2>{valuePath.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h2><p>{valuePath.lead}</p><ol>{valuePath.steps.map((step) => <li key={step}>{step}</li>)}</ol><button type="button" className="button-primary" onClick={() => { window.localStorage.setItem('weiyu.plan.preview.v1', '1'); trackProductEvent('plan_preview_started', { plan: selected || 'plus', language: lang }); setPreviewReady(true) }}>{previewReady ? valuePath.ready : valuePath.cta}<ArrowRight size={16} /></button><small>{valuePath.foot}</small></div><div className="benefit-preview-grid">{benefits.map((benefit) => <article className="benefit-preview-card" key={benefit.title}><div className="benefit-preview-meta"><LockKeyhole size={15} /><span>{benefit.plan}</span></div><h3>{benefit.title}</h3><p>{benefit.body}</p><small>{benefit.detail}</small></article>)}</div><div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
 }
 
 
@@ -314,7 +364,8 @@ function OnboardingPage({ lang }: { lang: Lang }) {
     window.localStorage.setItem('weiyu.person', selected)
     window.localStorage.setItem('weiyu.language', lang)
     window.localStorage.setItem('weiyu.lang', lang)
-    if (displayName.trim() || friendOnly || need === 'quiet') window.localStorage.setItem(`weiyu.bond.${lang}.${selected}.preferences`, JSON.stringify({ name: displayName.trim().slice(0, 18), quiet: need === 'quiet', friend: friendOnly }))
+    if (displayName.trim() || friendOnly || need === 'quiet') migrateRelationship(selected)
+    window.localStorage.setItem(preferenceKey(selected), JSON.stringify({ name: displayName.trim().slice(0, 18), quiet: need === 'quiet', friend: friendOnly }))
     window.location.href = '/?view=chat'
   }
   return <section className="product-section page-section onboarding-page"><div className="onboarding-wrap"><div className="page-heading"><p className="product-eyebrow"><Sparkles size={15} /> {copy.eyebrow}</p><h1>{copy.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p>{copy.lead}</p></div><div className="onboarding-progress" aria-label={`Step ${step + 1} of 4`}><span className={step >= 0 ? 'is-done' : ''} /><span className={step >= 1 ? 'is-done' : ''} /><span className={step >= 2 ? 'is-done' : ''} /><span className={step >= 3 ? 'is-done' : ''} /></div><div className="onboarding-card">{step === 0 && <div className="onboarding-step"><ShieldCheck size={34} /><h2>{copy.adult}</h2><p>{copy.adultHint}</p><label className="choice-row"><input type="checkbox" checked={adultConfirmed} onChange={(event) => setAdultConfirmed(event.target.checked)} />{copy.adult}</label><button className="button-primary" type="button" disabled={!adultConfirmed} onClick={() => { trackProductEvent('onboarding_age_confirmed'); setStep(1) }}>{copy.next}<ArrowRight size={16} /></button></div>}{step === 1 && <div className="onboarding-step"><Compass size={34} /><h2>{copy.choose}</h2><div className="need-grid">{needs.map((item) => <button type="button" key={item.id} className={need === item.id ? 'need-card is-selected' : 'need-card'} onClick={() => setNeed(item.id)}><strong>{item.label}</strong><span>{item.description}</span></button>)}</div><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(0)}>{copy.back}</button><button className="button-primary" type="button" onClick={() => { trackProductEvent('onboarding_need_selected', { need }); setStep(2) }}>{copy.next}<ArrowRight size={16} /></button></div></div>}{step === 2 && <div className="onboarding-step"><UserRound size={34} /><h2>{copy.name}</h2><p>{copy.nameHint}</p><input className="onboarding-input" maxLength={18} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder={lang === 'ja' ? '例：美咲' : lang === 'ko' ? '예: 지민' : lang === 'en' ? 'e.g. Mina' : '例如：小满'} /><label className="choice-row"><input type="checkbox" checked={voiceEnabled} onChange={(event) => setVoiceEnabled(event.target.checked)} />{copy.voice}</label><label className="choice-row"><input type="checkbox" checked={friendOnly} onChange={(event) => setFriendOnly(event.target.checked)} />{copy.friend}</label><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(1)}>{copy.back}</button><button className="button-primary" type="button" onClick={() => { trackProductEvent('onboarding_preferences_saved', { voiceEnabled, friendOnly }); setStep(3) }}>{copy.next}<ArrowRight size={16} /></button></div></div>}{step === 3 && <div className="onboarding-step onboarding-match"><p className="product-eyebrow">{copy.match}</p><div className="match-person"><img src={`/${selected}.png`} alt="" /><div><h2>{persona(lang, selected).name}</h2><p>{persona(lang, selected).bio}</p><span>{persona(lang, selected).style}</span></div></div><div className="match-reasons">{roleTraits[lang][selected].map((trait) => <span key={trait}><Check size={14} />{trait}</span>)}</div><p className="onboarding-privacy"><LockKeyhole size={15} />{copy.privacy}</p><div className="onboarding-actions"><button className="button-quiet" type="button" onClick={() => setStep(2)}>{copy.back}</button><button className="button-primary" type="button" onClick={finishOnboarding}>{copy.finish}<ArrowRight size={16} /></button></div></div>}</div></div></section>
@@ -336,7 +387,7 @@ function SettingsPage({ lang }: { lang: Lang }) {
       setFriendOnly(false)
       return
     }
-    setFriendOnly(preferences(`weiyu.bond.${profile.language}.${profile.person}.preferences`).friend)
+    setFriendOnly(preferences(preferenceKey(profile.person)).friend)
   }, [profile])
   const copy = lang === 'ja'
     ? { eyebrow: 'あなたの設定', title: '関係の記憶を、\nあなたの手元で。', lead: '呼び方、保存した会話、関係の成長を自分で管理できます。', profile: '今のプロフィール', need: '今夜の距離感', voice: '音声返信', on: 'オン', off: 'オフ', export: 'データを書き出す', clear: 'すべてのデータを消去', clearHint: '会話、思い出、関係の記録をこの端末から削除します。', saved: 'JSONファイルを作成しました', cleared: 'データを消去しました。最初から始められます。', start: '最初から始める', language: '保存言語', privacy: '相手ごとの記憶は分離され、設定からいつでも確認・削除できます。', distance: '関係の距離', friend: '友達の距離で話す', boundaryOn: '恋人のように押しつけず、友達の距離を保ちます。', boundaryOff: '今は相手のスタイルに合わせて話します。' }
@@ -356,7 +407,7 @@ function SettingsPage({ lang }: { lang: Lang }) {
   const clear = () => { if (!window.confirm(copy.clearHint)) return; trackProductEvent('data_cleared'); clearProductData(); setProfile(null); setStatus(copy.cleared) }
   const changeBoundary = (next: boolean) => {
     if (!profile) return
-    const key = `weiyu.bond.${profile.language}.${profile.person}.preferences`
+    const key = preferenceKey(profile.person)
     const current = preferences(key)
     window.localStorage.setItem(key, JSON.stringify({ ...current, friend: next }))
     setFriendOnly(next)

@@ -2,7 +2,7 @@ import { ArrowRight, BookHeart, CalendarDays, Mail, MessageCircle, Moon, UsersRo
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
 import { copy, type Entry } from './album'
 import { promiseKey, readCheckIn } from './check-in'
-import { bondText, closeness, readBond, trackingEnabled } from './bond'
+import { bondText, closeness, memoryKey, migrateRelationship, readBond, relationshipKey, trackingEnabled } from './bond'
 import { color, ids, persona, type Person } from './cast'
 import { loadConversation, conversationText } from './continuation'
 import { VoiceSettings } from './voice-settings'
@@ -18,12 +18,13 @@ export const homeText = {
 
 type Summary = { facts: number; letters: number; promise: 'none' | 'upcoming' | 'due'; phase: number; days: number; tracking: boolean }
 function summary(lang: Lang, id: Person): Summary {
-  const key = `weiyu.bond.${lang}.${id}`
+  migrateRelationship(id)
+  const key = relationshipKey(id)
   const bond = readBond(key)
   const tracking = trackingEnabled(key)
   const result: Summary = { facts: 0, letters: 0, promise: 'none', phase: tracking ? closeness(bond) : 0, days: tracking ? bond.days.length : 0, tracking }
   try {
-    const entries: Entry[] = JSON.parse(localStorage.getItem(`weiyu.album.${lang}.${id}`) ?? '[]')
+    const entries: Entry[] = JSON.parse(localStorage.getItem(memoryKey(id)) ?? '[]')
     if (Array.isArray(entries)) {
       result.facts = entries.filter((e) => e.kind === 'fact').length
       result.letters = entries.filter((e) => e.kind === 'letter').length

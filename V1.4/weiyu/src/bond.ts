@@ -4,6 +4,69 @@ import type { Person } from './cast'
 import { today } from './album'
 
 export type Bond = { days: string[]; moments: number; returns: number; lastMode: number }
+
+const supportedMemoryLanguages: Lang[] = ['ja', 'ko', 'zh', 'en']
+
+export function relationshipKey(id: Person) {
+  return `weiyu.relationship.${id}.v2`
+}
+
+export function memoryKey(id: Person) {
+  return `${relationshipKey(id)}.memories`
+}
+
+export function preferenceKey(id: Person) {
+  return `${relationshipKey(id)}.preferences`
+}
+
+function readJson(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+export function migrateRelationship(id: Person) {
+  if (typeof window === 'undefined' || localStorage.getItem(`${relationshipKey(id)}.migrated`)) return
+  const legacyBonds = supportedMemoryLanguages.map((lang) => readJson(`weiyu.bond.${lang}.${id}`)).filter(Boolean) as Partial<Bond>[]
+  const legacyPreferences = supportedMemoryLanguages.map((lang) => readJson(`weiyu.bond.${lang}.${id}.preferences`)).filter(Boolean) as Partial<Preferences>[]
+  const legacyEntries = supportedMemoryLanguages.flatMap((lang) => {
+    const value = readJson(`weiyu.album.${lang}.${id}`)
+    return Array.isArray(value) ? value : []
+  }) as Entry[]
+  const hasLegacyData = legacyBonds.length > 0 || legacyPreferences.length > 0 || legacyEntries.length > 0
+  if (!hasLegacyData) {
+    localStorage.setItem(`${relationshipKey(id)}.migrated`, '1')
+    return
+  }
+  const bond: Bond = {
+    days: [...new Set(legacyBonds.flatMap((value) => Array.isArray(value.days) ? value.days : []))].sort(),
+    moments: legacyBonds.reduce((sum, value) => sum + (typeof value.moments === 'number' ? value.moments : 0), 0),
+    returns: legacyBonds.reduce((sum, value) => sum + (typeof value.returns === 'number' ? value.returns : 0), 0),
+    lastMode: legacyBonds.at(-1)?.lastMode === 1 || legacyBonds.some((value) => value.lastMode === 1) ? 1 : 0,
+  }
+  const preferencesValue: Preferences = {
+    name: legacyPreferences.find((value) => typeof value.name === 'string' && value.name.trim())?.name?.slice(0, 18) ?? '',
+    friend: legacyPreferences.some((value) => value.friend === true),
+    quiet: legacyPreferences.some((value) => value.quiet === true),
+  }
+  const uniqueEntries = [...new Map(legacyEntries.filter((entry) => entry && (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string').map((entry) => [`${entry.kind}:${entry.text.trim()}`, entry])).values()]
+  localStorage.setItem(relationshipKey(id), JSON.stringify(bond))
+  localStorage.setItem(memoryKey(id), JSON.stringify(uniqueEntries))
+  if (preferencesValue.name || preferencesValue.friend || preferencesValue.quiet) localStorage.setItem(preferenceKey(id), JSON.stringify(preferencesValue))
+  const enabled = legacyBonds.length > 0 || supportedMemoryLanguages.some((lang) => localStorage.getItem(`weiyu.bond.${lang}.${id}.on`) === '1')
+  if (enabled) localStorage.setItem(`${relationshipKey(id)}.on`, '1')
+  if (supportedMemoryLanguages.some((lang) => localStorage.getItem(`weiyu.bond.${lang}.${id}.off`) === '1')) localStorage.setItem(`${relationshipKey(id)}.off`, '1')
+  supportedMemoryLanguages.forEach((lang) => {
+    localStorage.removeItem(`weiyu.bond.${lang}.${id}`)
+    localStorage.removeItem(`weiyu.bond.${lang}.${id}.on`)
+    localStorage.removeItem(`weiyu.bond.${lang}.${id}.off`)
+    localStorage.removeItem(`weiyu.bond.${lang}.${id}.preferences`)
+    localStorage.removeItem(`weiyu.album.${lang}.${id}`)
+  })
+  localStorage.setItem(`${relationshipKey(id)}.migrated`, '1')
+}
 export function readBond(key: string): Bond {
   const empty = { days: [], moments: 0, returns: 0, lastMode: 0 }
   try {

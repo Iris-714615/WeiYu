@@ -31,6 +31,10 @@ import {
   meet,
   closeness,
   bondText,
+  memoryKey,
+  migrateRelationship,
+  preferenceKey,
+  relationshipKey,
 } from './bond'
 import { Voice, Dictate } from './voice'
 import { voiceMood, type VoiceMood } from './voice-delivery'
@@ -255,17 +259,18 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     'note' | 'end' | 'due' | 'preview' | 'book' | 'fact' | 'letter' | 'trial' | ''
   >('')
   const a = copy[lang]
-  const albumKey = 'weiyu.album.' + lang + '.' + id
+  migrateRelationship(id)
+  const albumKey = memoryKey(id)
   const [entries, setEntries] = useState<Entry[]>([])
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState('')
   const [letter, setLetter] = useState('')
   const [writing, setWriting] = useState(false)
   const [letterError, setLetterError] = useState(false)
-  const bondKey = 'weiyu.bond.' + lang + '.' + id
+  const bondKey = relationshipKey(id)
   const [bond, setBond] = useState({ days: [] as string[], moments: 0, returns: 0, lastMode: 0 })
   const [tracking, setTracking] = useState(false)
-  const prefKey = bondKey + '.preferences'
+  const prefKey = preferenceKey(id)
   const [prefs, setPrefs] = useState({ name: '', quiet: false, friend: false })
   const [friendOnly, setFriendOnly] = useState(false)
   const [quiet, setQuiet] = useState(false)
