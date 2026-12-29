@@ -1,0 +1,8 @@
+import type { MembershipPlan } from './membership'
+
+export type SubscriptionLifecycle = { plan: MembershipPlan; state: 'inactive' | 'trialing' | 'active' | 'cancelled' | 'past_due'; renewsAt: string | null; cancelAtPeriodEnd: boolean }
+const key = 'weiyu.subscription-lifecycle.v1'
+export function readSubscriptionLifecycle(): SubscriptionLifecycle { if (typeof window === 'undefined') return { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false }; try { const value = JSON.parse(localStorage.getItem(key) ?? 'null'); return value && typeof value.state === 'string' ? value as SubscriptionLifecycle : { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false } } catch { return { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false } } }
+export function startLifecycle(plan: Exclude<MembershipPlan, 'free'>, trial = true) { const next: SubscriptionLifecycle = { plan, state: trial ? 'trialing' : 'active', renewsAt: new Date(Date.now() + 7 * 86400000).toISOString(), cancelAtPeriodEnd: false }; localStorage.setItem(key, JSON.stringify(next)); return next }
+export function cancelLifecycle() { const current = readSubscriptionLifecycle(); const next = { ...current, state: 'cancelled' as const, cancelAtPeriodEnd: true }; localStorage.setItem(key, JSON.stringify(next)); return next }
+export function resumeLifecycle() { const current = readSubscriptionLifecycle(); const next = { ...current, state: current.plan === 'free' ? 'inactive' as const : 'active' as const, cancelAtPeriodEnd: false }; localStorage.setItem(key, JSON.stringify(next)); return next }

@@ -15,6 +15,7 @@ import { preferencePrompt, readConversationPreferences, saveConversationPreferen
 import { evaluateLanguage, languageQualityHint } from './language-quality'
 import { entitlementCopy, resolveEntitlements } from './entitlements'
 import { checkoutLabel, createCheckoutIntent, readCheckoutIntent } from './billing'
+import { cancelLifecycle, readSubscriptionLifecycle, resumeLifecycle, startLifecycle, type SubscriptionLifecycle } from './subscription-lifecycle'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
 import { daysRemaining, membershipFeatureLabels, membershipPlanName, membershipStatusLabel, readMembership, startMembershipPreview, type MembershipPlan, type MembershipState } from './membership'
 
@@ -309,11 +310,14 @@ function AccountPage({ lang }: { lang: Lang }) {
   const [previewReady, setPreviewReady] = useState(false)
   const [membership, setMembership] = useState<MembershipState>({ plan: 'free', status: 'free', startedAt: null, expiresAt: null })
   const [checkoutIntent, setCheckoutIntent] = useState(readCheckoutIntent())
+  const [lifecycle, setLifecycle] = useState<SubscriptionLifecycle>(readSubscriptionLifecycle())
   useEffect(() => {
     setSelected(window.localStorage.getItem('weiyu.plan.intent'))
     setPreviewReady(window.localStorage.getItem('weiyu.plan.preview.v1') === '1')
     setMembership(readMembership())
+    setLifecycle(cancelLifecycle())
     setCheckoutIntent(readCheckoutIntent())
+    setLifecycle(readSubscriptionLifecycle())
     trackProductEvent('account_viewed', { language: lang })
   }, [lang])
   const valuePath = lang === 'ja'
@@ -368,6 +372,7 @@ function AccountPage({ lang }: { lang: Lang }) {
     if (plan === 'free') return
     const next = startMembershipPreview(plan)
     setMembership(next)
+    setLifecycle(startLifecycle(plan, true))
     setPreviewReady(true)
     window.localStorage.setItem('weiyu.plan.preview.v1', '1')
     window.localStorage.setItem('weiyu.plan.intent', plan)
@@ -376,7 +381,9 @@ function AccountPage({ lang }: { lang: Lang }) {
   const resetPreview = () => {
     window.localStorage.removeItem('weiyu.membership.v1')
     setMembership(readMembership())
+    setLifecycle(cancelLifecycle())
     setCheckoutIntent(readCheckoutIntent())
+    setLifecycle(readSubscriptionLifecycle())
     trackProductEvent('membership_preview_ended', { language: lang })
   }
   const arcDays = currentProfile ? Math.min(7, stats(lang, currentProfile.person).days) : 0
@@ -396,7 +403,7 @@ function AccountPage({ lang }: { lang: Lang }) {
         : { eyebrow: '已保存的选择', body: '现在仍可继续使用免费体验。支付正式开放后，可以从这个方案继续。', action: '回到今晚的陪伴' }
   return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="membership-status-card">
   <div className="membership-status-copy"><p className="product-eyebrow"><Sparkles size={14} /> {statusCopy.eyebrow}</p><h2>{statusCopy.title}</h2><p>{statusCopy.body}</p></div>
-  <div className="membership-status-side"><strong>{activePlan}</strong><span>{statusLabel}</span>{membership.status === 'preview' && <small>{statusCopy.days.replace('{days}', String(previewDaysLeft))}</small>}{membership.status === 'preview' ? <button type="button" className="button-quiet" onClick={resetPreview}>{statusCopy.started}</button> : <button type="button" className="button-primary" onClick={() => activatePreview()}>{statusCopy.action}<ArrowRight size={15} /></button>}</div>
+  <div className="membership-status-side"><strong>{activePlan}</strong><span>{statusLabel}</span>{membership.status === 'preview' && <small>{statusCopy.days.replace('{days}', String(previewDaysLeft))}</small>}{membership.status === 'preview' ? <><button type="button" className="button-quiet" onClick={resetPreview}>{statusCopy.started}</button>{lifecycle.cancelAtPeriodEnd && <button type="button" className="button-quiet" onClick={() => setLifecycle(resumeLifecycle())}>{lang === 'ja' ? '再開' : lang === 'ko' ? '다시 켜기' : lang === 'en' ? 'Resume' : '恢复续订'}</button>}</> : <button type="button" className="button-primary" onClick={() => activatePreview()}>{statusCopy.action}<ArrowRight size={15} /></button>}</div>
   <div className="membership-entitlement-row">{featureLabels.map((feature) => <span key={feature}><Check size={14} />{feature}</span>)}</div><small className="entitlement-source">{entitlementCopy(lang, resolveEntitlements(membership))}</small>
 </div><div className="checkout-readiness"><span>{checkoutLabel(lang)}</span><strong>{checkoutIntent ? checkoutIntent.plan : (lang === 'ja' ? 'プラン未選択' : lang === 'ko' ? '플랜 미선택' : lang === 'en' ? 'No plan selected' : '尚未选择方案')}</strong><small>{checkoutIntent ? (lang === 'ja' ? '正式支付接入后可继续' : lang === 'ko' ? '정식 결제 연결 후 이어서 진행해요' : lang === 'en' ? 'Ready for the real checkout connector' : '接入正式支付后即可继续') : ''}</small></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); const intent = createCheckoutIntent(plan.id as Exclude<MembershipPlan, 'free'>, lang); setCheckoutIntent(intent); trackProductEvent('plan_intent_selected', { plan: plan.id, language: lang, checkoutIntent: intent.id }); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && selectedPlan && <><div className="saved-banner"><Check size={17} /> {t.saved} · {selectedPlan.name}</div><div className="plan-intent-card"><div><p className="product-eyebrow"><LockKeyhole size={14} /> {intentCopy.eyebrow}</p><strong>{selectedPlan.name}</strong><p>{intentCopy.body}</p></div><a className="button-quiet" href="/?view=chat">{intentCopy.action}<ArrowRight size={15} /></a></div></>}<div className="arc-progress-card"><div><p className="product-eyebrow"><Moon size={14} /> {arcCopy.eyebrow}</p><h2>{arcCopy.title}</h2><p>{arcCopy.body}</p></div><div className="arc-progress-track" aria-label={arcCopy.title}><span style={{ width: `${Math.max(4, (arcDays / 7) * 100)}%` }} /></div><a className="button-primary" href="/?view=chat">{arcCopy.action}<ArrowRight size={15} /></a></div><div className="membership-preview"><p className="product-eyebrow"><Sparkles size={15} /> {valuePath.eyebrow}</p><h2>{valuePath.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h2><p>{valuePath.lead}</p><ol>{valuePath.steps.map((step) => <li key={step}>{step}</li>)}</ol><button type="button" className="button-primary" onClick={() => { window.localStorage.setItem('weiyu.plan.preview.v1', '1'); trackProductEvent('plan_preview_started', { plan: selected || 'plus', language: lang }); setPreviewReady(true) }}>{previewReady ? valuePath.ready : valuePath.cta}<ArrowRight size={16} /></button><small>{valuePath.foot}</small></div><div className="benefit-preview-grid">{benefits.map((benefit) => <article className="benefit-preview-card" key={benefit.title}><div className="benefit-preview-meta"><LockKeyhole size={15} /><span>{benefit.plan}</span></div><h3>{benefit.title}</h3><p>{benefit.body}</p><small>{benefit.detail}</small></article>)}</div><div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
 }
