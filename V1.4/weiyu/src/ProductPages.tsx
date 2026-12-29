@@ -5,7 +5,7 @@ import { ids, color, persona, type Person } from './cast'
 import { Voice } from './voice'
 import { letterLanguage, migrateVoiceLetters } from './voice-letters'
 import { VoiceProvider } from './voice-settings'
-import { bondPhaseText, closeness, memoryKey, milestoneLabel, milestoneNextText, milestoneProgress, normalizeBond, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
+import { bondPhaseText, cleanMemoryText, closeness, memoryKey, milestoneLabel, milestoneNextText, milestoneProgress, normalizeBond, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
 import { accountLabel, ensureLocalAccount, readAccount, readDeviceId } from './account'
@@ -105,7 +105,15 @@ function readEntries(_lang: Lang, id: Person): Entry[] {
   try {
     migrateRelationship(id)
     const entries = JSON.parse(window.localStorage.getItem(memoryKey(id)) ?? '[]')
-    return Array.isArray(entries) ? entries.filter((entry): entry is Entry => entry && typeof entry.text === 'string' && (entry.kind === 'fact' || entry.kind === 'letter')) : []
+    if (!Array.isArray(entries)) return []
+    const normalized = entries
+      .filter((entry): entry is Entry => entry && typeof entry.text === 'string' && (entry.kind === 'fact' || entry.kind === 'letter'))
+      .map((entry) => {
+        const text = entry.kind === 'fact' ? cleanMemoryText(entry.text) : entry.text.trim()
+        return text === entry.text ? entry : { ...entry, text }
+      })
+    if (JSON.stringify(normalized) !== JSON.stringify(entries)) window.localStorage.setItem(memoryKey(id), JSON.stringify(normalized))
+    return normalized
   } catch { return [] }
 }
 
