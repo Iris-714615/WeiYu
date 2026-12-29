@@ -173,12 +173,14 @@ function nearDuplicate(left: string, right: string) {
   return overlap / (x.size + y.size - overlap) >= 0.68
 }
 
-async function complete(messages: LineWithSystem[], signal: AbortSignal, temperature: number, tokenLimit = 150) {
+async function complete(messages: LineWithSystem[], signal: AbortSignal, temperature: number, tokenLimit = 150, timeoutMs = 8_000) {
+  const timeout = new AbortController()
+  const timer = setTimeout(() => timeout.abort(), timeoutMs)
   try {
     const response = await fetch('/api/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal,
+      signal: AbortSignal.any([signal, timeout.signal]),
       body: JSON.stringify({
         messages,
         stream: false,
@@ -194,6 +196,8 @@ async function complete(messages: LineWithSystem[], signal: AbortSignal, tempera
   } catch (error) {
     if (signal.aborted) throw error
     return ''
+  } finally {
+    clearTimeout(timer)
   }
 }
 type LineWithSystem = { role: 'user' | 'assistant' | 'system'; content: string }
@@ -608,7 +612,7 @@ export async function reply(
     )
     return /^N/i.test(verdict)
   }
-  if (await acceptable(draft)) return draft
+  if (draft && await acceptable(draft)) return draft
   const repair = {
     en: 'Reply with one conversational English sentence tied to the newest concrete detail. Cut the filler.',
     ja: '直近の話に絞って、一文だけ。助言や励ましの決まり文句は省いて。',
@@ -616,13 +620,13 @@ export async function reply(
     zh: '只回一句，回应她刚说的具体细节，删掉套话。',
   }[lang]
   for (const temperature of [0.35]) {
-    const corrected = await complete(
+    const corrected = draft ? await complete(
       [{ role: 'system', content: system + '\n' + repair + '\n' + diversityHint(lang) }, ...turns],
       signal,
       temperature,
-    )
+    ) : ''
     const polished = polishReply(corrected.replace(/\s*\n+\s*/g, ' '), lang)
-    if (await acceptable(polished)) return polished
+    if (polished && await acceptable(polished)) return polished
   }
   if (concreteChoice && !avoid) {
     const music = /曲|노래|곡|歌|\b(?:song|tune)\b/i.test(last)

@@ -89,8 +89,10 @@ const text: Record<Lang, {
   },
 }
 
-function detectLang(): Lang {
+function detectLang(_kind?: ProductKind): Lang {
   if (typeof window === 'undefined') return 'ja'
+  const query = new URLSearchParams(window.location.search).get('lang') as Lang | null
+  if (query && languages.includes(query)) return query
   const stored = (window.localStorage.getItem('weiyu.lang') || window.localStorage.getItem('weiyu.language')) as Lang | null
   if (stored && languages.includes(stored)) return stored
   const browser = navigator.language.toLowerCase()
@@ -452,8 +454,10 @@ export function ProductPage({ kind, characterId }: { kind: ProductKind; characte
   useEffect(() => {
     migrateVoiceLetters()
     localStorage.removeItem('weiyu.sync.v1')
-    setLang(detectLang())
   }, [])
+  useEffect(() => {
+    setLang(detectLang(kind))
+  }, [kind])
   useEffect(() => {
     document.documentElement.lang = lang
     const nav = text[lang].nav

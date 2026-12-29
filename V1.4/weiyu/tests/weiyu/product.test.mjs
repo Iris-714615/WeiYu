@@ -387,6 +387,11 @@ test('isolated and left-behind feelings receive a specific companion response', 
   }
 })
 
+test('loneliness without a person to tell is not mistaken for a canceled plan', () => {
+  assert.equal(feeling('でも、誰にも話せなくて少し寂しかった。'), 'isolated')
+  assert.equal(feeling('오늘은 아무에게도 말 못 해서 외로웠어요.'), 'isolated')
+})
+
 test('model outage keeps a grounded companion reply available', async t => {
   t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline') })
   const result = await reply(

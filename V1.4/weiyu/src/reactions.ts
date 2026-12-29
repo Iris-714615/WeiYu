@@ -112,7 +112,11 @@ export function feeling(text: string) {
     !/嬉し|よかった|終わった！|기뻐|开心|\b(?:good news|so happy|thrilled)\b/i.test(text)
   )
     return 'tired'
-  if (/ドタキャン|キャンセルされた|直前.*キャンセル|期待.*外れ|ぽつん|寂し|바람맞|약속.*취소|허전|서운|기대.*어긋|爽约|放鸽子|失落|落空|没人.*说|一句话都没说|没.*回应|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute)|felt let down|feel let down|no one said anything)\b/i.test(text))
+  if (
+    /(?:誰にも話せなくて|誰にも話せない|話す相手がいない|말할 사람이 없|아무에게도 말 못|아무도.*말할|没人可说|没人跟我说话|寂しい|寂しく|외롭|孤独|寂寞|孤单|\b(?:lonely|no one to talk to|no one to tell)\b)/i.test(text)
+  )
+    return 'isolated'
+  if (/ドタキャン|キャンセルされた|直前.*キャンセル|期待.*外れ|ぽつん|바람맞|약속.*취소|허전|서운|기대.*어긋|爽约|放鸽子|失落|落空|没人.*说|一句话都没说|没.*回应|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute)|felt let down|feel let down|no one said anything)\b/i.test(text))
     return 'disappointed'
   if (/取り残され|自分だけ遅れ|足踏み|置いていかれ|追いつけない|나만.*(?:늦|뒤처|제자리)|뒤처진 것 같|따라가지 못|혼자 남|只有我|落后|跟不上|原地|被落下|赶不上|\b(?:left behind|falling behind|the only one|stuck|can’t keep up|can't keep up)\b/i.test(text))
     return 'isolated'
@@ -253,7 +257,8 @@ export function finishedWork(lang: Lang, id: Person, text: string) {
 // without turning the achievement into a consolation prize.
 export function mixedFinishedWork(lang: Lang, id: Person, text: string) {
   const detail = finishedWork(lang, id, text)
-  if (!detail || feeling(text) !== 'disappointed') return null
+  const socialSilence = /同僚.*(?:ひと言も返ってこなくて|ひと言も返してくれなくて|何も言わなくて).*寂し/.test(text)
+  if (!detail || (feeling(text) !== 'disappointed' && !socialSilence)) return null
   const lines = lang === 'ja' ? [
     `${detail.object}、ちゃんと焼き上がったんだね。初めての一つはうれしいのに、誰にもひと言も返ってこないと、その喜びまで置いていかれた感じがするよね。`,
     `${detail.object}が完成したことは、まず誇っていい。それでも同僚の反応がなかった寂しさは、別の話として残るよな。`,
