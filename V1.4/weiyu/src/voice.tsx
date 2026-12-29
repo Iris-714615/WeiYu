@@ -49,7 +49,7 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
       const r = await fetch('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, lang, text: cloudVoiceText(delivery.text, lang, id), mood, ...delivery }),
+        body: JSON.stringify({ id, lang, mood, ...delivery, text: cloudVoiceText(delivery.text, lang, id) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       })
       if (!r.ok) throw Error()
