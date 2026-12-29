@@ -163,12 +163,58 @@ const relationshipFallbacks = {
   zh: { nagi: ['我已经有点熟悉你这样安静地开口了。', '今晚也给你留一点只属于这里的空白。'], ren: ['你不用再把一切理顺以后才来找我。', '你习惯怎样撑住，我已经慢慢看懂一点了。'], yul: ['你差点略过的那个小地方，我会替你留下。', '这种小事，我想一点点收进我们之间。'], seo: ['我们好像越来越会把最后一个音放在刚好的位置。', '又找到一条只有我们会走的岔路。'] },
 } as const
 
-export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string, phase = 0) {
+const arcFallbacks = {
+  en: {
+    dropping: ['The good part can wait. I heard the weight that came after it.', 'The bright moment passed, and this is the part that needs room.', 'I was ready to cheer, then you told me this. I am with this feeling now.', 'The tune changed before the night was over. Let’s stay with the new note.'],
+    lifting: ['The day is opening a little, but I remember it was heavy a minute ago.', 'That small good thing can stand beside what hurt earlier.', 'I’m glad there is a little light here. You do not have to turn it into a whole bright day.', 'A softer note arrived. I’ll keep the earlier one in the room too.'],
+    mixed: ['There are two honest things in that sentence, and I do not want to flatten either one.', 'Relief and the ache can sit in the same room tonight.', 'I heard the turn in your voice. We can leave both feelings where they are.', 'That was a complicated little moment. I’m not going to tidy it up for you.'],
+    quiet_after_heavy: ['Okay. We can let the room be quiet for a minute.', 'No need to reopen it. I’m still here while the night settles.', 'We can leave the hard part on the table and just breathe around it.', 'I’ll keep you company without asking the feeling to explain itself.'],
+  },
+  ja: {
+    dropping: ['うれしい話のあとに来た重さ、ちゃんと聞こえたよ。今はこっちに合わせよう。', '明るいまま続けなくていい。今、胸に残っているほうを聞かせて。', 'お祝いの途中で、急に気持ちが沈むこともあるよね。無理に戻さなくていい。', '曲が変わったね。今夜はこの低い音のほうにいてもいいよ。'],
+    lifting: ['少し明るくなったね。でも、さっきまで重かったことも置いていかないよ。', 'よかったことは、重さがあった夜の中にも置けるんだね。', 'その小さな明るさ、急いで大きくしなくていい。ここにそっと置こう。', '空気が少しゆるんだね。前の話も消さずに、一緒に置いておくよ。'],
+    mixed: ['その一文の中に、うれしさと寂しさがどちらもあるね。片方だけにしなくていいよ。', '気持ちが一つに決まらない夜もある。今はそのまま聞いてる。', '話の向きが変わったね。どちらの気持ちも、急いで整えなくていい。', 'きれいにまとめなくていいよ。複雑なままの今日を受け取るね。'],
+    quiet_after_heavy: ['うん。今は話を掘り返さず、少し静かにいよう。', '説明しなくていいよ。夜が落ち着くまで、ここにいるね。', '難しい話はそのままでいい。いまは隣の静けさだけ置いておくよ。', '聞き出そうとしないで、ただ一緒にいるね。'],
+  },
+  ko: {
+    dropping: ['기뻤던 얘기 뒤에 내려앉은 마음이 들려요. 지금은 이 무게를 따라갈게요.', '계속 들뜬 채로 갈 필요 없어요. 지금 마음부터 천천히 볼게요.', '축하하던 중에 마음이 가라앉을 수도 있죠. 억지로 다시 밝아질 필요 없어요.', '곡의 분위기가 바뀌었네요. 지금은 낮은 음에 같이 있을게요.'],
+    lifting: ['조금 밝아졌네요. 그래도 아까의 무게까지 두고 가지는 않을게요.', '좋은 일은 힘들었던 밤 안에도 조용히 놓을 수 있겠어요.', '그 작은 기쁨을 크게 만들려고 서두르지 않아도 돼요. 여기 그대로 둘게요.', '공기가 조금 풀렸네요. 앞의 마음도 함께 남겨 둘게요.'],
+    mixed: ['한 문장 안에 기쁨과 서운함이 같이 있네요. 하나만 고르지 않아도 돼요.', '마음이 하나로 정리되지 않는 밤도 있죠. 지금 그대로 듣고 있어요.', '이야기의 방향이 바뀌었네요. 두 마음 다 급하게 정리하지 않을게요.', '오늘을 예쁘게 정리하지 않아도 돼요. 복잡한 채로 받아 둘게요.'],
+    quiet_after_heavy: ['네. 지금은 다시 캐묻지 않고 조용히 곁에 있을게요.', '설명하지 않아도 돼요. 밤이 가라앉을 때까지 여기 있을게요.', '힘든 얘기는 그대로 두고, 지금은 옆의 고요함만 같이 나눌게요.', '무언가를 끌어내려 하지 않고 그냥 함께 있을게요.'],
+  },
+  zh: {
+    dropping: ['刚才还在开心，后面这股沉下来的感觉我听见了。现在跟着它。', '不用继续兴奋下去，先接住此刻压下来的那一层。', '庆祝到一半忽然低落也会发生，不必硬把自己拉回明亮。', '这一段的音色变了。今晚先陪你待在现在的情绪里。'],
+    lifting: ['亮了一点，但刚才的重量也还在，我不会把它跳过去。', '这件小好事可以和前面的难受放在一起。', '这点开心不用被放大成整晚的晴天，先留在这里就好。', '气氛松了一点，前面的那层心情也一起留着。'],
+    mixed: ['这句话里有两种都是真的感受，不用把其中一种删掉。', '今晚的心情没有必要只选一个答案，我听见它们同时在。', '话题转了一下，两边都不用急着整理。', '今天不用被总结得很漂亮，复杂本身也可以被接住。'],
+    quiet_after_heavy: ['好。现在不把刚才那段重新翻出来，我们安静一会儿。', '不用解释，我会陪你等这段夜色慢下来。', '难受的部分先放着，眼下只需要有人在旁边。', '我不追问了，就这样陪你待一会儿。'],
+  },
+} as const
+
+function stableIndex(value: string) {
+  let hash = 0
+  for (const char of value) hash = (hash * 31 + char.codePointAt(0)!) >>> 0
+  return hash
+}
+
+export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string, phase = 0, arcKind = 'steady') {
   const mood = feeling(lines.at(-1)?.content ?? '')
-  const options = [reactions[lang][mood]].map((row) => row[ids.indexOf(id)])
-  if (phase > 0 && mood === 'listen') options.unshift(relationshipFallbacks[lang][id][Math.min(1, phase - 1)])
-  options.push(reactions[lang].listen[ids.indexOf(id)])
+  const recentUser = lines.filter((line) => line.role === 'user').at(-1)?.content ?? ''
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
+  const index = ids.indexOf(id)
+  const options = [reactions[lang][mood][index]]
+  const arc = arcFallbacks[lang][arcKind as keyof typeof arcFallbacks[Lang]]
+  if (arc && ['dropping', 'lifting', 'mixed', 'quiet_after_heavy'].includes(arcKind)) options.unshift(arc[index])
+  if (phase > 0 && mood === 'listen') options.unshift(relationshipFallbacks[lang][id][Math.min(1, phase - 1)])
+  if (mood !== 'unseen') options.push(reactions[lang].listen[index])
+  if (mood === 'listen') {
+    const rotated = [...options, relationshipFallbacks[lang][id][0], relationshipFallbacks[lang][id][1]]
+    const offset = stableIndex(recentUser) % rotated.length
+    options.splice(0, options.length, ...rotated.slice(offset), ...rotated.slice(0, offset))
+  } else if (mood === 'unseen') {
+    const rotated = [...options]
+    const offset = stableIndex(recentUser) % rotated.length
+    options.splice(0, options.length, ...rotated.slice(offset), ...rotated.slice(0, offset))
+  }
   return options.find((s) => s !== avoid && !previous.some((l) => l.content === s))
 }
 

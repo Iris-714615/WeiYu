@@ -332,7 +332,7 @@ export async function reply(
     /(?:couldn['’]t show anyone|nobody was happy for me|no one saw)/i.test(last)
   )
   if (!letter && !voice && !avoid && socialUnseen) {
-    const grounded = fallback(lang, id, lines, avoid, relationship?.phase ?? phase)
+    const grounded = fallback(lang, id, lines, avoid, relationship?.phase ?? phase, relationship?.arc?.kind ?? 'steady')
     if (grounded) return grounded
   }
   const moodMismatch = (candidate: string) => {
@@ -417,7 +417,7 @@ export async function reply(
       anchorNoun = noun
     }
   }
-  const safe = fallback(lang, id, lines, avoid, relationship?.phase ?? phase)
+  const safe = fallback(lang, id, lines, avoid, relationship?.phase ?? phase, relationship?.arc?.kind ?? 'steady')
   const sketch = mixedCompletion?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
   const nickname = prefs?.name.trim()
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)

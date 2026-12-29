@@ -489,6 +489,34 @@ test('heart-flutter detection gives four distinct adult responses in every local
   }
 })
 
+
+test('fallbacks rotate within one companion instead of repeating a single canned line', () => {
+  const first = fallback('ja', 'nagi', [{ role: 'user', content: '今日は少し静かにいたい。' }], '')
+  const second = fallback('ja', 'nagi', [
+    { role: 'user', content: '今日は少し静かにいたい。' },
+    { role: 'assistant', content: first },
+    { role: 'user', content: '明日は普通に過ごしたい。' },
+  ], '')
+  assert.ok(first)
+  assert.ok(second)
+  assert.notEqual(first, second)
+})
+
+test('fallbacks preserve emotional turns when the model is unavailable', () => {
+  const dropping = fallback('ja', 'seo', [
+    { role: 'user', content: '今日はうれしいことがあった。' },
+    { role: 'assistant', content: 'それはよかったね。' },
+    { role: 'user', content: 'でも、帰ってから急に寂しくなった。' },
+  ], '', 1, 'dropping')
+  const lifting = fallback('ko', 'yul', [
+    { role: 'user', content: '오늘은 너무 외로웠어요.' },
+    { role: 'assistant', content: '많이 외로웠겠어요.' },
+    { role: 'user', content: '그래도 집에 와서 작은 꽃을 샀어요.' },
+  ], '', 1, 'lifting')
+  assert.match(dropping, /曲|重さ|今夜|低い音/)
+  assert.match(lifting, /밝|무게|기쁨|남겨/)
+})
+
 test('daily check-in replaces one companion day across interface languages', () => {
   data.clear()
   saveDailyCheckin({ date: '2026-12-30', lang: 'ja', person: 'nagi', mood: dailyMoodLabel('ja', 'soft'), moodId: 'soft' })
