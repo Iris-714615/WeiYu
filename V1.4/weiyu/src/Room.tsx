@@ -18,6 +18,7 @@ import { ids, labels, persona, color, voices, moments, type Person } from './cas
 import { words, reply, type Lang, type Line } from './words'
 import { isRepetitive } from './reply-quality'
 import { buildReturnOpener } from './return-opener'
+import { buildRecallBundle, recallPrompt } from './memory-recall'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
@@ -677,7 +678,9 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         setMode(0)
       }
       const facts = conversationFacts(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value)
-      const settings = { ...prefs, friend: prefs.friend || friendOnly, quiet: prefs.quiet || quiet }
+      const recallBundle = buildRecallBundle(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value, lang, id)
+      const recallContext = recallPrompt(recallBundle, lang, id)
+      const settings = { ...prefs, friend: prefs.friend || friendOnly, quiet: prefs.quiet || quiet, recallContext }
       const name = prefs.name.trim()
       const callMe =
         name && /私の呼び方|なんて呼んでくれる|何て呼ぶ|내 별명|뭐라고 부를|怎么称呼我|你叫我什么|\bwhat (?:do|would|should) you call me\b/i.test(value)
