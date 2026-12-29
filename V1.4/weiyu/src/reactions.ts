@@ -148,7 +148,7 @@ export function feeling(text: string) {
   )
     return 'crush'
   if (
-    /気に入っ|嬉し|うれし|やった|優勝|마음에 들|신난|기뻐|좋은 일이 있었|좋은 소식|해냈|开心|好事|好消息|太好了|\b(?:good news|something good happened|a good thing happened|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
+    /気に入っ|嬉し|うれし|やった|うまくいっ|できた|優勝|마음에 들|신난|기뻐|성공했|성공|잘 됐|잘됐|좋은 결과|좋은 일이 있었|좋은 소식|해냈|开心|好事|好消息|太好了|\b(?:good news|something good happened|a good thing happened|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
     !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)
   )
     return 'joy'
