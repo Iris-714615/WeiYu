@@ -121,7 +121,7 @@ function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'c
     localStorage.setItem('weiyu.person', id)
     setHasChosen(true)
     setSelected(id)
-    void navigate({ to: '/', search: { view: 'chat', person: id }, replace: true })
+    void navigate({ to: '/', search: { view: 'chat', person: id, lang }, replace: true })
   }
   const languageMenu = (
     <label>
@@ -162,7 +162,7 @@ function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'c
       </aside>
       <section className="chatRoom" hidden={exploring}>
         <header>
-          <button type="button" className="homeLink" aria-label={homeText[lang].home} onClick={() => void navigate({ to: '/', search: { view: 'home' } })}><House /></button>
+          <button type="button" className="homeLink" aria-label={homeText[lang].home} onClick={() => void navigate({ to: '/', search: { view: 'home', lang } })}><House /></button>
           <span className="avatar" />
           <div>
             <strong>{profile.name}</strong>
@@ -171,7 +171,7 @@ function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'c
           <button
             type="button"
             className="switcher"
-            onClick={() => void navigate({ to: '/', search: { view: 'characters' } })}
+            onClick={() => void navigate({ to: '/', search: { view: 'characters', lang } })}
           >
             <UsersRound />
             {ui.switch}
@@ -190,14 +190,14 @@ function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'c
           )),
         )}
       </section>
-      {home && <Home lang={lang} selected={selected} open={choose} choose={() => void navigate({ to: '/', search: { view: 'characters' } })} languageMenu={languageMenu} />}
+      {home && <Home lang={lang} selected={selected} open={choose} choose={() => void navigate({ to: '/', search: { view: 'characters', lang } })} languageMenu={languageMenu} />}
       {choosing && (
         <section className="gallery" aria-labelledby="pick">
           <div className="galleryTop">
             <Moon /> 未語 <em>WeiYu</em>
             {languageMenu}
             {hasChosen && (
-              <button type="button" className="returnChat" onClick={() => void navigate({ to: '/', search: { view: 'home' } })}>
+              <button type="button" className="returnChat" onClick={() => void navigate({ to: '/', search: { view: 'home', lang } })}>
                 {homeText[lang].home}
               </button>
             )}
