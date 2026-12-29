@@ -68,11 +68,11 @@ const voiceNotes: Record<Lang, Record<Person, string>> = {
   },
 }
 
-export function Room({ view, person }: { person?: Person; view?: 'characters' | 'chat' | 'home' }) {
-  return <VoiceProvider><RoomContent person={person} view={view} /></VoiceProvider>
+export function Room({ view, person, initialLang }: { person?: Person; view?: 'characters' | 'chat' | 'home'; initialLang?: Lang }) {
+  return <VoiceProvider><RoomContent person={person} view={view} initialLang={initialLang} /></VoiceProvider>
 }
 
-function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 'chat' | 'home' }) {
+function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'characters' | 'chat' | 'home'; initialLang?: Lang }) {
   const navigate = useNavigate({ from: '/' })
   const [lang, setLang] = useState<Lang>('ja')
   const [selected, setSelected] = useState<Person>('nagi')
@@ -94,14 +94,19 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
     localStorage.removeItem('weiyu.sync.v1')
     const saved = localStorage.getItem('weiyu.language') || localStorage.getItem('weiyu.lang')
     const preferred = saved || navigator.language.slice(0, 2)
-    setLang(preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
+    const nextLang = initialLang ?? (preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
+    setLang(nextLang)
+    if (initialLang) {
+      localStorage.setItem('weiyu.language', initialLang)
+      localStorage.setItem('weiyu.lang', initialLang)
+    }
     if (person) localStorage.setItem('weiyu.person', person)
     const last = person ?? ids.find((id) => id === localStorage.getItem('weiyu.person'))
     if (last) {
       setHasChosen(true)
       setSelected(last)
     }
-  }, [person])
+  }, [initialLang, person])
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = `未語 WeiYu · ${choosing ? ui.choose : home ? homeText[lang].title : profile.name}`
@@ -331,6 +336,15 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const phase = tracking ? closeness(bond) : 0
   const nextMilestone = milestoneProgress(bond).next
   const bt = bondText[lang]
+  const relationshipContext = {
+    phase,
+    days: bond.days.length,
+    returns: bond.returns,
+    moments: bond.moments,
+    milestones: bond.milestones,
+    displayName: prefs.name.trim() || undefined,
+    checkInTopic: note?.text,
+  }
   const dailyCheckin = readLatestDailyCheckinForPerson(id)
   const dailyMood = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
   const dailyGreeting = dailyMood
@@ -541,6 +555,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             true,
             id,
             phase,
+            '',
+            undefined,
+            '',
+            relationshipContext,
           )
       const first = wish.split(/[。！？!?.\n]/)[0].trim()
       const valid = { en: /^(?:I hope|May)\s+.{6,120}$/i, zh: /^愿.{4,48}$/, ja: /ように$/, ko: /바라요$/ }[lang].test(first)
@@ -752,6 +770,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             retry && lines.at(-1)?.role === 'assistant' ? lines.at(-1)?.content : '',
             settings,
             dailyMood,
+            relationshipContext,
           ))
       if (!controller.signal.aborted) {
         const nextLines: Line[] = [...history, { role: 'assistant', content }]

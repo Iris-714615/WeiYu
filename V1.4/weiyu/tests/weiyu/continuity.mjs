@@ -37,6 +37,9 @@ test('saved, updated, paused and isolated memory produce grounded recall', () =>
   assert.match(remembered('ko', query, conversationFacts([updated], [], query), 'nagi'), /라떼/)
   assert.deepEqual(recall([{ ...entry, muted: true }], query), [])
   assert.equal(remembered('ko', query, [], 'ren'), '그건 잘 기억이 안 나요. 짐작으로 말하긴 싫어요.')
+  const japaneseQuery = '昨日話したミルクのこと、覚えてる？'
+  const koreanFact = { id: 'cross-language', date: '2026-12-22', kind: 'fact', text: '내 고양이 이름은 밀크예요.' }
+  assert.match(remembered('ja', japaneseQuery, conversationFacts([koreanFact], [], japaneseQuery), 'nagi'), /ミルク/)
 })
 
 test('a positive everyday turn can produce a concrete and differentiated fallback', () => {

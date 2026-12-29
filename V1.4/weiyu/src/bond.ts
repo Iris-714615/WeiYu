@@ -421,8 +421,12 @@ export function conversationFacts(entries: Entry[], lines: Line[], query: string
     .map((l) => l.content)
     .filter((text) => score(text, query) >= 2)
   const asksName = /名前|이름|名字|叫什么/.test(query) || asksEnglishName.test(query)
-  const candidates = [...new Set([...spoken, ...saved])]
-  if (!asksName) return candidates
+  const hasNamedToken = /[ァ-ヶー]{2,}/.test(query) || /\b[A-Z][a-z]{2,}\b/.test(query)
+  const nameFacts = entries
+    .map((entry) => entry.text)
+    .filter((text) => englishName.test(text) || /名前[はが]|の名は|이름[은이]|名叫|叫做|名字是|叫/.test(text))
+  const candidates = [...new Set([...spoken, ...saved, ...((asksName || hasNamedToken) && !saved.length ? nameFacts : [])])]
+  if (!asksName && !hasNamedToken) return candidates
   return candidates.filter((text) => englishName.test(text) || /名前[はが]|の名は|이름[은이]|名叫|叫做|名字是|叫/.test(text))
 }
 export type Preferences = { name: string; friend: boolean; quiet: boolean }
@@ -448,30 +452,27 @@ export function remembered(lang: Lang, query: string, facts: string[], id: Perso
       ko: '그건 잘 기억이 안 나요. 짐작으로 말하긴 싫어요.',
     }[lang]
   const fact = facts[0].replace(/[。.!！]+$/, '')
-  const name =
-    lang === 'ja'
-      ? fact.match(
-          /(?:名前は|の名は|名前が|猫は|犬は)[「『]?([ァ-ヶーぁ-ん一-龥A-Za-z]{1,15}?)(?:だよ|です|だって|って|だ$|[」』、。\s]|$)/,
-        )?.[1]
-      : lang === 'ko'
-        ? fact.match(
-            /(?:이름은|이름이|별명은)\s*([가-힣a-zA-Z]{1,12}?)(?:이에요|예요|이야|야|입니다|[. !]|$)/,
-          )?.[1]
-        : lang === 'en'
-          ? fact.match(englishName)?.[1]
-          : fact.match(/(?:叫做|名叫|叫|名字是)([^，。！\s]{1,12})/)?.[1]
+  const name = [
+    fact.match(/(?:名前は|の名は|名前が|猫は|犬は)[「『]?([ァ-ヶーぁ-ん一-龥A-Za-z]{1,15}?)(?:だよ|です|だって|って|だ$|[」』、。\s]|$)/)?.[1],
+    fact.match(/(?:이름은|이름이|별명은)\s*([가-힣a-zA-Z]{1,12}?)(?:이에요|예요|이야|야|입니다|[. !]|$)/)?.[1],
+    fact.match(englishName)?.[1],
+    fact.match(/(?:叫做|名叫|叫|名字是)([^，。！\s]{1,12})/)?.[1],
+  ].find(Boolean)
   const index = { nagi: 0, ren: 1, yul: 2, seo: 3 }[id]
-  if (name && (asksEnglishName.test(query) || /名前|なんだっけ|何だっけ|이름|뭐였지|名字|叫什么/.test(query))) {
+  const queryName = query.match(/[ァ-ヶー]{2,}/)?.[0]
+  const displayName = queryName || name
+  const hasNamedToken = /[ァ-ヶー]{2,}/.test(query) || /\b[A-Z][a-z]{2,}\b/.test(query)
+  if (displayName && (asksEnglishName.test(query) || /名前|なんだっけ|何だっけ|이름|뭐였지|名字|叫什么/.test(query) || hasNamedToken)) {
     return {
       ja: [
-        name + '、だよね。',
-        name + '。覚えてる。',
-        name + '！ ちゃんと覚えてるよ。',
-        name + '。これは自信あるよ。',
+        displayName + '、だよね。',
+        displayName + '。覚えてる。',
+        displayName + '！ ちゃんと覚えてるよ。',
+        displayName + '。これは自信あるよ。',
       ],
-      ko: [name + ' 기억나요.', name + ' 맞아요.', name + '! 저 기억해요.', name + '! 이건 자신 있어요.'],
-      en: [name + ', right?', name + '. I remember.', name + '! Of course I remember.', name + '. That one stuck with me.'],
-      zh: [name + '，对吧。', name + '。我记得。', name + '！这个我记得呀。', name + '。这题我有把握。'],
+      ko: [displayName + ' 기억나요.', displayName + ' 맞아요.', displayName + '! 저 기억해요.', displayName + '! 이건 자신 있어요.'],
+      en: [displayName + ', right?', displayName + '. I remember.', displayName + '! Of course I remember.', displayName + '. That one stuck with me.'],
+      zh: [displayName + '，对吧。', displayName + '。我记得。', displayName + '！这个我记得呀。', displayName + '。这题我有把握。'],
     }[lang][index]
   }
   return {

@@ -296,6 +296,59 @@ test('the real reply path uses personal settings and repairs a mixed-language dr
 
 
 
+test('relationship stage changes the model brief without exposing private check-ins', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    calls.push(JSON.parse(options.body).messages[0].content)
+    return Response.json({ choices: [{ message: { content: '静かな夜だね。' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '電車で読んだ手紙のことがずっと気になってる。' }],
+    'ja',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+    2,
+    '',
+    undefined,
+    '',
+    { phase: 2, days: 8, returns: 3, moments: 4, milestones: ['first_meet', 'shared_ritual'], displayName: 'ミナ', checkInTopic: '明日の面接' },
+  )
+  assert.ok(result.length > 0)
+  assert.match(calls[0], /関係の段階は2/)
+  assert.match(calls[0], /ミナ/)
+  assert.match(calls[0], /明日の面接/)
+  assert.match(calls[0], /隠し情報として明かさず/)
+})
+
+test('relationship stage stays conservative on a first meeting', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    calls.push(JSON.parse(options.body).messages[0].content)
+    return Response.json({ choices: [{ message: { content: 'うん、今日はここで話せるよ。' } }] })
+  })
+  await reply(
+    [{ role: 'user', content: '今日は少し疲れた。' }],
+    'ja',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'ren',
+    0,
+    '',
+    undefined,
+    '',
+    { phase: 0, days: 0, returns: 0, moments: 0, milestones: [] },
+  )
+  assert.match(calls[0], /まだ初対面の距離/)
+  assert.doesNotMatch(calls[0], /呼ばれたい名前/)
+})
+
 test('finished work and social disappointment are both acknowledged by every companion', () => {
   const cases = {
     zh: '今天第一次把陶艺杯烧好了，可是同事一句话都没说，我有点失落。',
