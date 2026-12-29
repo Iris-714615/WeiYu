@@ -125,9 +125,13 @@ function RoomContent({ view, person, initialLang }: { person?: Person; view?: 'c
         aria-label="Language"
         value={lang}
         onChange={(e) => {
-          localStorage.setItem('weiyu.language', e.target.value)
-          localStorage.setItem('weiyu.lang', e.target.value)
-          setLang(e.target.value as Lang)
+          const next = e.target.value as Lang
+          localStorage.setItem('weiyu.language', next)
+          localStorage.setItem('weiyu.lang', next)
+          const url = new URL(window.location.href)
+          url.searchParams.set('lang', next)
+          window.history.replaceState(window.history.state, '', url.pathname + '?' + url.searchParams.toString() + url.hash)
+          setLang(next)
         }}
       >
         <option value="ja">日本語</option>
