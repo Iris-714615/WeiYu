@@ -216,6 +216,17 @@ function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
     </main>
   )
 }
+function onboardingMode(id: Person) {
+  if (typeof window === 'undefined') return 0
+  try {
+    const profile = JSON.parse(window.localStorage.getItem('weiyu.profile.v1') ?? 'null')
+    if (profile?.person !== id) return 0
+    return ({ quiet: 0, clarity: 2, morning: 1, spark: 1 } as Record<string, number>)[profile.need] ?? 0
+  } catch {
+    return 0
+  }
+}
+
 function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active: boolean; activation: { action: HomeAction } | null }) {
   const t = { ...words[lang], ...persona(lang, id) }
   const [title, opening, direction] = moments[lang][id]
@@ -231,7 +242,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     window.addEventListener('storage', refresh)
     return () => window.removeEventListener('storage', refresh)
   }, [active, lang, id])
-  const [mode, setMode] = useState(0)
+  const preferredMode = onboardingMode(id)
+  const [mode, setMode] = useState(preferredMode)
   const [text, setText] = useState('')
   const [note, setNote] = useState<CheckIn | null>(null)
   const [due, setDue] = useState(false)
@@ -481,7 +493,11 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       const settings = preferences(prefKey)
       setPrefs(settings)
       setBond(saved)
-      if (restoreMode) setMode(enabled && !quiet && !((settings.friend || friendOnly) && saved.lastMode === 1) ? saved.lastMode : 0)
+      if (restoreMode) {
+        const hasHistory = saved.days.length > 0 || saved.moments > 0 || saved.returns > 0
+        const restoredMode = hasHistory ? saved.lastMode : preferredMode
+        setMode(enabled && !quiet && !((settings.friend || friendOnly) && restoredMode === 1) ? restoredMode : preferredMode)
+      }
       else if (settings.friend) setMode((current) => current === 1 ? 0 : current)
       setTracking(enabled)
     }
@@ -512,7 +528,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }
     window.addEventListener('storage', changed)
     return () => window.removeEventListener('storage', changed)
-  }, [bondKey, lines.length, friendOnly, quiet])
+  }, [bondKey, lines.length, friendOnly, quiet, preferredMode])
   useEffect(() => {
     if (!active) return
     function refresh() {
