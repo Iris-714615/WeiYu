@@ -314,6 +314,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const bondKey = relationshipKey(id)
   const [bond, setBond] = useState({ days: [] as string[], moments: 0, returns: 0, lastMode: 0, milestones: [] as import('./bond').Milestone[] })
   const [tracking, setTracking] = useState(false)
+  const [trackingPromptDismissed, setTrackingPromptDismissed] = useState(false)
   const prefKey = preferenceKey(id)
   const [prefs, setPrefs] = useState({ name: '', quiet: false, friend: false })
   const [friendOnly, setFriendOnly] = useState(false)
@@ -938,6 +939,26 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               </div>
             </div>
           ))
+        )}
+        {!pending && !tracking && !trackingPromptDismissed && lines.some((line) => line.role === 'user') && (
+          <aside className="relationship-optin">
+            <strong>{lang === 'ja' ? 'ふたりの時間を残す？' : lang === 'ko' ? '우리의 시간을 남겨 둘까요?' : lang === 'en' ? 'Keep the thread between you?' : '要不要把这段关系留下来？'}</strong>
+            <p>{lang === 'ja' ? '相手ごとに、会った日・会話の回数・節目だけを保存します。本文は保存しません。' : lang === 'ko' ? '상대별로 만난 날, 대화 횟수와 관계의 장면만 저장해요. 대화 원문은 저장하지 않아요.' : lang === 'en' ? 'We save the nights you returned, conversation count, and shared milestones per companion. Chat text stays out of this record.' : '只按角色记录回来过的日期、互动次数和关系节点，不保存聊天原文。'}</p>
+            <div>
+              <button type="button" onClick={() => {
+                localStorage.setItem(bondKey + '.on', '1')
+                localStorage.removeItem(bondKey + '.off')
+                localStorage.removeItem(bondKey + '.prompt-dismissed')
+                setTracking(true)
+                encounter('visit', mode)
+                setTrackingPromptDismissed(true)
+              }}>{lang === 'ja' ? '残す' : lang === 'ko' ? '남길게요' : lang === 'en' ? 'Keep our progress' : '开启相处记录'}</button>
+              <button type="button" className="quiet" onClick={() => {
+                localStorage.setItem(bondKey + '.prompt-dismissed', '1')
+                setTrackingPromptDismissed(true)
+              }}>{lang === 'ja' ? '今はしない' : lang === 'ko' ? '지금은 괜찮아요' : lang === 'en' ? 'Maybe later' : '暂时不用'}</button>
+            </div>
+          </aside>
         )}
         {pending && (
           <small>

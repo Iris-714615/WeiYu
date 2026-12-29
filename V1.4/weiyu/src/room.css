@@ -960,3 +960,10 @@
 .membership-gate { display: grid; gap: .65rem; padding: 1rem 1.1rem; border: 1px solid rgba(206, 157, 157, .35); border-radius: 18px; background: linear-gradient(135deg, rgba(255, 245, 240, .85), rgba(247, 231, 232, .72)); }
 .membership-gate small { color: var(--peach, #9d7180); font-size: .82rem; font-weight: 700; line-height: 1.45; }
 .membership-gate p { margin: 0; color: rgba(48, 41, 55, .72); font-size: .78rem; line-height: 1.65; }
+
+.relationship-optin { margin: 12px 0; padding: 13px 14px; border: 1px solid color-mix(in srgb, var(--peach) 32%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--peach) 8%, transparent); }
+.relationship-optin strong { display: block; color: #fff4ed; font-size: 13px; font-weight: 600; }
+.relationship-optin p { margin: 6px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.relationship-optin div { display: flex; flex-wrap: wrap; gap: 8px; }
+.relationship-optin button { min-height: 34px; border: 1px solid var(--peach); border-radius: 999px; padding: 6px 12px; color: #fff4ed; background: color-mix(in srgb, var(--peach) 18%, transparent); font-size: 12px; }
+.relationship-optin button.quiet { border-color: #ffffff2b; background: transparent; color: var(--muted); }
