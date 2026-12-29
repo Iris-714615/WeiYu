@@ -6,7 +6,7 @@ import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
-import { personalReaction } from '../../src/reactions.ts'
+import { personalReaction, feeling, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 
@@ -60,6 +60,7 @@ import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure } from '../../src/
 import { migrateVoiceLetters, letterLanguage } from '../../src/voice-letters.ts'
 import { createVoiceDeliveryPlan } from '../../src/voice-delivery-plan.ts'
 import { memoryKey } from '../../src/bond.ts'
+import { readConversationAutoSave, setConversationAutoSave } from '../../src/continuation.ts'
 
 test('backup round trip preserves raw strings and excludes local identity, billing and prior exports', async () => {
   data.clear()
@@ -219,6 +220,15 @@ import { changePreview } from '../../src/subscription-lifecycle.ts'
 import { createCheckoutIntent } from '../../src/billing.ts'
 import { reply } from '../../src/words.ts'
 
+
+test('conversation auto-save preference is explicit and isolated per language and companion', () => {
+  setConversationAutoSave('zh', 'nagi', true)
+  assert.equal(readConversationAutoSave('zh', 'nagi'), true)
+  assert.equal(readConversationAutoSave('ja', 'nagi'), false)
+  assert.equal(readConversationAutoSave('zh', 'ren'), false)
+  setConversationAutoSave('zh', 'nagi', false)
+  assert.equal(readConversationAutoSave('zh', 'nagi'), false)
+})
 test('changing plans, pausing and resuming share one expiry, reading never writes', () => {
   data.clear()
   const now = Date.now()
@@ -283,3 +293,27 @@ test('the real reply path uses personal settings and repairs a mixed-language dr
 
 
 
+
+
+
+test('finished work and social disappointment are both acknowledged by every companion', () => {
+  const cases = {
+    zh: '今天第一次把陶艺杯烧好了，可是同事一句话都没说，我有点失落。',
+    ja: '今日初めて陶器のカップが焼き上がったのに、同僚はひと言も返してくれなくて、少し寂しい。',
+    ko: '오늘 처음 만든 도자기 컵이 다 구워졌는데 동료가 아무 말도 안 해서 조금 서운해요.',
+    en: 'I finally finished making my pottery cup, but none of my coworkers said anything and I feel let down.',
+  }
+  for (const [lang, text] of Object.entries(cases)) {
+    const lines = [mixedFinishedWork(lang, 'nagi', text), mixedFinishedWork(lang, 'ren', text), mixedFinishedWork(lang, 'yul', text), mixedFinishedWork(lang, 'seo', text)]
+    assert.ok(lines.every(Boolean), lang)
+    assert.equal(new Set(lines.map(line => line.line)).size, 4, lang)
+    assert.ok(lines.every(line => line.line.includes(line.object)), lang)
+  }
+})
+test('completed objects receive a grounded response instead of a generic listening acknowledgement', () => {
+  assert.equal(feeling('今天第一次把陶艺杯烧好了，可是同事一句话都没说，我有点失落。'), 'disappointed')
+  const reply = finishedWork('zh', 'nagi', '今天第一次把陶艺杯烧好了，可是同事一句话都没说，我有点失落。')
+  assert.equal(reply?.object, '陶艺杯')
+  assert.match(reply?.line ?? '', /陶艺杯/)
+  assert.notEqual(reply?.line, '嗯，我在。')
+})

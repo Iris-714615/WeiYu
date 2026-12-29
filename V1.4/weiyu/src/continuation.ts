@@ -3,6 +3,7 @@ import type { Person } from './cast'
 
 export type Conversation = { savedAt: number; lines: Line[] }
 const key = (lang: Lang, id: Person) => `weiyu.conversation.${lang}.${id}`
+const autoKey = (lang: Lang, id: Person) => `weiyu.conversation.auto.${lang}.${id}`
 
 export function loadConversation(lang: Lang, id: Person): Conversation | null {
   try {
@@ -28,11 +29,20 @@ export function clearConversation(lang: Lang, id: Person) {
   localStorage.removeItem(key(lang, id))
 }
 
+export function readConversationAutoSave(lang: Lang, id: Person) {
+  return localStorage.getItem(autoKey(lang, id)) === '1'
+}
+
+export function setConversationAutoSave(lang: Lang, id: Person, enabled: boolean) {
+  if (enabled) localStorage.setItem(autoKey(lang, id), '1')
+  else localStorage.removeItem(autoKey(lang, id))
+}
+
 export const conversationText = {
-  ja: { title: '話の続きを残す', description: '最近の12通までをこの端末に保存します。次に会ったとき、続きを開けます。', save: '今の会話を保存', saved: '保存した会話', resume: '前の話の続きから', remove: '保存した会話を削除', confirm: '保存した会話を削除しますか？', scenarios: 'こんな夜も、ふたりで', error: '保存できませんでした。' },
-  ko: { title: '대화 이어 두기', description: '최근 메시지 12개까지 이 기기에 저장해요. 다음에 만날 때 이어서 열 수 있어요.', save: '지금 대화 저장', saved: '저장한 대화', resume: '지난 대화 이어가기', remove: '저장한 대화 삭제', confirm: '저장한 대화를 삭제할까요?', scenarios: '오늘 함께하고 싶은 것', error: '저장하지 못했어요.' },
-  en: { title: 'Pick this up next time', description: 'Save your last 12 messages on this device so you can pick up where you left off.', save: 'Save this chat', saved: 'Saved conversation', resume: 'Resume saved chat', remove: 'Delete saved chat', confirm: 'Delete the saved conversation?', scenarios: 'What shall we do tonight?', error: 'Couldn’t save the conversation.' },
-  zh: { title: '把这段话留到下次', description: '在本机保存最近最多12条消息。下次见面可以从这里继续聊。', save: '保存当前对话', saved: '已保存的对话', resume: '接着上次聊', remove: '删除已保存对话', confirm: '删除保存的对话吗？', scenarios: '今晚想一起做什么', error: '保存失败。' },
+  ja: { title: '話の続きを残す', description: '最近の12通までをこの端末に保存します。次に会ったとき、続きを開けます。', auto: '会話を自動保存する', autoDetail: 'オンにすると、返信のたびに最近の12通をこの端末に保存します。', save: '今の会話を保存', saved: '保存した会話', resume: '前の話の続きから', remove: '保存した会話を削除', confirm: '保存した会話を削除しますか？', scenarios: 'こんな夜も、ふたりで', error: '保存できませんでした。' },
+  ko: { title: '대화 이어 두기', description: '최근 메시지 12개까지 이 기기에 저장해요. 다음에 만날 때 이어서 열 수 있어요.', auto: '대화 자동 저장', autoDetail: '켜면 답장이 올 때마다 최근 12개 메시지를 이 기기에 저장해요.', save: '지금 대화 저장', saved: '저장한 대화', resume: '지난 대화 이어가기', remove: '저장한 대화 삭제', confirm: '저장한 대화를 삭제할까요?', scenarios: '오늘 함께하고 싶은 것', error: '저장하지 못했어요.' },
+  en: { title: 'Pick this up next time', description: 'Save your last 12 messages on this device so you can pick up where you left off.', auto: 'Save this chat automatically', autoDetail: 'When enabled, the latest 12 messages are saved on this device after each reply.', save: 'Save this chat', saved: 'Saved conversation', resume: 'Resume saved chat', remove: 'Delete saved chat', confirm: 'Delete the saved conversation?', scenarios: 'What shall we do tonight?', error: 'Couldn’t save the conversation.' },
+  zh: { title: '把这段话留到下次', description: '在本机保存最近最多12条消息。下次见面可以从这里继续聊。', auto: '自动保存这段对话', autoDetail: '打开后，每次收到回复都会在本机保存最近12条消息。', save: '保存当前对话', saved: '已保存的对话', resume: '接着上次聊', remove: '删除已保存对话', confirm: '删除保存的对话吗？', scenarios: '今晚想一起做什么', error: '保存失败。' },
 }
 
 export const scenarios: Record<Lang, Record<Person, string[]>> = {

@@ -145,7 +145,7 @@ export const words = {
 export type Lang = keyof typeof words
 export type Line = { role: 'user' | 'assistant'; content: string }
 import { guidance, boundaryReply } from './dialogue'
-import { feeling, fallback, personalReaction, nostalgic, finishedWork } from './reactions'
+import { feeling, fallback, personalReaction, nostalgic, finishedWork, mixedFinishedWork } from './reactions'
 import type { Preferences } from './bond'
 import { subtext } from './subtext'
 import type { Person } from './cast'
@@ -240,6 +240,7 @@ export async function reply(
   )
   const completedWork = !letter && effective !== 2 && /焼き上がった|完成した|다 구워졌|완성했|완성됐|终于做完|烧好了|\b(?:finally finished|finished making)\b/i.test(last)
   const completedDetail = completedWork && !listen ? finishedWork(lang, id, last) : null
+  const mixedCompletion = completedWork && !listen ? mixedFinishedWork(lang, id, last) : null
   const concreteChoice = !listen && /曲.*選|花.*選|タイトル.*つけ|(?:노래|곡).*골라|꽃.*골라|제목.*붙여|选.*歌|选.*花|取.*标题|\b(?:pick (?:me )?(?:a|one) (?:song|flower|jazz tune)|give today a title|name (?:this|tonight))\b/i.test(last)
   let anchor = ''
   let anchorNoun = ''
@@ -297,7 +298,7 @@ export async function reply(
     }
   }
   const safe = fallback(lang, id, lines, avoid)
-  const sketch = anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
+  const sketch = mixedCompletion?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
   const nickname = prefs?.name.trim()
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
   const fresh = {
@@ -327,6 +328,12 @@ export async function reply(
       ? 'うまくいったことと涙、その両方に触れる。涙の理由を推測せず、自分の反応を短く返す。'
       : '잘된 일과 눈물이 난 순간을 둘 다 짚어요. 눈물의 이유를 추측하지 말고 내 반응을 짧게 전해요.') : '',
     !letter && !wording && !listen && !prefs?.quiet ? preferencePrompt(rhythm, lang) : '',
+    mixedCompletion ? {
+      en: 'They finished a first piece and also felt let down because coworkers did not react. Mention the finished piece and the silence in the same reply, giving neither feeling away. Do not ask a question.',
+      ja: '初めての作品が完成した喜びと、同僚から一言も返ってこなかった寂しさを同じ返信で両方受け止める。どちらかを打ち消さず、質問しない。',
+      ko: '처음 만든 작품을 완성한 기쁨과 동료가 아무 말도 하지 않아 서운했던 마음을 한 답장에 함께 담아요. 어느 쪽도 지우지 말고 질문하지 않아요.',
+      zh: '第一次做成成品的开心和同事完全没有回应的失落，要在同一句里都接住。不要用一层情绪盖住另一层，不追问。',
+    }[lang] : '',
     completedWork ? {
       en: 'They report that the work is already finished. Acknowledge the finished thing before talking about any plans for it.',
       ja: '作品はもう完成した、という報告。これから出来上がるような返事や質問はせず、出来上がったものに短く反応する。',
@@ -395,12 +402,18 @@ export async function reply(
   async function acceptable(candidate: string) {
     const flags = evaluateLanguage(lang, candidate).flags
     if (flags.some(flag => ['non-japanese', 'non-korean', 'translationese', 'template-or-explanation'].includes(flag))) return false
+    const concreteTurn = completedWork || /烧好了|做好了|完成了|做完了|구워졌|완성됐|焼き上がった|完成した|finished|made\s+my/i.test(last)
+    if (concreteTurn && /^(?:嗯[，, ]?我在|嗯，?听着呢|听着呢|네,? 저 여기 있어요|듣고 있어요|うん。?ここにいる|I['’]?m listening\.?|Mm\.? I['’]?m here\.?)[。.!！]?$/i.test(candidate.trim())) return false
     if (!wording && !voice && rhythm.initiative === 'listen' && /[?？]/.test(candidate)) return false
     if (!wording && !voice && rhythm.pace === 'quiet' && candidate.length > (lang === 'en' ? 120 : 55)) return false
     if (isRepetitive(recent, candidate)) return false
     if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|初回|溜め|抱えて|我慢|嬉し泣き|くらい嬉し|当然|泣く前|僕なら|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
     if (completedDetail && !candidate.includes(completedDetail.object)) return false
+    if (mixedCompletion && (
+      !candidate.includes(mixedCompletion.object) ||
+      !({ en: /coworker|silence|reaction|hollow|letdown|applause/i, ja: /同僚|ひと言|寂し|がっかり|無音/, ko: /동료|한마디|허전|서운|조용/, zh: /同事|回应|落空|失落|安静|掌声/ }[lang].test(candidate))
+    )) return false
     if (completedWork && /[?？]|出荷|いい色|焼き上がりが楽しみ|どんな色|출고|색이 예쁘|궁금|기대돼|会是什么样|looking forward to (?:seeing|finding out)/i.test(candidate)) return false
     if (lang === 'en' && !wording && effective === 1 && /[?？]/.test(candidate)) return false
     if (lang === 'en' && concreteChoice && /\b(?:let me think|give me (?:a minute|a second|a sec)|I['’]ll (?:find|pick|choose|think of)|let me (?:find|pick|choose))\b/i.test(candidate)) return false

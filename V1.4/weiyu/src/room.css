@@ -935,6 +935,11 @@
 .night .scenarioIdeas > small { color: var(--muted); display: block; margin-bottom: 8px; }
 .night .scenarioIdeas .ideas { margin-top: 0; }
 .night .conversationArchive > small { display: block; margin: 8px 0; }
+.night .conversation-auto-save { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 12px; padding: 10px 11px; border: 1px solid #ffffff20; border-radius: 12px; color: #fff4ed; }
+.night .conversation-auto-save input { margin-top: 3px; accent-color: var(--peach); }
+.night .conversation-auto-save span { display: grid; gap: 3px; }
+.night .conversation-auto-save strong { font-size: 13px; font-weight: 500; }
+.night .conversation-auto-save small { margin: 0; color: var(--muted); line-height: 1.45; }
 .night .voiceSettings .voiceToggle { margin: 4px 8px 4px 0; }
 .night .voiceSettings .voiceToggle svg { vertical-align: middle; margin-right: 5px; }
 

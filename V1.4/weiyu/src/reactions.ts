@@ -89,7 +89,7 @@ export function feeling(text: string) {
     !/嬉し|よかった|終わった！|기뻐|开心|\b(?:good news|so happy|thrilled)\b/i.test(text)
   )
     return 'tired'
-  if (/ドタキャン|キャンセルされた|直前.*キャンセル|바람맞|약속.*취소|爽约|放鸽子|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute))\b/i.test(text))
+  if (/ドタキャン|キャンセルされた|直前.*キャンセル|期待.*外れ|ぽつん|寂し|바람맞|약속.*취소|허전|서운|기대.*어긋|爽约|放鸽子|失落|落空|没人.*说|一句话都没说|没.*回应|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute)|felt let down|feel let down|no one said anything)\b/i.test(text))
     return 'disappointed'
   if (
     /気に入っ|嬉し|やった|優勝|うれし|마음에 들|신난|기뻐|해냈|开心|太好了|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
@@ -190,22 +190,61 @@ export function personalReaction(lang: Lang, id: Person, text: string, noun: str
 export function finishedWork(lang: Lang, id: Person, text: string) {
   if (/[?？]/.test(text)) return null
   const object = {
-    ja: () => text.split(/出す|向けの|[。！？、]/u).filter((part) => part.trim()).at(-1)?.match(/^\s*([\p{L}ー]{1,14}?)(?:が|は)(?:もう)?(?:焼き上がった|完成した)(?:よ|んだ|。)?\s*$/u)?.[1],
-    ko: () => text.split(/(?:낼|쓰려고|줄)\s+|[.!?]/u).filter((part) => part.trim()).at(-1)?.match(/^\s*([가-힣]{1,8}(?: [가-힣]{1,8}){0,2})[이가] (?:다 )?(?:구워졌|완성됐)(?:어요|어|습니다|다)\s*$/u)?.[1],
-    zh: () => undefined,
-    en: () => undefined,
+    ja: () => text.match(/(?:出す|向けの)\s*([\p{L}ー]{1,14}(?:の[\p{L}ー]{1,14})?)(?:が|は)(?:もう)?(?:焼き上がった|完成した)(?:よ|んだ)?(?=$|[。！？,.!?]|のに|けど|けれど)/u)?.[1] || text.match(/^.*?([\p{L}ー]{1,14}(?:の[\p{L}ー]{1,14})?)(?:が|は)(?:もう)?(?:焼き上がった|完成した)(?:よ|んだ)?(?=$|[。！？,.!?]|のに|けど|けれど)/u)?.[1],
+    ko: () => text.match(/(?:낼|쓰려고|줄)\s+([가-힣]{1,8}(?: [가-힣]{1,8}){0,2})[이가] (?:다 )?(?:구워졌|완성됐)(?:어요|어|습니다|다)?(?=$|[.!?]|는데|지만)/u)?.[1] || text.match(/([가-힣]{1,8}(?: [가-힣]{1,8}){0,3})[이가] (?:다 )?(?:구워졌|완성됐)(?:어요|어|습니다|다)?(?=$|[.!?]|는데|지만)/u)?.[1],
+    zh: () => text.match(/把(.{1,14}?)(?:烧好了|做好了|完成了|做完了)/u)?.[1]?.trim() || text.match(/(.{1,14}?)(?:烧好了|做好了|完成了|做完了)/u)?.[1]?.trim(),
+    en: () => text.match(/(?:finished|made)\s+(?:my\s+)?([A-Za-z][A-Za-z'’ -]{1,28})/i)?.[1]?.trim(),
   }[lang]()
   if (!object) return null
   const lines = lang === 'ja' ? [
-    `${object}、できあがったんだね。聞けてうれしい。`,
-    `${object}、できたんだな。ひと仕事、終わったな。`,
-    `わ、${object}ができたんだ！ おめでとう。`,
-    `今日の主役は${object}だね。完成、おめでとう。`,
+    `${object}、できあがったんだね。最初の一つ、ちゃんとここに置いておこう。`,
+    `${object}、完成したんだな。まずはその事実を覚えておこう。`,
+    `わ、${object}ができたんだ！ 初めての一つ、僕までうれしい。`,
+    `今日の主役は${object}だね。ちゃんと聞き届けたよ。`,
+  ] : lang === 'ko' ? [
+    `${object}, 드디어 다 됐네요. 처음 만든 하나, 여기 잘 남겨 둘게요.`,
+    `${object}, 완성이네요. 먼저 해냈다는 사실부터 기억해 둬요.`,
+    `와, ${object} 완성이라니요! 처음 만든 거라 더 기뻐요.`,
+    `오늘의 주인공은 ${object}네요. 제가 제대로 들었어요.`,
+  ] : lang === 'en' ? [
+    `${object} is finished. Your first one deserves a place in tonight’s record.`,
+    `${object} is done. Keep that fact close for a second. You made it.`,
+    `Wait, you made ${object}? I’m genuinely happy for you.`,
+    `${object} is the headline tonight. I heard the good news.`,
   ] : [
-    `${object}, 드디어 다 됐네요. 소식 들으니 저도 좋아요.`,
-    `${object}, 완성이네요. 한 고비 넘겼어요.`,
-    `와, ${object} 완성이라니요! 축하해요.`,
-    `오늘의 주인공은 ${object}네요. 완성 축하해요.`,
+    `${object}真的烧好了。第一次做成的这一刻，值得被好好记住。`,
+    `${object}烧好了。先把这个事实放在这里，你确实完成了。`,
+    `哇，${object}烧好了！第一次就做成，我替你开心。`,
+    `${object}出窑了。今天这条好消息，我认真听见了。`,
   ]
   return { object, line: lines[ids.indexOf(id)] }
+}
+
+// When a finished thing and a small social hurt arrive together, acknowledge both
+// without turning the achievement into a consolation prize.
+export function mixedFinishedWork(lang: Lang, id: Person, text: string) {
+  const detail = finishedWork(lang, id, text)
+  if (!detail || feeling(text) !== 'disappointed') return null
+  const lines = lang === 'ja' ? [
+    `${detail.object}、ちゃんと焼き上がったんだね。初めての一つはうれしいのに、誰にもひと言も返ってこないと、その喜びまで置いていかれた感じがするよね。`,
+    `${detail.object}が完成したことは、まず誇っていい。それでも同僚の反応がなかった寂しさは、別の話として残るよな。`,
+    `わあ、${detail.object}ができたんだ！ でも、せっかくの初作品にひと言もなかったら、うれしさの隣にがっかりも座るよね。`,
+    `${detail.object}の完成は拍手ものなのに、客席が無音だと少し気まずいね。今日はその二つ、どっちも聞いたよ。`,
+  ] : lang === 'ko' ? [
+    `${detail.object}, 정말 다 됐네요. 처음 만든 기쁨은 분명한데, 아무도 한마디 안 해 주면 그 기쁨 옆에 허전함도 남죠.`,
+    `${detail.object}을 완성한 건 먼저 제대로 해낸 일이에요. 그래도 동료의 반응이 없었던 서운함은 따로 남을 만해요.`,
+    `와, ${detail.object} 완성이네요! 그런데 처음 만든 작품에 아무 말도 없으면 기쁜 마음 한쪽이 휑해지죠.`,
+    `${detail.object}은 박수받을 일인데 관객석이 조용했네요. 오늘은 그 성취와 서운함 둘 다 들었어요.`,
+  ] : lang === 'en' ? [
+    `${detail.object} is finished. Your first one deserves the joy, and the silence from your coworkers can still leave a hollow spot beside it.`,
+    `${detail.object} is a real accomplishment. It also makes sense that no reaction from your coworkers took some air out of the moment.`,
+    `You made ${detail.object}! I’m happy for you, and I hate that nobody gave the moment a word to land on.`,
+    `${detail.object} earned applause, then got a very quiet room. I heard both the win and the letdown.`,
+  ] : [
+    `${detail.object}真的烧好了。第一次做成的开心是真的，可同事一句回应都没有，那份落空也是真的。`,
+    `${detail.object}烧好是你实实在在做成的事，先替你记住这份成就。只是同事没有回应，让这份开心少了一个落脚处，也难怪你会失落。`,
+    `哇，第一次就把${detail.object}烧好了！我替你开心，可这么值得说一句的时刻没人回应，心里空一下也很正常。`,
+    `${detail.object}值得掌声，结果现场安静得像没发生过。今天这份成就和那点失落，我都听见了。`,
+  ]
+  return { ...detail, line: lines[ids.indexOf(id)] }
 }

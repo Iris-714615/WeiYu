@@ -48,7 +48,7 @@ import { VoiceProvider, VoiceSettings } from './voice-settings'
 import { Home, homeText, type HomeAction } from './Home'
 import { checkInReply, checkInText, clearCheckIn, makeCheckIn, promiseKey, readCheckIn, type CheckIn } from './check-in'
 import { Trial } from './Trial'
-import { loadConversation, saveConversation, clearConversation, conversationText, scenarios, type Conversation } from './continuation'
+import { loadConversation, saveConversation, clearConversation, readConversationAutoSave, setConversationAutoSave, conversationText, scenarios, type Conversation } from './continuation'
 import { readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
@@ -255,11 +255,15 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const key = promiseKey(lang, id)
   const [lines, setLines] = useState<Line[]>([])
   const [savedConversation, setSavedConversation] = useState<Conversation | null>(null)
+  const [autoSaveConversation, setAutoSaveConversation] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const ct = conversationText[lang]
   useEffect(() => {
     if (!active) return
-    const refresh = () => setSavedConversation(loadConversation(lang, id))
+    const refresh = () => {
+      setSavedConversation(loadConversation(lang, id))
+      setAutoSaveConversation(readConversationAutoSave(lang, id))
+    }
     refresh()
     window.addEventListener('storage', refresh)
     return () => window.removeEventListener('storage', refresh)
@@ -738,7 +742,17 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             dailyMood,
           ))
       if (!controller.signal.aborted) {
-        setLines([...history, { role: 'assistant', content }])
+        const nextLines: Line[] = [...history, { role: 'assistant', content }]
+        setLines(nextLines)
+        if (!retry && autoSaveConversation) {
+          try {
+            const saved = saveConversation(lang, id, nextLines.slice(since))
+            if (saved) setSavedConversation(saved)
+            setSaveError(false)
+          } catch {
+            setSaveError(true)
+          }
+        }
         if (!retry && !danger && tracking)
           encounter(
             history.length === 2 && history[0].content === opening ? 'moment' : 'visit',
@@ -1046,6 +1060,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             <details className="bond conversationArchive" open={!!savedConversation}>
               <summary>{ct.title}</summary>
               <small>{ct.description}</small>
+              <label className="conversation-auto-save">
+                <input type="checkbox" checked={autoSaveConversation} onChange={(event) => {
+                  setConversationAutoSave(lang, id, event.target.checked)
+                  setAutoSaveConversation(event.target.checked)
+                }} />
+                <span><strong>{ct.auto}</strong><small>{ct.autoDetail}</small></span>
+              </label>
               {savedConversation && <article><small>{ct.saved} · {new Date(savedConversation.savedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang)}</small><p>{savedConversation.lines.filter((line) => line.role === 'user').at(-1)?.content}</p>
               <button type="button" onClick={() => { if (window.confirm(ct.confirm)) { clearConversation(lang, id); setSavedConversation(null) } }}>{ct.remove}</button></article>}
               <button type="button" disabled={pending || failed || !lines.slice(since).some((line) => line.role === 'user') || lines.at(-1)?.role !== 'assistant'} onClick={() => {

@@ -1,4 +1,5 @@
 import { listeningRequest } from './dialogue'
+import { mixedFinishedWork } from './reactions'
 import type { Lang, Line } from './words'
 import { ids, type Person } from './cast'
 
@@ -140,6 +141,8 @@ export function subtext(lang: Lang, id: Person, lines: Line[], mode: number, wor
   if (mode === 2) return ''
   const listening = listeningRequest(text)
   if (listening.requested) return listening.standalone ? pick('listen') : ''
+  const mixedWork = mixedFinishedWork(lang, id, text)
+  if (mixedWork) return mixedWork.line
   if (credit(text)) return pick('credit')
   if (
     /祝|友達|축하|친구|朋友/.test(text) &&
