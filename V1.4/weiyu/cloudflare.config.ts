@@ -1,3 +1,4 @@
+import { commerceBindings } from './commerce/bindings.ts'
 import { existsSync } from 'node:fs'
 import { bindings, defineConfig } from 'cf/config'
 import starter from './starter.json' with { type: 'json' }
@@ -38,7 +39,7 @@ export default defineConfig({
   containers: media.containers,
   worker: {
     name: starter.name,
-    entrypoint: './src/server.ts',
+    entrypoint: './src/commerce/entry.ts',
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat', 'fetch_redirect_error', 'global_fetch_strictly_public'],
     workersDev: true,
@@ -56,6 +57,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       CF_VERSION_METADATA: bindings.versionMetadata(),
       DEMO_MODE: bindings.text('true'),
+      ...commerceBindings(),
       ...(media.enabled ? { DEMO_MODE: bindings.text('false') } : {}),
       DEMO_ACCESS_CODE: bindings.secret(),
       SESSION_SECRET: bindings.secret(),

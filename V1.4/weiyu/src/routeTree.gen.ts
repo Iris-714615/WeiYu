@@ -14,14 +14,29 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MemoriesRouteImport } from './routes/memories'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as RelationshipRouteImport } from './routes/relationship'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as AccountApikeysRouteImport } from './routes/account.apikeys'
+import { Route as AccountBillingRouteImport } from './routes/account.billing'
+import { Route as AccountCreditsRouteImport } from './routes/account.credits'
+import { Route as AccountFilesRouteImport } from './routes/account.files'
+import { Route as AccountProfileRouteImport } from './routes/account.profile'
+import { Route as AccountRedeemRouteImport } from './routes/account.redeem'
+import { Route as AccountSecurityRouteImport } from './routes/account.security'
+import { Route as AccountSupportRouteImport } from './routes/account.support'
+import { Route as AccountTeamRouteImport } from './routes/account.team'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAgentsRouteImport } from './routes/admin/agents'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
@@ -69,6 +84,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MemoriesRoute = MemoriesRouteImport.update({
   id: '/memories',
   path: '/memories',
@@ -94,9 +114,24 @@ const RelationshipRoute = RelationshipRouteImport.update({
   path: '/relationship',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioRoute = StudioRouteImport.update({
@@ -108,6 +143,61 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountApikeysRoute = AccountApikeysRouteImport.update({
+  id: '/apikeys',
+  path: '/apikeys',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountBillingRoute = AccountBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountCreditsRoute = AccountCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountFilesRoute = AccountFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountProfileRoute = AccountProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountRedeemRoute = AccountRedeemRouteImport.update({
+  id: '/redeem',
+  path: '/redeem',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSecurityRoute = AccountSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountSupportRoute = AccountSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AccountRoute,
+} as any)
+const AccountTeamRoute = AccountTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AccountRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -218,17 +308,31 @@ const AdminUsersIdRoute = AdminUsersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/account': typeof AccountRoute
+  '/account': typeof AccountRouteWithChildren
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/account/apikeys': typeof AccountApikeysRoute
+  '/account/billing': typeof AccountBillingRoute
+  '/account/credits': typeof AccountCreditsRoute
+  '/account/files': typeof AccountFilesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/account/redeem': typeof AccountRedeemRoute
+  '/account/security': typeof AccountSecurityRoute
+  '/account/support': typeof AccountSupportRoute
+  '/account/team': typeof AccountTeamRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -248,22 +352,36 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/characters/$id': typeof CharactersIdRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/account/apikeys': typeof AccountApikeysRoute
+  '/account/billing': typeof AccountBillingRoute
+  '/account/credits': typeof AccountCreditsRoute
+  '/account/files': typeof AccountFilesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/account/redeem': typeof AccountRedeemRoute
+  '/account/security': typeof AccountSecurityRoute
+  '/account/support': typeof AccountSupportRoute
+  '/account/team': typeof AccountTeamRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -283,6 +401,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/characters/$id': typeof CharactersIdRoute
+  '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/admin/users/$id': typeof AdminUsersIdRoute
 }
@@ -290,17 +409,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
-  '/account': typeof AccountRoute
+  '/account': typeof AccountRouteWithChildren
   '/daily': typeof DailyRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/account/apikeys': typeof AccountApikeysRoute
+  '/account/billing': typeof AccountBillingRoute
+  '/account/credits': typeof AccountCreditsRoute
+  '/account/files': typeof AccountFilesRoute
+  '/account/profile': typeof AccountProfileRoute
+  '/account/redeem': typeof AccountRedeemRoute
+  '/account/security': typeof AccountSecurityRoute
+  '/account/support': typeof AccountSupportRoute
+  '/account/team': typeof AccountTeamRoute
   '/admin/agents': typeof AdminAgentsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -320,6 +453,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/characters/$id': typeof CharactersIdRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/users_/$id': typeof AdminUsersIdRoute
 }
@@ -331,14 +465,28 @@ export interface FileRouteTypes {
     | '/account'
     | '/daily'
     | '/discover'
+    | '/forgot-password'
     | '/memories'
     | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/reset-password'
     | '/settings'
+    | '/sign-in'
+    | '/sign-up'
     | '/studio'
     | '/terms'
+    | '/verify-email'
+    | '/account/apikeys'
+    | '/account/billing'
+    | '/account/credits'
+    | '/account/files'
+    | '/account/profile'
+    | '/account/redeem'
+    | '/account/security'
+    | '/account/support'
+    | '/account/team'
     | '/admin/agents'
     | '/admin/analytics'
     | '/admin/audit'
@@ -358,22 +506,36 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/waitlist'
     | '/characters/$id'
+    | '/account/'
     | '/admin/'
     | '/admin/users/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/account'
     | '/daily'
     | '/discover'
+    | '/forgot-password'
     | '/memories'
     | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/reset-password'
     | '/settings'
+    | '/sign-in'
+    | '/sign-up'
     | '/studio'
     | '/terms'
+    | '/verify-email'
+    | '/account/apikeys'
+    | '/account/billing'
+    | '/account/credits'
+    | '/account/files'
+    | '/account/profile'
+    | '/account/redeem'
+    | '/account/security'
+    | '/account/support'
+    | '/account/team'
     | '/admin/agents'
     | '/admin/analytics'
     | '/admin/audit'
@@ -393,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/waitlist'
     | '/characters/$id'
+    | '/account'
     | '/admin'
     | '/admin/users/$id'
   id:
@@ -402,14 +565,28 @@ export interface FileRouteTypes {
     | '/account'
     | '/daily'
     | '/discover'
+    | '/forgot-password'
     | '/memories'
     | '/onboarding'
     | '/privacy'
     | '/refund'
     | '/relationship'
+    | '/reset-password'
     | '/settings'
+    | '/sign-in'
+    | '/sign-up'
     | '/studio'
     | '/terms'
+    | '/verify-email'
+    | '/account/apikeys'
+    | '/account/billing'
+    | '/account/credits'
+    | '/account/files'
+    | '/account/profile'
+    | '/account/redeem'
+    | '/account/security'
+    | '/account/support'
+    | '/account/team'
     | '/admin/agents'
     | '/admin/analytics'
     | '/admin/audit'
@@ -429,6 +606,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/waitlist'
     | '/characters/$id'
+    | '/account/'
     | '/admin/'
     | '/admin/users_/$id'
   fileRoutesById: FileRoutesById
@@ -436,17 +614,22 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
-  AccountRoute: typeof AccountRoute
+  AccountRoute: typeof AccountRouteWithChildren
   DailyRoute: typeof DailyRoute
   DiscoverRoute: typeof DiscoverRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   MemoriesRoute: typeof MemoriesRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
   RelationshipRoute: typeof RelationshipRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
+  SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
   StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   CharactersIdRoute: typeof CharactersIdRoute
 }
 
@@ -487,6 +670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/memories': {
       id: '/memories'
       path: '/memories'
@@ -522,11 +712,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelationshipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio': {
@@ -542,6 +753,83 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/': {
+      id: '/account/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/apikeys': {
+      id: '/account/apikeys'
+      path: '/apikeys'
+      fullPath: '/account/apikeys'
+      preLoaderRoute: typeof AccountApikeysRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/billing': {
+      id: '/account/billing'
+      path: '/billing'
+      fullPath: '/account/billing'
+      preLoaderRoute: typeof AccountBillingRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/credits': {
+      id: '/account/credits'
+      path: '/credits'
+      fullPath: '/account/credits'
+      preLoaderRoute: typeof AccountCreditsRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/files': {
+      id: '/account/files'
+      path: '/files'
+      fullPath: '/account/files'
+      preLoaderRoute: typeof AccountFilesRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/profile': {
+      id: '/account/profile'
+      path: '/profile'
+      fullPath: '/account/profile'
+      preLoaderRoute: typeof AccountProfileRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/redeem': {
+      id: '/account/redeem'
+      path: '/redeem'
+      fullPath: '/account/redeem'
+      preLoaderRoute: typeof AccountRedeemRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/security': {
+      id: '/account/security'
+      path: '/security'
+      fullPath: '/account/security'
+      preLoaderRoute: typeof AccountSecurityRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/support': {
+      id: '/account/support'
+      path: '/support'
+      fullPath: '/account/support'
+      preLoaderRoute: typeof AccountSupportRouteImport
+      parentRoute: typeof AccountRoute
+    }
+    '/account/team': {
+      id: '/account/team'
+      path: '/team'
+      fullPath: '/account/team'
+      preLoaderRoute: typeof AccountTeamRouteImport
+      parentRoute: typeof AccountRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -743,20 +1031,54 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface AccountRouteChildren {
+  AccountApikeysRoute: typeof AccountApikeysRoute
+  AccountBillingRoute: typeof AccountBillingRoute
+  AccountCreditsRoute: typeof AccountCreditsRoute
+  AccountFilesRoute: typeof AccountFilesRoute
+  AccountProfileRoute: typeof AccountProfileRoute
+  AccountRedeemRoute: typeof AccountRedeemRoute
+  AccountSecurityRoute: typeof AccountSecurityRoute
+  AccountSupportRoute: typeof AccountSupportRoute
+  AccountTeamRoute: typeof AccountTeamRoute
+  AccountIndexRoute: typeof AccountIndexRoute
+}
+
+const AccountRouteChildren: AccountRouteChildren = {
+  AccountApikeysRoute: AccountApikeysRoute,
+  AccountBillingRoute: AccountBillingRoute,
+  AccountCreditsRoute: AccountCreditsRoute,
+  AccountFilesRoute: AccountFilesRoute,
+  AccountProfileRoute: AccountProfileRoute,
+  AccountRedeemRoute: AccountRedeemRoute,
+  AccountSecurityRoute: AccountSecurityRoute,
+  AccountSupportRoute: AccountSupportRoute,
+  AccountTeamRoute: AccountTeamRoute,
+  AccountIndexRoute: AccountIndexRoute,
+}
+
+const AccountRouteWithChildren =
+  AccountRoute._addFileChildren(AccountRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
-  AccountRoute: AccountRoute,
+  AccountRoute: AccountRouteWithChildren,
   DailyRoute: DailyRoute,
   DiscoverRoute: DiscoverRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   MemoriesRoute: MemoriesRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
   RelationshipRoute: RelationshipRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
   StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   CharactersIdRoute: CharactersIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,0 +1,37 @@
+{
+  "defaultProvider": "stripe",
+  "products": [
+    {
+      "sku": "weiyu.night-plus.monthly",
+      "kind": "subscription",
+      "amount": 480,
+      "currency": "JPY",
+      "units": 0,
+      "interval": "monthly",
+      "subscriptionGroup": "weiyu-membership",
+      "refs": { "stripe": "price_weiyu_night_plus_monthly" },
+      "display": {
+        "ja": { "name": "Night Plus", "description": "思い出と声の手紙を、もう少し深く残す" },
+        "ko": { "name": "Night Plus", "description": "추억과 목소리 편지를 더 오래 간직해요" },
+        "zh": { "name": "Night Plus", "description": "扩大记忆和语音信的保存空间" },
+        "en": { "name": "Night Plus", "description": "More room for memories and voice letters" }
+      }
+    },
+    {
+      "sku": "weiyu.between-us.monthly",
+      "kind": "subscription",
+      "amount": 980,
+      "currency": "JPY",
+      "units": 0,
+      "interval": "monthly",
+      "subscriptionGroup": "weiyu-membership",
+      "refs": { "stripe": "price_weiyu_between_us_monthly" },
+      "display": {
+        "ja": { "name": "Between Us", "description": "二人だけの関係の記憶を、たっぷり残す" },
+        "ko": { "name": "Between Us", "description": "우리만의 관계와 기억을 넉넉하게 간직해요" },
+        "zh": { "name": "Between Us", "description": "保存更完整的长期记忆与关系节点" },
+        "en": { "name": "Between Us", "description": "Keep a fuller history of the relationship" }
+      }
+    }
+  ]
+}

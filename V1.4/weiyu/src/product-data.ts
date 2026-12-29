@@ -44,16 +44,35 @@ export function saveOnboardingProfile(profile: OnboardingProfile) {
   trackProductEvent('onboarding_completed', { need: profile.need, person: profile.person, language: profile.language })
 }
 
+const privateEventKey = /(text|content|message|prompt|reply|email|phone|token|secret|key|audio|transcript|memory|letter)/i
+
+function safeEventProps(detail: Record<string, string | number | boolean>) {
+  return Object.fromEntries(Object.entries(detail).filter(([key, value]) => {
+    if (privateEventKey.test(key)) return false
+    if (typeof value === 'string') return value.length <= 80
+    return typeof value === 'number' || typeof value === 'boolean'
+  }))
+}
+
 export function trackProductEvent(event: string, detail: Record<string, string | number | boolean> = {}) {
   if (typeof window === 'undefined') return
+  const safeEvent = /^[a-z][a-z0-9_.-]{1,63}$/.test(event) ? event : 'unknown'
+  const safeDetail = safeEventProps(detail)
   try {
     const current = JSON.parse(window.localStorage.getItem(eventKey) ?? '[]')
     const events = Array.isArray(current) ? current : []
-    events.push({ event, detail, at: new Date().toISOString() })
+    events.push({ event: safeEvent, detail: safeDetail, at: new Date().toISOString() })
     window.localStorage.setItem(eventKey, JSON.stringify(events.slice(-200)))
   } catch {
     // Product analytics must never block the experience.
   }
+  void fetch('/api/events/track', {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ event: safeEvent, props: safeDetail }),
+    keepalive: true,
+  }).catch(() => undefined)
 }
 
 export function readProductEvents() {

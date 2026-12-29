@@ -1,7 +1,7 @@
 {
   "name": "weiyu",
   "private": true,
-  "version": "1.40.0",
+  "version": "1.41.0",
   "license": "MIT",
   "author": "A7s AI <builder@a7s.ai>",
   "homepage": "https://builder.a7s.ai",
@@ -35,7 +35,8 @@
     "design:use": "node scripts/design.mjs use",
     "design:compile": "node scripts/design.mjs compile",
     "db:pull-local": "node scripts/db-pull-local.mjs",
-    "media:owner": "node media/owner-setup.mjs"
+    "media:owner": "node media/owner-setup.mjs",
+    "test:commerce": "node --test \"commerce/tests/*.test.ts\""
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -49,7 +50,8 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "sonner": "2.0.8",
-    "tailwind-merge": "3.7.3"
+    "tailwind-merge": "3.7.3",
+    "@waffo/pancake-ts": "0.30.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
@@ -73,3 +75,4 @@
     ]
   }
 }
+

@@ -1,3 +1,4 @@
+import { CommerceNavigation } from '../commerce/navigation.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
@@ -69,7 +70,7 @@ function Document({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body><CommerceNavigation />
         <QueryClientProvider client={queryClient}>
           <PublicSiteConfigProvider
             fallback={{

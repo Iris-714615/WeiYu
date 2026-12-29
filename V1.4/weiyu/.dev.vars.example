@@ -120,7 +120,7 @@ WEIYU_DOUBAO_API_KEY=
 # Only for redirect OAuth and explicit linking. Never expose this secret to the browser.
 # COMMERCE_GOOGLE_SECRET=
 # COMMERCE_REVIEW_OWNER=owner@your-domain.example
-# COMMERCE_CATALOG=
+# COMMERCE_CATALOG=  # JSON from commerce/weiyu-catalog.example.json, with real provider refs
 
 # Transactional mail sender & optional explicit channel selector:
 # `cloudflare` | `resend` | `smtp_relay` (auto-detected when left unset)
