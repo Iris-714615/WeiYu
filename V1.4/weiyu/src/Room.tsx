@@ -16,9 +16,8 @@ import {
 } from 'lucide-react'
 import { ids, labels, persona, color, voices, moments, type Person } from './cast'
 import { words, reply, type Lang, type Line } from './words'
-import { isRepetitive } from './reply-quality'
 import { buildReturnOpener } from './return-opener'
-import { buildRecallBundle, recallPrompt } from './memory-recall'
+import { availableMemories, buildRecallBundle } from './memory-recall'
 import { saveVoiceLetter } from './voice-letters'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
@@ -26,7 +25,6 @@ import {
   bondPhaseText,
   preferences,
   trackingEnabled,
-  conversationFacts,
   recall,
   remembered,
   matches,
@@ -68,11 +66,11 @@ const voiceNotes: Record<Lang, Record<Person, string>> = {
   },
 }
 
-export function Room({ view }: { view?: 'characters' | 'chat' | 'home' }) {
-  return <VoiceProvider><RoomContent view={view} /></VoiceProvider>
+export function Room({ view, person }: { person?: Person; view?: 'characters' | 'chat' | 'home' }) {
+  return <VoiceProvider><RoomContent person={person} view={view} /></VoiceProvider>
 }
 
-function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
+function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 'chat' | 'home' }) {
   const navigate = useNavigate({ from: '/' })
   const [lang, setLang] = useState<Lang>('ja')
   const [selected, setSelected] = useState<Person>('nagi')
@@ -93,12 +91,13 @@ function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
     const saved = localStorage.getItem('weiyu.language') || localStorage.getItem('weiyu.lang')
     const preferred = saved || navigator.language.slice(0, 2)
     setLang(preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
-    const last = ids.find((id) => id === localStorage.getItem('weiyu.person'))
+    if (person) localStorage.setItem('weiyu.person', person)
+    const last = person ?? ids.find((id) => id === localStorage.getItem('weiyu.person'))
     if (last) {
       setHasChosen(true)
       setSelected(last)
     }
-  }, [])
+  }, [person])
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = `未語 WeiYu · ${choosing ? ui.choose : home ? homeText[lang].title : profile.name}`
@@ -108,7 +107,7 @@ function RoomContent({ view }: { view?: 'characters' | 'chat' | 'home' }) {
     localStorage.setItem('weiyu.person', id)
     setHasChosen(true)
     setSelected(id)
-    void navigate({ to: '/', search: { view: 'chat' }, replace: true })
+    void navigate({ to: '/', search: { view: 'chat', person: id }, replace: true })
   }
   const languageMenu = (
     <label>
@@ -339,7 +338,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const happy = /开心|成功|好消息|高兴|通过了|合格|嬉し|うれし|やった|기뻐|좋은 일|해냈|합격|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(lastUser)
   const concerned = /难过|没赶上|累|压力|哭|不安|疲れ|つらい|悲し|힘들|지쳤|걱정|슬퍼|\b(?:sad|tired|overwhelmed|worried|scared|crying|exhausted|lonely)\b/i.test(lastUser)
   const alternate = id === 'seo' || id === 'yul' ? concerned : happy && !concerned
-  const thread = entries.find((e) => e.kind === 'fact' && !e.muted)
+  const thread = availableMemories(entries)[0]
   function continueThread(entry: Entry) {
     setEnded(false)
     setFailed(false)
@@ -434,7 +433,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     const controller = new AbortController()
     request.current = controller
     try {
-      const facts = suppressRecall ? [] : recall(loadEntries(), lastUser)
+      const facts = suppressRecall ? [] : recall(availableMemories(loadEntries()), lastUser)
       const source = lines
         .slice(since)
         .filter((l) => l.role === 'user')
@@ -679,16 +678,14 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         setQuiet(true)
         setMode(0)
       }
-      const facts = conversationFacts(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value)
-      const recallBundle = buildRecallBundle(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value, lang, id)
-      const recallContext = recallPrompt(recallBundle, lang, id)
-      const settings = { ...prefs, friend: prefs.friend || friendOnly, quiet: prefs.quiet || quiet, recallContext }
+      const facts = buildRecallBundle(suppressRecall ? [] : loadEntries(), context.slice(0, -1), value)
+      const settings = { ...prefs, friend: prefs.friend || friendOnly, quiet: prefs.quiet || quiet }
       const name = prefs.name.trim()
       const callMe =
         name && /私の呼び方|なんて呼んでくれる|何て呼ぶ|내 별명|뭐라고 부를|怎么称呼我|你叫我什么|\bwhat (?:do|would|should) you call me\b/i.test(value)
           ? { en: 'I call you ' + name + '.', ja: name + '、だよね。', ko: name + '! 그렇게 부를게요.', zh: '我叫你' + name + '呀。' }[lang]
           : ''
-      let content = danger
+      const content = danger
         ? t.crisis
         : boundaryReply(lang, id, value) ||
           callMe ||
@@ -708,10 +705,6 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             settings,
             dailyMood,
           ))
-      if (!danger && !controller.signal.aborted && isRepetitive(context, content)) {
-        const varied = await reply(context, lang, mode, '', AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]), facts, false, id, phase, content, { ...settings, quiet: true }, dailyMood)
-        if (varied && varied !== content) { content = varied; trackProductEvent('assistant_reply_varied', { language: lang, person: id }) }
-      }
       if (!controller.signal.aborted) {
         setLines([...history, { role: 'assistant', content }])
         if (!retry && !danger && tracking)
@@ -747,7 +740,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setDraft('')
     setTopic('')
   }
-  const returnPrompt = buildReturnOpener(lang, id, lastUser, entries.find((entry) => entry.kind === 'fact' && !entry.muted)?.text ?? '', dailyMood, phase)
+  const returnPrompt = !suppressRecall && thread ? buildReturnOpener(lang, id, thread.text) : ''
   const returnCopy = {
     en: 'Next time, we can start from this exact feeling.',
     ja: '次に会ったら、この気持ちの続きから始めよう。',
@@ -792,7 +785,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 ? { en: 'I’m listening. Take your time.', ja: '今日は、ゆっくり聞くよ。', ko: '오늘은 천천히 들을게요.', zh: '今天我慢慢听。' }[
                     lang
                   ]
-                : dailyGreeting || (phase
+                : dailyGreeting || returnPrompt || (phase
                   ? greeting(lang, id, phase)
                   : t.intro)}
             </p>
@@ -1238,7 +1231,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 <p>{a.end}</p>
                 <article className="chat-end-summary">
                   <small>{lang === 'ja' ? '今夜、残った一行' : lang === 'ko' ? '오늘 밤 남은 한 줄' : lang === 'en' ? 'One line from tonight' : '今晚留下的一句话'}</small>
-                  <p>“{returnPrompt}”</p>
+                  <p>{returnPrompt || lastUser}</p>
                   <span>{returnCopy}</span>
                   <strong>{phaseCopy}</strong>
                 </article>

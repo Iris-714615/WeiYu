@@ -4,7 +4,7 @@ import type { Person } from './cast'
 import { today } from './album'
 
 export type Milestone = 'first_meet' | 'remembered_detail' | 'first_return' | 'shared_ritual' | 'seven_nights'
-export type Bond = { days: string[]; moments: number; returns: number; lastMode: number; milestones: Milestone[] }
+export type Bond = { days: string[]; moments: number; returns: number; lastMode: number; milestones: Milestone[]; dates?: Partial<Record<Milestone, string>> }
 
 const supportedMemoryLanguages: Lang[] = ['ja', 'ko', 'zh', 'en']
 const milestoneOrder: Milestone[] = ['first_meet', 'remembered_detail', 'first_return', 'shared_ritual', 'seven_nights']
@@ -83,6 +83,10 @@ export function normalizeBond(value: unknown): Bond {
   if (days.length >= 7) next.add('seven_nights')
   return {
     days,
+    dates: Object.fromEntries(milestoneOrder.flatMap(key => {
+      const date = source.dates?.[key] ?? (key === 'first_meet' ? days[0] : key === 'seven_nights' ? days[6] : undefined)
+      return typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) ? [[key, date]] : []
+    })),
     moments: typeof source.moments === 'number' && Number.isFinite(source.moments) ? Math.max(0, source.moments) : 0,
     returns: typeof source.returns === 'number' && Number.isFinite(source.returns) ? Math.max(0, source.returns) : 0,
     lastMode: source.lastMode === 1 ? 1 : 0,
@@ -110,9 +114,11 @@ export function meet(key: string, action: 'visit' | 'moment' | 'return', mode: n
   if (action === 'return') b.returns++
   b.lastMode = mode
   const milestones = new Set<Milestone>(b.milestones)
-  if (action === 'visit' || action === 'moment') milestones.add('first_meet')
+  milestones.add('first_meet')
   if (action === 'return') milestones.add('first_return')
   if (b.days.length >= 7) milestones.add('seven_nights')
+  b.dates ??= {}
+  for (const key of milestones) if (!b.milestones.includes(key)) b.dates[key] = date
   b.milestones = milestoneOrder.filter((milestone) => milestones.has(milestone))
   localStorage.setItem(key, JSON.stringify(b))
   return b
@@ -121,6 +127,7 @@ export function meet(key: string, action: 'visit' | 'moment' | 'return', mode: n
 export function markMilestone(key: string, milestone: Milestone) {
   const b = readBond(key)
   if (!trackingEnabled(key) || b.milestones.includes(milestone)) return b
+  b.dates = { ...b.dates, [milestone]: today() }
   b.milestones = milestoneOrder.filter((item) => item === milestone || b.milestones.includes(item))
   localStorage.setItem(key, JSON.stringify(b))
   return b

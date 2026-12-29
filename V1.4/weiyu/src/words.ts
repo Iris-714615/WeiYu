@@ -1,3 +1,6 @@
+import { preferencePrompt, readConversationPreferences } from './conversation-preferences'
+import { evaluateLanguage, languageQualityHint } from './language-quality'
+import { diversityHint, isRepetitive } from './reply-quality'
 export const words = {
   en: {
     name: 'Nagi',
@@ -204,6 +207,7 @@ export async function reply(
   dailyMood = '',
 ) {
   if (prefs?.friend && mode === 1) mode = 0
+  const rhythm = readConversationPreferences(id)
   const { prompt, effective, wording, listen } = guidance(lang, id, mode, lines, phase)
   const stop = boundaryReply(lang, id, lines.at(-1)?.content ?? '')
   if (!letter && stop) return stop
@@ -230,6 +234,10 @@ export async function reply(
   }[lang]
   const last = recent.at(-1)?.content ?? ''
   const mood = feeling(last)
+  const mixed = !letter && !wording && !voice && effective !== 2 && (
+    lang === 'ja' && /通った|受かった|合格した|採用された|昇進した|優勝した/.test(last) && /泣|涙/.test(last)
+    || lang === 'ko' && /통과됐|통과했|합격했|붙었|승진했|우승했/.test(last) && /눈물|울었/.test(last)
+  )
   const completedWork = !letter && effective !== 2 && /焼き上がった|完成した|다 구워졌|완성했|완성됐|终于做完|烧好了|\b(?:finally finished|finished making)\b/i.test(last)
   const completedDetail = completedWork && !listen ? finishedWork(lang, id, last) : null
   const concreteChoice = !listen && /曲.*選|花.*選|タイトル.*つけ|(?:노래|곡).*골라|꽃.*골라|제목.*붙여|选.*歌|选.*花|取.*标题|\b(?:pick (?:me )?(?:a|one) (?:song|flower|jazz tune)|give today a title|name (?:this|tonight))\b/i.test(last)
@@ -314,6 +322,11 @@ export async function reply(
     }[lang],
     focus,
     roleTexture,
+    languageQualityHint(lang, id),
+    mixed ? (lang === 'ja'
+      ? 'うまくいったことと涙、その両方に触れる。涙の理由を推測せず、自分の反応を短く返す。'
+      : '잘된 일과 눈물이 난 순간을 둘 다 짚어요. 눈물의 이유를 추측하지 말고 내 반응을 짧게 전해요.') : '',
+    !letter && !wording && !listen && !prefs?.quiet ? preferencePrompt(rhythm, lang) : '',
     completedWork ? {
       en: 'They report that the work is already finished. Acknowledge the finished thing before talking about any plans for it.',
       ja: '作品はもう完成した、という報告。これから出来上がるような返事や質問はせず、出来上がったものに短く反応する。',
@@ -377,6 +390,12 @@ export async function reply(
   if (letter) return draft
   const source = recent.filter((l) => l.role === 'user').map((l) => l.content)
   async function acceptable(candidate: string) {
+    const flags = evaluateLanguage(lang, candidate).flags
+    if (flags.some(flag => ['non-japanese', 'non-korean', 'translationese', 'template-or-explanation'].includes(flag))) return false
+    if (!wording && !voice && rhythm.initiative === 'listen' && /[?？]/.test(candidate)) return false
+    if (!wording && !voice && rhythm.pace === 'quiet' && candidate.length > (lang === 'en' ? 120 : 55)) return false
+    if (isRepetitive(recent, candidate)) return false
+    if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|溜め|抱えて|我慢|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
     if (completedDetail && !candidate.includes(completedDetail.object)) return false
     if (completedWork && /[?？]|出荷|いい色|焼き上がりが楽しみ|どんな色|출고|색이 예쁘|궁금|기대돼|会是什么样|looking forward to (?:seeing|finding out)/i.test(candidate)) return false
@@ -514,7 +533,7 @@ export async function reply(
   }[lang]
   for (const temperature of [0.35]) {
     const corrected = await complete(
-      [{ role: 'system', content: system + '\n' + repair }, ...turns],
+      [{ role: 'system', content: system + '\n' + repair + '\n' + diversityHint(lang) }, ...turns],
       signal,
       temperature,
     )
@@ -532,6 +551,20 @@ export async function reply(
     }[lang]
     const choice = options[music ? 0 : flower ? 1 : 2]
     if (!previous.some((line) => nearDuplicate(line.content, choice))) return choice
+  }
+  if (mixed) {
+    const response = lang === 'ja' ? {
+      nagi: 'うまくいったんだね。涙が出たところも、ゆっくり聞かせて。',
+      ren: 'うまくいったことと、涙が出たこと。どっちも今日の話だよ。',
+      yul: '僕、今すごくうれしい。でも、泣けてきたところも聞いてたい。',
+      seo: 'おめでとう、で話を締めるのは早いね。涙のところ、もう少し一緒にいよう。',
+    } : {
+      nagi: '잘됐네요. 눈물이 났다는 얘기도 가만히 듣고 있어요.',
+      ren: '일이 잘돼도 눈물은 날 수 있죠. 지금 이유까지 설명할 필요는 없어요.',
+      yul: '저도 기뻐서 축하부터 하고 싶었는데, 눈물이 났다는 말이 마음에 남아요.',
+      seo: '축하 한마디로 끝낼 뻔했네요. 눈물 얘기도 듣고 싶어요.',
+    }
+    if (!isRepetitive(recent, response[id]) && !nearDuplicate(avoid, response[id])) return response[id]
   }
   if (completedDetail && !previous.some((line) => nearDuplicate(line.content, completedDetail.line)) && !nearDuplicate(avoid, completedDetail.line)) return completedDetail.line
   if (!listen && !voice && effective !== 2 && sketch && !previous.some((line) => nearDuplicate(line.content, sketch))) return sketch

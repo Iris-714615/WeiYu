@@ -309,3 +309,18 @@
 .membership-entitlement-row span { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .65rem; border-radius: 999px; background: rgba(255,255,255,.68); color: #745e68; font-size: .68rem; }
 .membership-entitlement-row svg { color: #8d6e7b; }
 @media (max-width: 720px) { .membership-status-card { grid-template-columns: 1fr; } .membership-status-side { justify-items: start; } }
+
+.relationship-timeline, .memory-conflict-banner {
+  display: grid; gap: 1rem; margin-block: 1.25rem; padding: clamp(1rem, 3vw, 2rem);
+  background: #fffaf5; border: 1px solid #eaded8; border-radius: 1.5rem; overflow-wrap: anywhere;
+}
+.relationship-timeline h2 { font-size: 1.35rem; font-weight: 500; margin: .6rem 0 0; }
+.timeline-event { display: flex; align-items: baseline; gap: 1rem; padding: .85rem 0; border-top: 1px solid #eaded8; }
+.timeline-event time { font-size: .78rem; color: var(--product-muted); white-space: nowrap; }
+.timeline-event small { display: block; margin-top: .25rem; line-height: 1.65; }
+.memory-layer-strip { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; font-size: .84rem; }
+.memory-layer-strip strong { margin-right: .4rem; }
+.memory-conflict-banner p { margin: 0; font-size: .85rem; }
+.memory-conflict-banner button { height: auto; white-space: normal; overflow-wrap: anywhere; }
+.conversation-preferences-card label { display: grid; gap: .5rem; font-size: .85rem; }
+.conversation-preferences-card select { background: white; color: inherit; border: 1px solid #eaded8; border-radius: .8rem; padding: .75rem; }

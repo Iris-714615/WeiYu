@@ -14,21 +14,42 @@ export function classifyMemory(entry: Entry): LayeredMemory {
 }
 
 export function layerMemories(entries: Entry[]) {
-  return entries.filter((entry) => !entry.muted).map(classifyMemory)
+  return entries.filter((entry) => !entry.muted && entry.kind === 'fact').map(classifyMemory)
 }
 
-export function detectMemoryConflicts(entries: Entry[]): MemoryConflict[] {
-  const memories = layerMemories(entries)
-  const groups = new Map<string, LayeredMemory[]>()
-  for (const memory of memories) {
-    const words = memory.text.toLowerCase().replace(/[^\p{L}\p{N}\u4e00-\u9fff]+/gu, ' ').trim().split(/\s+/).filter(Boolean)
-    const phrase = words.slice(0, 2).join(' ')
-    if (phrase.length < 2) continue
-    const current = groups.get(phrase) ?? []
-    current.push(memory)
-    groups.set(phrase, current)
+// Only compare explicit single-valued facts or opposite preferences about the same thing.
+function subject(raw: string) {
+  const text = raw.normalize('NFKC').toLowerCase().replace(/[。.!！]+$/, '').trim()
+  const fields = [
+    ['cat', /^(?:うちの|私の|我家|我的|우리 |내 |my )?(?:猫の名前は|猫叫|猫的名字是|고양이 이름은\s*|cat(?:'s name is| is called)\s+)(.+)$/],
+    ['dog', /^(?:うちの|私の|我家|我的|우리 |내 |my )?(?:犬の名前は|狗叫|狗的名字是|강아지 이름은\s*|dog(?:'s name is| is called)\s+)(.+)$/],
+    ['name', /^(?:私の名前は|我的名字是|我叫|제 이름은\s*|내 이름은\s*|my name is\s+)(.+)$/],
+    ['city', /^(?:我住在|i live in\s+|(?:私は)?)([^、,。]{1,24})(?:に住んでいます|に住んでる|에 살아요)$/],
+    ['city', /^(?:我住在|i live in\s+)([^、,。]{1,24})$/],
+  ] as const
+  for (const [key, pattern] of fields) {
+    const value = pattern.exec(text)?.[1]?.replace(/(?:です|이에요|예요)$/, '').trim()
+    if (value) return { key, value }
   }
-  return [...groups.entries()].filter(([, group]) => group.length > 1 && new Set(group.map((entry) => entry.text)).size > 1).map(([phrase, group]) => ({ phrase, entries: group.slice(0, 3) })).slice(0, 4)
+  const prefix = /^(?:我)?(不喜欢|喜欢|讨厌|i like |i love |i hate |i don['’]t like )(.+)$/.exec(text)
+  const suffix = /^(?:私は|저는 |나는 )?(.+?)(?:が|は|을\s*|를\s*|이\s*|가\s*)(好きじゃない|好き|嫌い|좋아해요|싫어해요|싫어요|좋아요)(?:です)?$/.exec(text)
+  const topic = (prefix?.[2] ?? suffix?.[1])?.trim()
+  if (!topic) return null
+  return { key: `taste-${topic}`, value: /不喜欢|讨厌|hate|don['’]t|じゃない|嫌い|싫/.test(prefix?.[1] ?? suffix?.[2] ?? '') ? 'no' : 'yes' }
+}
+
+// Call with exactly one companion's album.
+export function detectMemoryConflicts(entries: Entry[]): MemoryConflict[] {
+  const groups = new Map<string, { values: Set<string>; entries: LayeredMemory[] }>()
+  for (const entry of layerMemories(entries)) {
+    const field = subject(entry.text)
+    if (!field) continue
+    const group = groups.get(field.key) ?? { values: new Set<string>(), entries: [] as LayeredMemory[] }
+    group.values.add(field.value)
+    group.entries.push(entry)
+    groups.set(field.key, group)
+  }
+  return [...groups].filter(([, group]) => group.values.size > 1).map(([phrase, group]) => ({ phrase, entries: group.entries }))
 }
 
 export function layerLabel(layer: MemoryLayer, lang: 'ja' | 'ko' | 'zh' | 'en') {

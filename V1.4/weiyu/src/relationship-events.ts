@@ -1,6 +1,7 @@
 import type { Person } from './cast'
 import type { Entry } from './album'
-import type { Bond, Milestone } from './bond'
+import type { Lang } from './words'
+import { milestoneLabel, type Bond } from './bond'
 
 export type RelationshipEvent = {
   id: string
@@ -11,10 +12,15 @@ export type RelationshipEvent = {
   detail: string
 }
 
-export function buildRelationshipTimeline(person: Person, bond: Bond, entries: Entry[], labels: Record<RelationshipEvent['kind'], string>) {
+export function buildRelationshipTimeline(lang: Lang, person: Person, bond: Bond, entries: Entry[], labels: Record<RelationshipEvent['kind'], string>) {
   const events: RelationshipEvent[] = []
-  bond.days.forEach((date, index) => events.push({ id: `${person}-return-${date}`, person, kind: index === 0 ? 'return' : 'return', at: date, title: labels.return, detail: `${index + 1}` }))
-  bond.milestones.forEach((milestone: Milestone, index) => events.push({ id: `${person}-milestone-${milestone}`, person, kind: milestone === 'shared_ritual' ? 'ritual' : 'milestone', at: bond.days[index] ?? bond.days.at(-1) ?? new Date().toLocaleDateString('sv-SE'), title: labels[milestone as RelationshipEvent['kind']] ?? labels.milestone, detail: milestone }))
+  for (const milestone of bond.milestones) {
+    const at = bond.dates?.[milestone]
+    if (at) events.push({ id: `${person}-milestone-${milestone}`, person, kind: 'milestone', at, title: milestoneLabel(lang, milestone), detail: '' })
+  }
+  for (const at of bond.days.slice(1)) {
+    if (!events.some(event => event.at === at)) events.push({ id: `${person}-return-${at}`, person, kind: 'return', at, title: labels.return, detail: '' })
+  }
   entries.filter((entry) => !entry.muted).slice(0, 6).forEach((entry) => events.push({ id: `${person}-${entry.id}`, person, kind: entry.kind === 'letter' ? 'ritual' : 'memory', at: entry.date, title: entry.kind === 'letter' ? labels.ritual : labels.memory, detail: entry.text }))
   return events.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12)
 }

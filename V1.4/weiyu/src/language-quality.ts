@@ -8,7 +8,7 @@ export function evaluateJapanese(text: string): LanguageQuality {
   const flags: string[] = []
   if (/[。！？]/.test(text)) checks.push('punctuation')
   if (!/あなた|君|ちゃん|です|ます|だよ|よね/.test(text)) checks.push('pronoun-safe')
-  if (/笑|w|ちゃんと|つまり|要するに|心/.test(text)) flags.push('template-or-explanation')
+  if (/^つまり、|^要するに、|お気持ちお察しします|お気持ちはよく分かります/.test(text)) flags.push('template-or-explanation')
   if (text.length > 80) flags.push('too-long')
   if (!/[ぁ-ゖァ-ヺ]/.test(text)) flags.push('non-japanese')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }
