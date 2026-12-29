@@ -47,6 +47,7 @@ import { loadConversation, saveConversation, clearConversation, conversationText
 import { readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
+import { canSaveDeepMemory, canUseVoiceLetter, readMembership } from './membership'
 
 const voiceNotes: Record<Lang, Record<Person, string>> = {
   en: { nagi: 'Soft and unhurried', ren: 'Low, steady, and clear', yul: 'Bright and youthful', seo: 'Warm and relaxed, with a hint of a smile' },
@@ -256,9 +257,16 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [topic, setTopic] = useState('')
   const handledActivation = useRef<typeof activation>(null)
   const [panel, setPanel] = useState<
-    'note' | 'end' | 'due' | 'preview' | 'book' | 'fact' | 'letter' | 'trial' | ''
+    'note' | 'end' | 'due' | 'preview' | 'book' | 'fact' | 'letter' | 'membership' | 'trial' | ''
   >('')
   const a = copy[lang]
+  const membershipCopy = lang === 'ja'
+    ? { title: 'この続きは、ふたりの夜に残しておける', body: '無料版では声の手紙を1通、深い記憶を3つまで試せます。7日間プレビューを始めると、今夜の関係をもう少し深く続けられます。', action: '7日間プレビューを見る', later: '今は戻る' }
+    : lang === 'ko'
+      ? { title: '이 다음 장면은 둘만의 밤으로 남겨 둘 수 있어요', body: '무료에서는 목소리 편지 1통과 깊은 기억 3개를 먼저 경험할 수 있어요. 7일 프리뷰를 시작하면 오늘의 관계를 더 깊게 이어 갈 수 있어요.', action: '7일 프리뷰 보기', later: '일단 돌아가기' }
+      : lang === 'en'
+        ? { title: 'Keep the next chapter between you two', body: 'Free includes one voice letter and three deeper memories to try. A seven-night preview opens the fuller relationship for tonight.', action: 'See the seven-night preview', later: 'Return for now' }
+        : { title: '把下一章留在你们之间', body: '免费版可以先体验 1 封语音信和 3 条深层记忆。开启 7 晚预览后，今晚的关系可以继续往深处走。', action: '查看 7 晚体验', later: '先回到聊天' }
   migrateRelationship(id)
   const albumKey = memoryKey(id)
   const [entries, setEntries] = useState<Entry[]>([])
@@ -368,6 +376,11 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   }
   function storeEntry(kind: Entry['kind'], value: string, replace = editing) {
     const all = loadEntries()
+    if (kind === 'fact' && !replace && !canSaveDeepMemory(readMembership(), all.filter((entry) => entry.kind === 'fact' && !entry.muted).length)) {
+      trackProductEvent('membership_gate_seen', { feature: 'deep_memory', language: lang, person: id })
+      setPanel('membership')
+      return
+    }
     if (replace) forgetContext()
     const original = all.find((e) => e.id === replace)
     const duplicate = all.find((e) => e.kind === kind && e.text === value.trim())
@@ -394,6 +407,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setPanel('book')
   }
   async function writeLetter() {
+    const all = loadEntries()
+    if (!canUseVoiceLetter(readMembership(), all.filter((entry) => entry.kind === 'letter').length)) {
+      trackProductEvent('membership_gate_seen', { feature: 'voice_letter', language: lang, person: id })
+      setPanel('membership')
+      return
+    }
     setPanel('letter')
     setWriting(true)
     setLetter('')
@@ -939,6 +958,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               book: a.book,
               fact: a.keep,
               letter: a.letter,
+              membership: membershipCopy.title,
               trial: a.feedback,
               '': '',
             }[panel]
@@ -1154,6 +1174,16 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 </>
               )
             )}
+          </>
+        )}
+        {panel === 'membership' && (
+          <>
+            <article className="membership-gate">
+              <small>{membershipCopy.title}</small>
+              <p>{membershipCopy.body}</p>
+            </article>
+            <a className="main" href="/account" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
+            <button onClick={closePanel}>{membershipCopy.later}</button>
           </>
         )}
         {panel === 'note' && (

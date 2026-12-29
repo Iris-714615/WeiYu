@@ -287,3 +287,14 @@
 .arc-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: #eee5e0; }
 .arc-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8d6e7b, #d09c9c); }
 .arc-progress-card .button-primary { justify-self: start; }
+.membership-status-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 1.5rem; align-items: center; margin-bottom: 1rem; padding: 1.25rem 1.4rem; border: 1px solid rgba(141,110,123,.24); border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(244,229,224,.72)); }
+.membership-status-copy h2 { margin: .15rem 0 .4rem; font-family: var(--font-display, Georgia, serif); font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 500; }
+.membership-status-copy p:not(.product-eyebrow) { max-width: 600px; margin: 0; color: var(--product-muted); font-size: .78rem; line-height: 1.6; }
+.membership-status-side { display: grid; justify-items: end; gap: .25rem; min-width: 170px; }
+.membership-status-side strong { color: var(--product-ink); font-size: 1.05rem; }
+.membership-status-side span, .membership-status-side small { color: var(--product-muted); font-size: .7rem; }
+.membership-status-side button { margin-top: .45rem; white-space: nowrap; }
+.membership-entitlement-row { display: flex; flex-wrap: wrap; gap: .45rem; grid-column: 1 / -1; }
+.membership-entitlement-row span { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .65rem; border-radius: 999px; background: rgba(255,255,255,.68); color: #745e68; font-size: .68rem; }
+.membership-entitlement-row svg { color: #8d6e7b; }
+@media (max-width: 720px) { .membership-status-card { grid-template-columns: 1fr; } .membership-status-side { justify-items: start; } }

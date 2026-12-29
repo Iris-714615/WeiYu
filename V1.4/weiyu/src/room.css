@@ -948,3 +948,6 @@
 .chat-end-summary span { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .chat-end-summary strong { color: var(--peach); font-size: 12px; font-weight: 500; }
 .after-chat-links a.soft-link { color: var(--peach); border-color: color-mix(in srgb, var(--peach) 40%, transparent); }
+.membership-gate { display: grid; gap: .65rem; padding: 1rem 1.1rem; border: 1px solid rgba(206, 157, 157, .35); border-radius: 18px; background: linear-gradient(135deg, rgba(255, 245, 240, .85), rgba(247, 231, 232, .72)); }
+.membership-gate small { color: var(--peach, #9d7180); font-size: .82rem; font-weight: 700; line-height: 1.45; }
+.membership-gate p { margin: 0; color: rgba(48, 41, 55, .72); font-size: .78rem; line-height: 1.65; }
