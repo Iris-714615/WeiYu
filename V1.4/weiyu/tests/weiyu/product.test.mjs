@@ -104,6 +104,32 @@ test('commerce membership refresh unlocks paid limits without trusting local pre
     globalThis.fetch = previousFetch
   }
 })
+test('commerce membership cache is isolated when the active account changes', async () => {
+  data.clear()
+  const previousFetch = globalThis.fetch
+  let account = 'account-a'
+  globalThis.fetch = async () => Response.json({ signedIn: true, accountId: account, planTier: account === 'account-a' ? 'weiyu.between-us.monthly' : 'free' })
+  try {
+    assert.equal((await refreshMembershipFromCommerce()).plan, 'premium')
+    account = 'account-b'
+    assert.equal((await refreshMembershipFromCommerce()).status, 'free')
+    assert.equal(readMembership().status, 'free')
+  } finally {
+    globalThis.fetch = previousFetch
+  }
+})
+
+test('sync summary counts records without exposing message content', async () => {
+  const { summarizeSyncSnapshot } = await import('../../src/sync.ts')
+  const summary = summarizeSyncSnapshot({ schema: 2, exportedAt: '2026-12-29T00:00:00.000Z', checksum: 'x', data: {
+    'weiyu.person': 'nagi',
+    'weiyu.conversation.ja.nagi': JSON.stringify({ savedAt: 1, lines: [] }),
+    'weiyu.conversation.ko.ren': JSON.stringify({ savedAt: 2, lines: [] }),
+    'weiyu.relationship.nagi.memories': JSON.stringify([{ id: 'm', text: 'private', date: '2026-12-29', kind: 'fact' }]),
+  } })
+  assert.deepEqual(summary, { exportedAt: '2026-12-29T00:00:00.000Z', records: 4, conversations: 2, memories: 1, relationships: 1, languages: ['ja', 'ko'], people: ['nagi'] })
+})
+
 test('account sync deletion calls the account-scoped delete endpoint', async () => {
   const previousFetch = globalThis.fetch
   let method = ''

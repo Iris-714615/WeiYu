@@ -20,11 +20,14 @@ export function AccountSyncBridge() {
     }
     void run()
     const onFocus = () => { void run() }
+    const onAccountChanged = () => { void run() }
     window.addEventListener('focus', onFocus)
+    window.addEventListener('starter:account-changed', onAccountChanged)
     const timer = window.setInterval(run, 5 * 60 * 1000)
     return () => {
       disposed = true
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('starter:account-changed', onAccountChanged)
       window.clearInterval(timer)
     }
   }, [])

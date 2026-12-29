@@ -4,6 +4,7 @@ const accountSyncEnabledKey = 'weiyu.account-sync.enabled'
 const accountSyncBaselinePrefix = 'weiyu.account-sync.baseline.v1.'
 const accountSyncAccountKey = 'weiyu.account-sync.account-id.v1'
 const legacyAccountId = '__legacy__'
+const legacyBaselineKey = 'weiyu.account-sync.baseline.v1'
 
 type AccountSyncBaseline = { revision: number; checksum: string; updated: number | null }
 
@@ -58,7 +59,17 @@ export async function readAccountSync(): Promise<AccountSyncRead | null> {
   const accountId = typeof session.accountId === 'string' && session.accountId ? session.accountId : legacyAccountId
   if (previousAccountId && previousAccountId !== accountId) localStorage.removeItem(accountSyncAccountKey)
   localStorage.setItem(accountSyncAccountKey, accountId)
-  return readJson<AccountSyncRead>(await fetch('/api/commerce/weiyu/snapshot', { credentials: 'same-origin', cache: 'no-store' }))
+  const result = await readJson<AccountSyncRead>(await fetch('/api/commerce/weiyu/snapshot', { credentials: 'same-origin', cache: 'no-store' }))
+  if (accountId !== legacyAccountId && result.snapshot?.checksum) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem(legacyBaselineKey) ?? 'null') as Partial<AccountSyncBaseline> | null
+      if (legacy?.checksum === result.snapshot.checksum && typeof legacy.revision === 'number') {
+        localStorage.setItem(baselineKey(accountId), JSON.stringify({ revision: result.revision, checksum: result.snapshot.checksum, updated: result.updated }))
+        localStorage.removeItem(legacyBaselineKey)
+      }
+    } catch { /* ignore malformed legacy state */ }
+  }
+  return result
 }
 
 export async function uploadAccountSync(expectedRevision = 0, snapshot?: SyncSnapshot) {
