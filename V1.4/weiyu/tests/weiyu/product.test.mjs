@@ -512,6 +512,49 @@ test('reply rejects Korean purchase-based psychological inference and repairs it
   assert.doesNotMatch(result, /괜찮다는 뜻|그 정도 여유|챙길 수 있다는 건|괜찮은 판단/)
   assert.ok(calls.length >= 2)
 })
+test('reply rejects unsupported purchase optimism in Japanese and Korean', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('短く、余白を残す') || prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) {
+      return Response.json({ choices: [{ message: { content: prompt.includes('短く、余白を残す') ? 'プリンは買えたんだね。今夜は静かにしていよう。' : '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
+    }
+    return Response.json({ choices: [{ message: { content: prompt.includes('短く、余白を残す') ? 'プリンを買えたなら、明日はうまくいくよ。' : '불안한 중에 푸딩까지 골랐다니 진짜예요. 내일 잘 될 거예요.' } }] })
+  })
+  const ja = await reply([{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。今日は少し静かにいたい。' }], 'ja', 0, '', new AbortController().signal, [], false, 'yul')
+  const ko = await reply([{ role: 'user', content: '내일 면접이 불안하지만 돌아오는 길에 푸딩을 샀어요. 오늘은 조금 조용히 있고 싶어요.' }], 'ko', 0, '', new AbortController().signal, [], false, 'yul')
+  assert.doesNotMatch(ja, /うまくいく|大丈夫/)
+  assert.doesNotMatch(ko, /진짜예요|잘 될 거예요/)
+  assert.match(ja, /プリン|面接/)
+  assert.match(ko, /푸딩|면접/)
+})
+
+test('reply avoids observed-smile and romantic certainty claims in follow-up turns', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) return Response.json({ choices: [{ message: { content: '지금 온 답장만으로도 오늘은 조금 가벼워졌네요. 기대는 천천히 두어도 괜찮아요.' } }] })
+    return Response.json({ choices: [{ message: { content: '기대라는 게 원래 그렇게 커져서 오는 거니까요. 지금 이 웃음이 진짜이잖아요.' } }] })
+  })
+  const result = await reply(
+    [
+      { role: 'assistant', content: '좋아하는 사람에게 답장이 왔어요.' },
+      { role: 'user', content: '너무 기대하면 실망할까 봐 겁나요.' },
+    ],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'seo',
+  )
+  assert.doesNotMatch(result, /기대라는 게 원래|지금 이 웃음이 진짜/)
+  assert.match(result, /답장|기대/)
+})
+
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(
