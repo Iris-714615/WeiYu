@@ -252,6 +252,11 @@
 .settings-card dt { color: var(--product-muted); }
 .settings-card dd { margin: 0; text-align: right; }
 .settings-card .button-quiet { justify-self: start; margin-top: auto; }
+.settings-boundary { display: grid; gap: .45rem; margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--product-line); }
+.settings-boundary > span { color: var(--product-muted); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+.settings-boundary label { display: flex; align-items: center; gap: .55rem; font-size: .82rem; }
+.settings-boundary input { accent-color: var(--product-accent); }
+.settings-boundary small { color: var(--product-muted); font-size: .72rem; line-height: 1.5; }
 .settings-actions { display: grid; gap: .65rem; margin-top: auto; }
 .settings-actions button { justify-content: center; }
 .button-danger { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .7rem 1rem; border: 1px solid rgba(151, 70, 70, .22); border-radius: 999px; background: rgba(255, 244, 242, .8); color: #98534e; font: inherit; font-size: .76rem; cursor: pointer; }
