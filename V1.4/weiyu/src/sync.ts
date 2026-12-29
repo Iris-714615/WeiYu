@@ -6,6 +6,28 @@ import { trackProductEvent } from './product-data'
 const languages = ['ja', 'ko', 'zh', 'en']
 export const maxBackupBytes = 10 * 1024 * 1024
 export type SyncSnapshot = { schema: 2; exportedAt: string; checksum: string; data: Record<string, string> }
+export type SyncSummary = {
+  exportedAt: string
+  records: number
+  conversations: number
+  memories: number
+  relationships: number
+  languages: string[]
+  people: string[]
+}
+export function summarizeSyncSnapshot(snapshot: SyncSnapshot): SyncSummary {
+  const keys = Object.keys(snapshot.data)
+  const people = [...new Set(keys.map((key) => key.match(/^weiyu\.relationship\.([a-z]+)(?:\.|$)/)?.[1]).filter(Boolean) as string[])]
+  const conversations = keys.filter((key) => key.startsWith('weiyu.conversation.')).length
+  const memories = keys.filter((key) => key.endsWith('.memories')).reduce((total, key) => {
+    try {
+      const value = JSON.parse(snapshot.data[key])
+      return total + (Array.isArray(value) ? value.length : 0)
+    } catch { return total }
+  }, 0)
+  const languages = [...new Set(keys.map((key) => key.match(/^weiyu\.conversation\.([a-z]+)\./)?.[1]).filter(Boolean) as string[])]
+  return { exportedAt: snapshot.exportedAt, records: keys.length, conversations, memories, relationships: people.length, languages, people }
+}
 const portable = new Set(['weiyu.person', 'weiyu.language', 'weiyu.lang', 'weiyu.profile.v1', 'weiyu.daily-history.v1'])
 for (const id of ids) {
   const relationship = relationshipKey(id)

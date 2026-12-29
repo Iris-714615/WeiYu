@@ -11,7 +11,10 @@ export type MembershipState = {
 }
 
 const key = 'weiyu.membership.v1'
-const serverKey = 'weiyu.membership.server.v1'
+const serverKeyPrefix = 'weiyu.membership.server.v1.'
+const currentAccountKey = 'weiyu.membership.account-id.v1'
+const legacyAccountId = '__legacy__'
+function serverKey(accountId: string) { return accountId === legacyAccountId ? 'weiyu.membership.server.v1' : serverKeyPrefix + accountId }
 const previewDays = 7
 
 const empty: MembershipState = {
@@ -25,7 +28,10 @@ const duration = previewDays * 86_400_000
 export function readMembership(now = Date.now()): MembershipState {
   if (typeof window === 'undefined') return empty
   try {
-    const server = JSON.parse(localStorage.getItem(serverKey) ?? 'null') as Partial<MembershipState> | null
+    const accountId = localStorage.getItem(currentAccountKey)
+    const server = accountId
+      ? JSON.parse(localStorage.getItem(serverKey(accountId)) ?? 'null') as Partial<MembershipState> | null
+      : null
     if (server?.status === 'active' && server.source === 'commerce' && (server.plan === 'plus' || server.plan === 'premium')) {
       return { plan: server.plan, status: 'active', startedAt: null, expiresAt: null, source: 'commerce' }
     }
@@ -43,20 +49,25 @@ export async function refreshMembershipFromCommerce(): Promise<MembershipState> 
   if (typeof window === 'undefined') return empty
   try {
     const response = await fetch('/api/commerce/session', { credentials: 'same-origin', cache: 'no-store' })
-    const payload = await response.json().catch(() => null) as { signedIn?: boolean; planTier?: string } | null
+    const payload = await response.json().catch(() => null) as { signedIn?: boolean; accountId?: string; planTier?: string } | null
+    const previousAccountId = localStorage.getItem(currentAccountKey)
     if (!response.ok || payload?.signedIn !== true) {
-      localStorage.removeItem(serverKey)
+      if (previousAccountId) localStorage.removeItem(serverKey(previousAccountId))
+      localStorage.removeItem(currentAccountKey)
       return readMembership()
     }
+    const accountId = typeof payload.accountId === 'string' && payload.accountId ? payload.accountId : legacyAccountId
+    if (previousAccountId && previousAccountId !== accountId) localStorage.removeItem(serverKey(previousAccountId))
+    localStorage.setItem(currentAccountKey, accountId)
     const tier = (payload.planTier ?? '').toLowerCase()
     const plan = tier.includes('between-us') || tier.includes('premium') ? 'premium' : tier.includes('night-plus') || tier.includes('plus') ? 'plus' : null
     if (!plan) {
-      localStorage.removeItem(serverKey)
+      localStorage.removeItem(serverKey(accountId))
       localStorage.removeItem(key)
       return empty
     }
     const next: MembershipState = { plan, status: 'active', startedAt: null, expiresAt: null, source: 'commerce' }
-    localStorage.setItem(serverKey, JSON.stringify(next))
+    localStorage.setItem(serverKey(accountId), JSON.stringify(next))
     return next
   } catch {
     return readMembership()

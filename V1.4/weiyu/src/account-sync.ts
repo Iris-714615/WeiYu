@@ -1,7 +1,9 @@
 import { createSyncSnapshot, restoreSyncSnapshot, validateSyncSnapshot, type SyncSnapshot } from './sync'
 
 const accountSyncEnabledKey = 'weiyu.account-sync.enabled'
-const accountSyncBaselineKey = 'weiyu.account-sync.baseline.v1'
+const accountSyncBaselinePrefix = 'weiyu.account-sync.baseline.v1.'
+const accountSyncAccountKey = 'weiyu.account-sync.account-id.v1'
+const legacyAccountId = '__legacy__'
 
 type AccountSyncBaseline = { revision: number; checksum: string; updated: number | null }
 
@@ -19,21 +21,25 @@ export function setAccountSyncEnabled(enabled: boolean) {
   if (enabled) localStorage.setItem(accountSyncEnabledKey, '1')
   else {
     localStorage.removeItem(accountSyncEnabledKey)
-    localStorage.removeItem(accountSyncBaselineKey)
+    const accountId = localStorage.getItem(accountSyncAccountKey)
+    if (accountId) localStorage.removeItem(baselineKey(accountId))
+    localStorage.removeItem(accountSyncAccountKey)
   }
 }
 
-function readBaseline(): AccountSyncBaseline | null {
+function baselineKey(accountId: string) { return accountId === legacyAccountId ? 'weiyu.account-sync.baseline.v1' : accountSyncBaselinePrefix + accountId }
+
+function readBaseline(accountId = localStorage.getItem(accountSyncAccountKey)): AccountSyncBaseline | null {
   try {
-    const value = JSON.parse(localStorage.getItem(accountSyncBaselineKey) ?? 'null') as Partial<AccountSyncBaseline> | null
+    const value = JSON.parse(accountId ? localStorage.getItem(baselineKey(accountId)) ?? 'null' : 'null') as Partial<AccountSyncBaseline> | null
     if (!value || typeof value.revision !== 'number' || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.checksum !== 'string') return null
     return { revision: value.revision, checksum: value.checksum, updated: value.updated === null || Number.isFinite(value.updated) ? value.updated ?? null : null }
   } catch { return null }
 }
 
-function writeBaseline(result: AccountSyncRead) {
-  if (!result.snapshot) return
-  localStorage.setItem(accountSyncBaselineKey, JSON.stringify({ revision: result.revision, checksum: result.snapshot.checksum, updated: result.updated }))
+function writeBaseline(result: AccountSyncRead, accountId = localStorage.getItem(accountSyncAccountKey)) {
+  if (!result.snapshot || !accountId) return
+  localStorage.setItem(baselineKey(accountId), JSON.stringify({ revision: result.revision, checksum: result.snapshot.checksum, updated: result.updated }))
 }
 
 async function readJson<T>(response: Response): Promise<T> {
@@ -43,8 +49,15 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 export async function readAccountSync(): Promise<AccountSyncRead | null> {
-  const session = await readJson<{ signedIn?: boolean }>(await fetch('/api/commerce/session', { credentials: 'same-origin', cache: 'no-store' }))
-  if (session.signedIn !== true) return null
+  const session = await readJson<{ signedIn?: boolean; accountId?: string }>(await fetch('/api/commerce/session', { credentials: 'same-origin', cache: 'no-store' }))
+  const previousAccountId = localStorage.getItem(accountSyncAccountKey)
+  if (session.signedIn !== true) {
+    localStorage.removeItem(accountSyncAccountKey)
+    return null
+  }
+  const accountId = typeof session.accountId === 'string' && session.accountId ? session.accountId : legacyAccountId
+  if (previousAccountId && previousAccountId !== accountId) localStorage.removeItem(accountSyncAccountKey)
+  localStorage.setItem(accountSyncAccountKey, accountId)
   return readJson<AccountSyncRead>(await fetch('/api/commerce/weiyu/snapshot', { credentials: 'same-origin', cache: 'no-store' }))
 }
 
@@ -67,7 +80,8 @@ export async function deleteAccountSync() {
     credentials: 'same-origin',
     headers: { Accept: 'application/json' },
   }))
-  localStorage.removeItem(accountSyncBaselineKey)
+  const accountId = localStorage.getItem(accountSyncAccountKey)
+  if (accountId) localStorage.removeItem(baselineKey(accountId))
 }
 
 export async function restoreAccountSync(): Promise<{ snapshot: SyncSnapshot; revision: number } | null> {
@@ -99,3 +113,21 @@ export async function syncAccountSnapshot(): Promise<'disabled' | 'signed_out' |
 
 
 
+
+
+export type AccountSyncConflict = {
+  local: SyncSnapshot
+  remote: AccountSyncRead
+  baseline: AccountSyncBaseline | null
+}
+
+export async function inspectAccountSyncConflict(): Promise<AccountSyncConflict | null> {
+  const remote = await readAccountSync()
+  if (!remote?.snapshot) return null
+  const local = await createSyncSnapshot()
+  const baseline = readBaseline()
+  const changedRemotely = !baseline || remote.revision !== baseline.revision || remote.snapshot.checksum !== baseline.checksum
+  const changedLocally = !baseline || local.checksum !== baseline.checksum
+  if (!changedRemotely || !changedLocally) return null
+  return { local, remote, baseline }
+}

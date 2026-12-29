@@ -345,7 +345,32 @@ export async function commerce(
       try {
         const ctx = await resolveAccount(request, env)
         if (ctx.source === 'session') {
-          return json({ signedIn: true, userId: ctx.userId, accountId: ctx.accountId, viewAs: { active: false } })
+          const bound = await bindEnvironment(request, env)
+          const subscription = await sql(
+            bound.db,
+            `SELECT o.sku AS sku
+               FROM starter_orders o
+              WHERE o.account_id = ? AND o.environment = ?
+                AND o.kind = 'subscription' AND o.status = 'paid'
+                AND COALESCE(o.subscription_status, 'active') NOT IN ('paused', 'ended')
+              ORDER BY o.created DESC LIMIT 1`,
+            ctx.accountId,
+            bound.environment,
+          ).first<{ sku: string | null }>()
+          const paidOrder = await sql(
+            bound.db,
+            `SELECT 1 AS paid FROM starter_orders
+              WHERE account_id = ? AND environment = ? AND status = 'paid' LIMIT 1`,
+            ctx.accountId,
+            bound.environment,
+          ).first<{ paid: number }>()
+          return json({
+            signedIn: true,
+            userId: ctx.userId,
+            accountId: ctx.accountId,
+            planTier: subscription?.sku || (paidOrder ? 'paid' : 'free'),
+            viewAs: { active: false },
+          })
         }
       } catch {
         // Unauthenticated session probe.
