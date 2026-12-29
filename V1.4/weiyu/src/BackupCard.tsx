@@ -112,12 +112,12 @@ export function BackupCard({ lang }: { lang: Lang }) {
     </div>
     <div className="settings-actions" style={{ marginTop: '0.75rem' }}>
       <Cloud size={16} aria-hidden="true" /><span>{t.cloud.detail}</span>
-      <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(() => uploadCloud())}>{t.cloud.upload}</button>
-      <button type="button" className="button-quiet" disabled={busy || !cloudReady} onClick={() => run(restoreCloud)}>{t.cloud.restore}</button>
-      <button type="button" className="button-danger" disabled={busy || !cloudReady} onClick={() => run(removeCloud)}>{t.cloud.delete}</button>
+      <button type="button" className="button-quiet" disabled={busy || !cloudReady} title={!cloudReady ? t.cloud.unavailable : undefined} aria-label={!cloudReady ? `${t.cloud.upload} · ${t.cloud.unavailable}` : t.cloud.upload} onClick={() => run(() => uploadCloud())}>{t.cloud.upload}</button>
+      <button type="button" className="button-quiet" disabled={busy || !cloudReady} title={!cloudReady ? t.cloud.unavailable : undefined} aria-label={!cloudReady ? `${t.cloud.restore} · ${t.cloud.unavailable}` : t.cloud.restore} onClick={() => run(restoreCloud)}>{t.cloud.restore}</button>
+      <button type="button" className="button-danger" disabled={busy || !cloudReady} title={!cloudReady ? t.cloud.unavailable : undefined} aria-label={!cloudReady ? `${t.cloud.delete} · ${t.cloud.unavailable}` : t.cloud.delete} onClick={() => run(removeCloud)}>{t.cloud.delete}</button>
     </div>
     <label className="choice-row" style={{ marginTop: '0.75rem' }}>
-      <input type="checkbox" checked={autoSync} disabled={!cloudReady || busy} onChange={event => toggleAutoSync(event.target.checked)} />
+      <input type="checkbox" checked={autoSync} disabled={!cloudReady || busy} aria-label={t.cloud.auto} title={!cloudReady ? t.cloud.unavailable : undefined} onChange={event => toggleAutoSync(event.target.checked)} />
       <span><strong>{t.cloud.auto}</strong><small>{t.cloud.autoDetail}</small></span>
     </label>
     {!cloudReady && <div className="sync-signin"><p>{t.cloud.unavailable}</p><a className="button-quiet" href={`/account?lang=${lang}`}>{t.cloud.login}</a></div>}
