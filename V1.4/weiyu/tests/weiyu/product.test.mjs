@@ -55,6 +55,8 @@ test('milestones survive reload and do not acquire fictitious dates', () => {
   const timeline = buildRelationshipTimeline('ko', 'ren', legacy, [], {})
   assert.equal(timeline.length, 1)
   assert.match(timeline[0].title, /[가-힣]/)
+  const withDaily = buildRelationshipTimeline('ko', 'ren', legacy, [], { ritual: '우리의 루틴' }, [{ date: '2026-12-30', lang: 'ja', person: 'ren', mood: '少し疲れた', moodId: 'tired' }])
+  assert.equal(withDaily[0].detail, '조금 지쳤어요')
 })
 test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '오, 뭔가 기대됐나 봐요. 들으면 듣고 싶어요.').flags.includes('awkward-korean'))

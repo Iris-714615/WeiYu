@@ -215,7 +215,8 @@ function RelationshipPage({ lang }: { lang: Lang }) {
   const journeyBody = milestoneNextText(lang, activeRow.id, activeRow.state.nextMilestone)
   const timelineLabels = { return: lang === 'ja' ? '戻ってきた夜' : lang === 'ko' ? '다시 돌아온 밤' : lang === 'en' ? 'A night you returned' : '你回来的一晚', milestone: lang === 'ja' ? '節目を越えた' : lang === 'ko' ? '관계의 장면' : lang === 'en' ? 'A shared milestone' : '关系节点', remembered_detail: lang === 'ja' ? '覚えてくれたこと' : lang === 'ko' ? '기억해 준 것' : lang === 'en' ? 'Something remembered' : '被记住的细节', ritual: lang === 'ja' ? 'ふたりの習慣' : lang === 'ko' ? '우리의 루틴' : lang === 'en' ? 'A ritual between you' : '你们的约定', memory: lang === 'ja' ? '残した記憶' : lang === 'ko' ? '남긴 기억' : lang === 'en' ? 'A memory you kept' : '你留下的记忆' }
   const activeEntries = readEntries(lang, activeRow.id)
-  const activeTimeline = buildRelationshipTimeline(lang, activeRow.id, activeRow.state.days || activeRow.state.milestones.length ? readBond(relationshipKey(activeRow.id)) : normalizeBond(null), activeEntries, { ...timelineLabels, ritual: text[lang].memories.letters })
+  const activeDaily = readDailyCheckins().filter((entry) => entry.person === activeRow.id)
+  const activeTimeline = buildRelationshipTimeline(lang, activeRow.id, activeRow.state.days || activeRow.state.milestones.length ? readBond(relationshipKey(activeRow.id)) : normalizeBond(null), activeEntries, { ...timelineLabels, ritual: text[lang].memories.letters }, activeDaily)
   return <section className="product-section page-section">
     <div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div>
     <div className="relationship-summary">
