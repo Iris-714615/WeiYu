@@ -217,9 +217,9 @@ function DailyPage({ lang }: { lang: Lang }) {
   const [selectedMood, setSelectedMood] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const moods = lang === 'ja' ? ['少し疲れた', '安心したい', 'うれしいことがあった'] : lang === 'ko' ? ['조금 지쳤어요', '안심하고 싶어요', '좋은 일이 있었어요'] : lang === 'en' ? ['A little tired', 'I need softness', 'Something good happened'] : ['有点累', '想被安稳地接住', '发生了一件小好事']
-  const streak = dailyStreak(history.filter((entry) => entry.lang === lang && entry.person === activePerson))
-  const current = history.find((entry) => entry.date === today && entry.lang === lang && entry.person === activePerson)
-  const last = [...history].reverse().find((entry) => entry.lang === lang && entry.person === (profile?.person ?? 'nagi'))
+  const streak = dailyStreak(history.filter((entry) => entry.person === activePerson))
+  const current = history.find((entry) => entry.date === today && entry.person === activePerson)
+  const last = [...history].reverse().find((entry) => entry.person === (profile?.person ?? 'nagi'))
   const lastMemory = readEntries(lang, activePerson).find((entry) => entry.kind === 'fact' && !entry.muted)
   const returnLabels = {
     eyebrow: lang === 'ja' ? '前回の続き' : lang === 'ko' ? '지난 대화에서 이어서' : lang === 'en' ? 'Pick up where you left off' : '从上次的这里继续',

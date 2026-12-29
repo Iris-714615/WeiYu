@@ -84,6 +84,11 @@ export function readLatestDailyCheckin(lang: Lang, person?: Person) {
   return [...entries].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
 }
 
+export function readLatestDailyCheckinForPerson(person: Person) {
+  const entries = readDailyCheckins().filter((entry) => entry.person === person)
+  return [...entries].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
+}
+
 export function saveDailyCheckin(entry: DailyCheckin) {
   if (typeof window === 'undefined') return
   const entries = readDailyCheckins().filter((item) => !(item.date === entry.date && item.lang === entry.lang && item.person === entry.person))

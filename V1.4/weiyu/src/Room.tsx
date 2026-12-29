@@ -44,7 +44,7 @@ import { Home, homeText, type HomeAction } from './Home'
 import { checkInReply, checkInText, clearCheckIn, makeCheckIn, promiseKey, readCheckIn, type CheckIn } from './check-in'
 import { Trial } from './Trial'
 import { loadConversation, saveConversation, clearConversation, conversationText, scenarios, type Conversation } from './continuation'
-import { readLatestDailyCheckin, trackProductEvent } from './product-data'
+import { readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
 
@@ -284,7 +284,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [since, setSince] = useState(0)
   const phase = tracking ? closeness(bond) : 0
   const bt = bondText[lang]
-  const dailyCheckin = readLatestDailyCheckin(lang, id)
+  const dailyCheckin = readLatestDailyCheckinForPerson(id)
   const dailyMood = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
   const dailyGreeting = dailyMood
     ? {
