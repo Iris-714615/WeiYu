@@ -5,6 +5,7 @@ import { fallback, feeling, finishedWork, personalReaction } from '../../src/rea
 import { voiceMood, cloudVoiceText, playbackTrim } from '../../src/voice-delivery.ts'
 import { voiceProfile } from '../../src/voice-profiles.ts'
 import { auditionText, auditionMoods } from '../../src/voice-audition.ts'
+import { buildConversationArc } from '../../src/conversation-arc.ts'
 
 const store = new Map()
 globalThis.localStorage = {
@@ -232,4 +233,19 @@ test('unseen feelings receive a direct and differentiated response', () => {
     assert.equal(new Set(replies).size, 4, lang)
     assert.ok(replies.every((reply) => reply && reply.length > 20), lang)
   }
+})
+
+
+test('conversation arc tracks emotional turns without inventing a new mood', () => {
+  assert.equal(buildConversationArc([
+    { role: 'user', content: '오늘 좋은 일이 있었어요.' },
+    { role: 'assistant', content: '좋은 소식이네요.' },
+    { role: 'user', content: '그런데 지금은 좀 허전해요.' },
+  ]).kind, 'dropping')
+  assert.equal(buildConversationArc([
+    { role: 'user', content: '오늘은 너무 지쳤어요.' },
+    { role: 'assistant', content: '많이 지쳤겠어요.' },
+    { role: 'user', content: '오늘은 농담 말고 그냥 같이 있어 줘요.' },
+  ]).kind, 'quiet_after_heavy')
+  assert.equal(buildConversationArc([{ role: 'user', content: '그냥 같이 있어 줘요.' }]).kind, 'quiet')
 })

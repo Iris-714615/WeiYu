@@ -148,6 +148,7 @@ import { guidance, boundaryReply } from './dialogue'
 import { feeling, fallback, personalReaction, nostalgic, finishedWork, mixedFinishedWork } from './reactions'
 import type { Preferences } from './bond'
 import { subtext } from './subtext'
+import type { ConversationArc } from './conversation-arc'
 import type { Person } from './cast'
 
 function polishReply(text: string, lang: Lang) {
@@ -215,6 +216,7 @@ export type RelationshipContext = {
   milestones: string[]
   displayName?: string
   checkInTopic?: string
+  arc?: ConversationArc
 }
 export async function reply(
   lines: Line[],
@@ -251,30 +253,68 @@ export async function reply(
     ja: '明日への願いを「〜ますように。」の形で一文だけ。過去の描写は不要。',
     ko: '내일을 위한 소망 한 문장만 써요. “바라요.”로 끝내요.',
   }[lang]
+  const arcGuidance = relationship?.arc ? {
+    en: {
+      lifting: 'The user moved from a heavier feeling into something lighter. Do not erase the earlier weight with a bright celebration.',
+      dropping: 'The user moved from a brighter feeling into a heavier one. Follow the new weight and do not keep cheering.',
+      mixed: 'The user is carrying more than one feeling tonight. Hold the newest feeling while leaving room for the other one.',
+      quiet_after_heavy: 'The user is asking for quiet after a heavier feeling. Stay present without reopening the topic or asking for a solution.',
+      quiet: 'The user is asking for a low-pressure presence. Keep it short and do not turn it into an interview.',
+      steady: 'The emotional tone is steady. Add one specific detail instead of escalating the feeling.',
+    },
+    ja: {
+      lifting: '重い気持ちから少し明るい話へ移った。前の重さを明るさで消さない。',
+      dropping: '明るい話から重い気持ちへ移った。祝う調子を続けず、今の重さに合わせる。',
+      mixed: 'いくつかの気持ちが同時にある。直近の気持ちを受け止めつつ、もう一つも消さない。',
+      quiet_after_heavy: '重い話のあとで、ただ一緒にいてほしい。掘り返さず、質問を増やさない。',
+      quiet: '低い圧のままそばにいる。短く、聞き役でいる。',
+      steady: '気持ちは大きく動いていない。具体的な細部を一つ返し、感情を盛らない。',
+    },
+    ko: {
+      lifting: '무거운 마음에서 조금 밝은 이야기로 옮겨 왔어요. 앞의 무게를 밝은 축하로 지우지 않아요.',
+      dropping: '밝은 이야기에서 무거운 마음으로 옮겨 왔어요. 계속 들뜨지 말고 지금의 무게를 따라가요.',
+      mixed: '여러 감정이 함께 있어요. 가장 최근 마음을 먼저 받되 다른 감정도 지우지 않아요.',
+      quiet_after_heavy: '힘든 이야기 뒤에 그냥 곁에 있어 달라는 뜻이에요. 다시 캐묻거나 해결책을 꺼내지 않아요.',
+      quiet: '부담을 낮추고 짧게 곁에 있어요. 인터뷰처럼 묻지 않아요.',
+      steady: '감정의 결이 크게 바뀌지 않았어요. 구체적인 세부 하나만 짚고 과장하지 않아요.',
+    },
+    zh: {
+      lifting: '她从较重的情绪转到轻一点的话题。不要用明亮庆祝抹掉前面的重量。',
+      dropping: '她从开心转到低落。跟随现在的低落，不要继续兴奋。',
+      mixed: '她今晚同时带着几种情绪。先接住最新的感受，也别抹掉另一层。',
+      quiet_after_heavy: '她在沉重之后只想有人陪着。不要重新追问，也不要急着给方案。',
+      quiet: '她想要低压力的陪伴。短一点，不要变成盘问。',
+      steady: '情绪整体稳定。抓一个具体细节，不要把情绪继续放大。',
+    },
+  }[lang][relationship?.arc.kind ?? 'steady'] : ''
   const relationshipGuidance = relationship ? {
     en: [
       `Relationship stage ${Math.min(2, Math.max(0, relationship.phase))} with ${relationship.days} conversation day${relationship.days === 1 ? '' : 's'}, ${relationship.returns} return${relationship.returns === 1 ? '' : 's'}, and ${relationship.moments} shared moment${relationship.moments === 1 ? '' : 's'}.`,
       relationship.phase === 0 ? 'Keep first-meeting warmth and do not imply a history that has not been built.' : relationship.phase === 1 ? 'Let familiarity show through one relevant detail, without listing the relationship history.' : 'You may sound settled and familiar. Use a shared ritual or name only when it fits the newest message.',
       relationship.displayName ? `The user chose to be called “${relationship.displayName}”. Use it sparingly and only when it sounds natural.` : '',
       relationship.checkInTopic ? `A private check-in exists about “${relationship.checkInTopic}”. Never reveal it as hidden context. Mention it only when the user clearly returns to that topic.` : '',
+      arcGuidance,
     ],
     ja: [
       `関係の段階は${Math.min(2, Math.max(0, relationship.phase))}。話した日は${relationship.days}日、戻ってきた回数は${relationship.returns}回、共有した時間は${relationship.moments}回。`,
       relationship.phase === 0 ? 'まだ初対面の距離。築いていない思い出や親密さを作らない。' : relationship.phase === 1 ? '親しさは、本人が話した細部を一つ使う程度にする。関係の履歴を説明しない。' : '落ち着いた親しさを出してよい。ふたりの約束や名前は最新の話に自然に合う時だけ使う。',
       relationship.displayName ? `本人が呼ばれたい名前は「${relationship.displayName}」。自然な時に、使いすぎず呼ぶ。` : '',
       relationship.checkInTopic ? `非公開の明日の約束は「${relationship.checkInTopic}」。隠し情報として明かさず、本人がその話題に戻った時だけ触れる。` : '',
+      arcGuidance,
     ],
     ko: [
       `관계 단계는 ${Math.min(2, Math.max(0, relationship.phase))}단계예요. 대화한 날 ${relationship.days}일, 다시 돌아온 횟수 ${relationship.returns}회, 함께 만든 순간 ${relationship.moments}회예요.`,
       relationship.phase === 0 ? '아직 처음 만난 거리예요. 쌓이지 않은 추억이나 친밀함을 만들어 내지 않아요.' : relationship.phase === 1 ? '익숙함은 상대가 직접 말한 세부 하나로만 보여 줘요. 관계 기록을 설명하지 않아요.' : '편안한 친밀함을 보여 줘도 좋아요. 둘만의 약속이나 이름은 지금 말과 자연스럽게 맞을 때만 써요.',
       relationship.displayName ? `상대가 불리고 싶은 이름은 “${relationship.displayName}”예요. 자연스러울 때만 가끔 불러요.` : '',
       relationship.checkInTopic ? `비공개 내일 약속은 “${relationship.checkInTopic}”예요. 숨은 배경이라고 밝히지 말고, 상대가 그 이야기로 돌아왔을 때만 언급해요.` : '',
+      arcGuidance,
     ],
     zh: [
       `关系阶段是${Math.min(2, Math.max(0, relationship.phase))}，聊过${relationship.days}天，主动回来${relationship.returns}次，共同片刻${relationship.moments}次。`,
       relationship.phase === 0 ? '仍是初识距离，不要凭空制造未建立的回忆和亲密感。' : relationship.phase === 1 ? '熟悉感只通过一个她亲自说过、且与当前话题有关的细节体现，不要解释关系历史。' : '可以更自然、更熟悉。只有在贴合当前话题时才使用共同约定或称呼。',
       relationship.displayName ? `她选择的称呼是“${relationship.displayName}”。自然时偶尔使用，不要每句都叫。` : '',
       relationship.checkInTopic ? `有一条私人的明日约定“${relationship.checkInTopic}”。不要暴露这是隐藏背景，只有她明显回到这个话题时才提起。` : '',
+      arcGuidance,
     ],
   }[lang].filter(Boolean).join('\n') : ''
   const background = {

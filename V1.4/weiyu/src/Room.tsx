@@ -18,6 +18,7 @@ import { ids, labels, persona, color, voices, moments, type Person } from './cas
 import { words, reply, type Lang, type Line } from './words'
 import { buildReturnOpener } from './return-opener'
 import { availableMemories, buildRecallBundle, inferMemoryLanguage } from './memory-recall'
+import { buildConversationArc } from './conversation-arc'
 import { letterLanguage, migrateVoiceLetters } from './voice-letters'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
@@ -572,7 +573,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             '',
             undefined,
             '',
-            relationshipContext,
+            { ...relationshipContext, arc: buildConversationArc(lines) },
           )
       const first = wish.split(/[。！？!?.\n]/)[0].trim()
       const valid = { en: /^(?:I hope|May)\s+.{6,120}$/i, zh: /^愿.{4,48}$/, ja: /ように$/, ko: /바라요$/ }[lang].test(first)
@@ -784,7 +785,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             retry && lines.at(-1)?.role === 'assistant' ? lines.at(-1)?.content : '',
             settings,
             dailyMood,
-            relationshipContext,
+            { ...relationshipContext, arc: buildConversationArc(context) },
           ))
       if (!controller.signal.aborted) {
         const nextLines: Line[] = [...history, { role: 'assistant', content }]
