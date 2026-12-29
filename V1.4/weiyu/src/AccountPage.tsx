@@ -14,7 +14,7 @@ import { WEIYU_PLAN_SKUS } from './commerce/weiyu-plan'
 const copy = {
   ja: {
     title: 'どの夜も、あとから聴き返せるように。',
-    detail: '相手ごとに思い出と声の手紙を残せます。7日間の無料体験は2つのプランで共通です。料金は予定額で、支払いや自動更新はありません。',
+    detail: '相手ごとに思い出と声の手紙を残せます。2つのプランで7日間の無料体験を共有します。体験中は請求されず、有料プランの料金と更新条件は決済画面で確認できます。',
     states: { free: '無料で利用中', preview: '無料体験中', paused: '体験を一時停止中', expired: '無料体験は終了しました', active: 'メンバーシップ利用中' },
     until: '体験終了', pause: '無料に戻す', resume: '体験を再開', start: '7日間無料で試す', change: 'このプランに変更', checkout: '決済へ進む', current: '利用中',
     memory: '思い出', letter: '声の手紙', all: '4人全員と会話', each: '相手ごとの保存枠', manage: '思い出を整理',
@@ -24,7 +24,7 @@ const copy = {
   },
   ko: {
     title: '다시 듣고 싶은 밤을 남겨요.',
-    detail: '상대별로 기억과 목소리 편지를 보관해요. 두 플랜의 무료 체험 기간은 합쳐서 7일이에요. 표시된 금액은 예정 가격이며 결제나 자동 갱신은 없어요.',
+    detail: '상대별로 기억과 목소리 편지를 보관해요. 두 플랜이 7일 무료 체험을 함께 사용해요. 체험 중에는 청구되지 않고, 유료 플랜의 가격과 갱신 조건은 결제 화면에서 확인할 수 있어요.',
     states: { free: '무료 이용 중', preview: '무료 체험 중', paused: '체험 일시 중지', expired: '무료 체험이 끝났어요', active: '멤버십 이용 중' },
     until: '체험 종료', pause: '무료로 돌아가기', resume: '체험 다시 시작', start: '7일 무료 체험', change: '이 플랜으로 변경', checkout: '결제로 계속하기', current: '이용 중',
     memory: '기억', letter: '목소리 편지', all: '네 명 모두와 대화', each: '상대별 보관 한도', manage: '기억 정리하기',
@@ -34,7 +34,7 @@ const copy = {
   },
   zh: {
     title: '把想重听的夜晚留下来。',
-    detail: '每位角色都有自己的回忆册和语音信。两档方案共用 7 天免费体验，以下为拟定价格，体验期间和到期后都不会扣费或自动续订。',
+    detail: '每位角色都有自己的回忆册和语音信。两档方案共用 7 天免费体验，体验期间不会扣费，付费方案的价格和续费条件会在结算页明确展示。',
     states: { free: '免费使用中', preview: '免费体验中', paused: '体验已暂停', expired: '免费体验已结束', active: '会员方案生效中' },
     until: '体验截止', pause: '暂停体验，回到免费版', resume: '恢复体验', start: '免费体验 7 天', change: '切换到此方案', checkout: '继续去结算', current: '正在使用',
     memory: '记忆', letter: '语音信', all: '四位角色均可聊天', each: '每位角色可保存', manage: '整理回忆册',
@@ -44,7 +44,7 @@ const copy = {
   },
   en: {
     title: 'Keep the nights you want to hear again.',
-    detail: 'Each companion has a separate album. Both plans share one seven-day preview. Prices are estimates. There is no charge or automatic renewal.',
+    detail: 'Each companion has a separate album. Both plans share one seven-day preview. You are not charged during the preview. Paid-plan pricing and renewal terms are shown at checkout.',
     states: { free: 'Free plan', preview: 'Free preview', paused: 'Preview paused', expired: 'Preview ended', active: 'Membership active' },
     until: 'Preview ends', pause: 'Pause and return to Free', resume: 'Resume preview', start: 'Try free for 7 days', change: 'Switch plan', checkout: 'Continue to checkout', current: 'Current plan',
     memory: 'Memories', letter: 'Voice letters', all: 'Chat with all four companions', each: 'Storage per companion', manage: 'Manage album',
