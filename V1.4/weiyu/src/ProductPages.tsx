@@ -10,6 +10,7 @@ import { accountLabel, ensureLocalAccount, readAccount, readDeviceId } from './a
 import { createSyncSnapshot, readLastSyncSnapshot, restoreSyncSnapshot } from './sync'
 import { buildRelationshipTimeline } from './relationship-events'
 import { detectMemoryConflicts, layerLabel, layerMemories } from './memory-layers'
+import { personaFingerprintText } from './persona-engine'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
 import { daysRemaining, membershipFeatureLabels, membershipPlanName, membershipStatusLabel, readMembership, startMembershipPreview, type MembershipPlan, type MembershipState } from './membership'
 
@@ -155,7 +156,7 @@ function HomePage({ lang }: { lang: Lang }) {
 
 function DiscoverPage({ lang }: { lang: Lang }) {
   const t = text[lang].discover
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Compass size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="character-grid">{ids.map((id) => { const profile = persona(lang, id); return <article className="character-card" key={id} style={{ '--role-color': color[id] } as CSSProperties}><div className="character-portrait"><img src={`/${id}.png`} alt="" /><span className="character-badge">{profile.style}</span></div><div className="character-body"><div className="character-title"><div><h2>{profile.name}</h2><p>{profile.bio}</p></div><span className="character-symbol"><Heart size={15} /></span></div><p className="character-sample">{profile.sample}</p><p className="fit-label">{t.fit}</p><ul>{roleTraits[lang][id].map((trait) => <li key={trait}>{trait}</li>)}</ul><div className="character-card-actions"><Voice id={id} lang={lang} text={profile.sample} preview /><a className="button-primary small" href={`/characters/${id}`}>{t.enter}<ArrowRight size={15} /></a></div></div></article> })}</div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Compass size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="character-grid">{ids.map((id) => { const profile = persona(lang, id); return <article className="character-card" key={id} style={{ '--role-color': color[id] } as CSSProperties}><div className="character-portrait"><img src={`/${id}.png`} alt="" /><span className="character-badge">{profile.style}</span></div><div className="character-body"><div className="character-title"><div><h2>{profile.name}</h2><p>{profile.bio}</p></div><span className="character-symbol"><Heart size={15} /></span></div><p className="character-sample">{profile.sample}</p><p className="character-signature">{personaFingerprintText(lang, id)}</p><p className="fit-label">{t.fit}</p><ul>{roleTraits[lang][id].map((trait) => <li key={trait}>{trait}</li>)}</ul><div className="character-card-actions"><Voice id={id} lang={lang} text={profile.sample} preview /><a className="button-primary small" href={`/characters/${id}`}>{t.enter}<ArrowRight size={15} /></a></div></div></article> })}</div></section>
 }
 
 function CharacterPage({ lang, id }: { lang: Lang; id: Person }) {

@@ -1,4 +1,5 @@
 import type { Lang, Line } from './words'
+import { personaFingerprintText } from './persona-engine'
 import type { Person } from './cast'
 
 const characters = {
@@ -235,6 +236,7 @@ export function guidance(lang: Lang, id: Person, mode: number, lines: Line[], ph
         zh: '直接参与她提出的日常活动，具体选一样或一起迈出第一步，避免心理咨询套话。',
       }[lang] : rules[3 + effective],
       natural,
+      personaFingerprintText(lang, id),
     ].join('\n'),
   }
 }
