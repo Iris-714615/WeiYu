@@ -8,6 +8,7 @@ import type { Entry } from './album'
 import type { Lang } from './words'
 import { accountLabel, ensureLocalAccount, readAccount, readDeviceId } from './account'
 import { createSyncSnapshot, readLastSyncSnapshot, restoreSyncSnapshot } from './sync'
+import { buildRelationshipTimeline } from './relationship-events'
 import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
 import { daysRemaining, membershipFeatureLabels, membershipPlanName, membershipStatusLabel, readMembership, startMembershipPreview, type MembershipPlan, type MembershipState } from './membership'
 
@@ -184,6 +185,8 @@ function RelationshipPage({ lang }: { lang: Lang }) {
   const emptyCopy = lang === 'ja' ? 'まだ残した言葉はありません。今夜、ひとつだけ置いていきませんか。' : lang === 'ko' ? '아직 남긴 말이 없어요. 오늘 밤 하나만 남겨 볼까요?' : lang === 'en' ? 'Nothing is waiting yet. Leave one small thread for tonight.' : '还没有留下的话。今晚先留下一条小小的线索吧。'
   const journeyLabel = lang === 'ja' ? 'ふたりの次の節目' : lang === 'ko' ? '우리의 다음 장면' : lang === 'en' ? 'Your next shared milestone' : '你们的下一个关系节点'
   const journeyBody = milestoneNextText(lang, activeRow.id, activeRow.state.nextMilestone)
+  const timelineLabels = { return: lang === 'ja' ? '戻ってきた夜' : lang === 'ko' ? '다시 돌아온 밤' : lang === 'en' ? 'A night you returned' : '你回来的一晚', milestone: lang === 'ja' ? '節目を越えた' : lang === 'ko' ? '관계의 장면' : lang === 'en' ? 'A shared milestone' : '关系节点', remembered_detail: lang === 'ja' ? '覚えてくれたこと' : lang === 'ko' ? '기억해 준 것' : lang === 'en' ? 'Something remembered' : '被记住的细节', ritual: lang === 'ja' ? 'ふたりの習慣' : lang === 'ko' ? '우리의 루틴' : lang === 'en' ? 'A ritual between you' : '你们的约定', memory: lang === 'ja' ? '残した記憶' : lang === 'ko' ? '남긴 기억' : lang === 'en' ? 'A memory you kept' : '你留下的记忆' }
+  const activeTimeline = buildRelationshipTimeline(activeRow.id, readBond(relationshipKey(activeRow.id)), readEntries(lang, activeRow.id), timelineLabels)
   return <section className="product-section page-section">
     <div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div>
     <div className="relationship-summary">
@@ -204,6 +207,7 @@ function RelationshipPage({ lang }: { lang: Lang }) {
       <div><p className="product-eyebrow"><Sparkles size={15} /> {journeyLabel}</p><h2>{journeyBody}</h2><p>{activeRow.state.milestones.length} / {activeRow.state.milestoneTotal} · {activeRow.state.nextMilestone ? milestoneLabel(lang, activeRow.state.nextMilestone) : (lang === 'en' ? 'all milestones complete' : lang === 'ja' ? 'すべての節目を達成' : lang === 'ko' ? '모든 장면을 지나왔어요' : '所有节点都已走过')}</p></div>
       <a className="button-primary" href={`/characters/${activeRow.id}`}>{t.start}<ArrowRight size={17} /></a>
     </div>
+    <div className="relationship-timeline"><div><p className="product-eyebrow"><Clock3 size={15} /> {lang === 'ja' ? '関係のタイムライン' : lang === 'ko' ? '관계 타임라인' : lang === 'en' ? 'Relationship timeline' : '关系时间线'}</p><h2>{lang === 'ja' ? '戻ってきた夜が、関係の形になる' : lang === 'ko' ? '다시 온 밤이 관계의 모양이 돼요' : lang === 'en' ? 'The nights you return become a shape' : '你回来过的夜晚，会慢慢形成关系'}</h2></div><div className="timeline-events">{activeTimeline.length ? activeTimeline.slice(0, 5).map((event) => <div className="timeline-event" key={event.id}><time>{event.at}</time><span><strong>{event.title}</strong><small>{event.kind === 'memory' ? `“${event.detail}”` : event.detail}</small></span></div>) : <p>{emptyCopy}</p>}</div></div>
     <div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div>
     <div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div>
   </section>
