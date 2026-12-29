@@ -721,16 +721,11 @@ function AccountLayout() {
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="font-display text-2xl font-[var(--heading-weight)] text-foreground">{copy.title}</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {service?.status === 'setup' ? copy.setupLocal : copy.unavailable}
+          {service?.status === 'setup' ? copy.localAccountUnavailable : copy.unavailable}
         </p>
         <div className="flex items-center gap-2.5 pt-2">
-          {service?.status === 'setup' && (
-            <Button type="button" onClick={() => window.location.assign(`/account/setup?lang=${language}`)}>
-              {copy.setup}
-            </Button>
-          )}
-          <Button type="button" variant="outline" onClick={() => window.location.assign(`/?lang=${language}`)}>
-            {copy.back}
+          <Button type="button" onClick={() => window.location.assign(`/?lang=${language}`)}>
+            {service?.status === 'setup' ? copy.continueProduct : copy.back}
           </Button>
         </div>
       </main>

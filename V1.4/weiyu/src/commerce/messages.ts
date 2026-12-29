@@ -13,7 +13,7 @@ type Copy = {
   disabled: string; unavailable: string; changed: string; invalid: string; pending: string; error: string
   navigation: string; back: string; language: string; topUp: string; subscriptions: string; teamAccess: string
   emptyOrders: string; noProducts: string; local: string; localSignIn: string; localPayments: string; setup: string
-  setupLocal: string; setupMail: string; setupPayment: string; pack: string; recurring: string; monthly: string
+  setupLocal: string; setupMail: string; setupPayment: string; localAccountUnavailable: string; continueProduct: string; pack: string; recurring: string; monthly: string
   oneTime: string; packName: string; proName: string; featureName: string; featureDetail: string
   loginHeading: string; oneTimeCredits: string; cycleCredits: string; portalUnavailable: string; checking: string
   agent: string; revoke: string; emailSubject: string; emailBody: string
@@ -25,7 +25,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "Add credits and unlock features", subscriptions: "Active subscriptions", teamAccess: "Team access",
     emptyOrders: "No orders yet.", noProducts: "No products are offered yet.", local: "Local preview",
     localSignIn: "Use a local test account", localPayments: "Checkout is disabled locally. No payment will be made.", setup: "Setup instructions",
-    setupLocal: "Run the local setup command in your project and reopen this page.", setupMail: "Ask the site owner to configure email sign-in or use the local test account.", setupPayment: "Ask the site owner to configure the catalog and a test payment channel.",
+    setupLocal: "Run the local setup command in your project and reopen this page.", localAccountUnavailable: "Account sync is not enabled in this preview yet. You can keep using WeiYu on this device without signing in.", continueProduct: "Continue with WeiYu", setupMail: "Ask the site owner to configure email sign-in or use the local test account.", setupPayment: "Ask the site owner to configure the catalog and a test payment channel.",
     pack: "Credit top-up", recurring: "Subscription", monthly: "Monthly subscription",
     oneTime: "One-time purchase", packName: "100-credit pack", proName: "Pro monthly",
     featureName: "Watermark removal", featureDetail: "Export without a watermark", loginHeading: "Sign in to your account",
@@ -45,7 +45,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "充值与购买权益", subscriptions: "生效中的订阅", teamAccess: "团队权限",
     emptyOrders: "暂无订单。", noProducts: "站主尚未发布商品。", local: "本地预览",
     localSignIn: "使用本地测试账户", localPayments: "本地已关闭结账，不会发起付款。", setup: "设置说明",
-    setupLocal: "在项目目录运行本地设置命令，然后重新打开本页。", setupMail: "请让站主配置邮件登录，或使用本地测试账户。", setupPayment: "请让站主配置商品目录和测试支付渠道。",
+    setupLocal: "在项目目录运行本地设置命令，然后重新打开本页。", localAccountUnavailable: "当前预览版还没有开启账户同步。你可以先不登录，继续在这台设备上使用未语。", continueProduct: "继续使用未语", setupMail: "请让站主配置邮件登录，或使用本地测试账户。", setupPayment: "请让站主配置商品目录和测试支付渠道。",
     pack: "补充积分", recurring: "订阅", monthly: "按月订阅",
     oneTime: "一次性买断", packName: "100 积分包", proName: "专业版月付",
     featureName: "去水印", featureDetail: "导出不含水印的作品", loginHeading: "登录账户",
@@ -65,7 +65,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "クレジット追加と機能購入", subscriptions: "有効なサブスクリプション", teamAccess: "チームのアクセス",
     emptyOrders: "注文はまだありません。", noProducts: "販売中の商品はありません。", local: "ローカルプレビュー",
     localSignIn: "ローカルテスト用アカウントを使う", localPayments: "ローカルでは決済できません。料金は発生しません。", setup: "設定手順",
-    setupLocal: "プロジェクトでローカル設定コマンドを実行し、このページを開き直してください。", setupMail: "サイト管理者にメールログインの設定を依頼するか、テスト用アカウントを使ってください。", setupPayment: "サイト管理者に商品とテスト決済の設定を依頼してください。",
+    setupLocal: "プロジェクトでローカル設定コマンドを実行し、このページを開き直してください。", localAccountUnavailable: "このプレビューではまだアカウント同期を利用できません。ログインせず、この端末で未語を続けて使えます。", continueProduct: "未語を続ける", setupMail: "サイト管理者にメールログインの設定を依頼するか、テスト用アカウントを使ってください。", setupPayment: "サイト管理者に商品とテスト決済の設定を依頼してください。",
     pack: "クレジット追加", recurring: "サブスクリプション", monthly: "月額サブスクリプション",
     oneTime: "買い切り", packName: "100クレジットパック", proName: "Pro 月額プラン",
     featureName: "透かしの削除", featureDetail: "透かしなしで書き出し", loginHeading: "アカウントにログイン",
@@ -85,7 +85,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "크레딧 충전 및 기능 구매", subscriptions: "이용 중인 구독", teamAccess: "팀 액세스",
     emptyOrders: "아직 주문이 없습니다.", noProducts: "판매 중인 상품이 없습니다.", local: "로컬 미리 보기",
     localSignIn: "로컬 테스트 계정 사용", localPayments: "로컬에서는 결제할 수 없으며 요금이 청구되지 않습니다.", setup: "설정 안내",
-    setupLocal: "프로젝트에서 로컬 설정 명령을 실행하고 이 페이지를 다시 여세요.", setupMail: "사이트 관리자에게 이메일 로그인을 설정해 달라고 요청하거나 로컬 테스트 계정을 사용하세요.", setupPayment: "사이트 관리자에게 상품과 테스트 결제를 설정해 달라고 요청하세요.",
+    setupLocal: "프로젝트에서 로컬 설정 명령을 실행하고 이 페이지를 다시 여세요.", localAccountUnavailable: "이 미리 보기에서는 아직 계정 동기화를 사용할 수 없어요. 로그인하지 않고 이 기기에서 未語를 계속 사용할 수 있어요.", continueProduct: "未語 계속 사용", setupMail: "사이트 관리자에게 이메일 로그인을 설정해 달라고 요청하거나 로컬 테스트 계정을 사용하세요.", setupPayment: "사이트 관리자에게 상품과 테스트 결제를 설정해 달라고 요청하세요.",
     pack: "크레딧 충전", recurring: "구독", monthly: "월간 구독",
     oneTime: "일회성 구매", packName: "100 크레딧 팩", proName: "프로 월간 요금제",
     featureName: "워터마크 제거", featureDetail: "워터마크 없이 내보내기", loginHeading: "계정 로그인",
@@ -105,7 +105,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "Credits und Funktionen kaufen", subscriptions: "Aktive Abos", teamAccess: "Teamzugriff",
     emptyOrders: "Noch keine Bestellungen.", noProducts: "Es werden noch keine Produkte angeboten.", local: "Lokale Vorschau",
     localSignIn: "Lokales Testkonto verwenden", localPayments: "Lokal ist die Kasse deaktiviert. Es wird nichts berechnet.", setup: "Einrichtung",
-    setupLocal: "Führe den lokalen Einrichtungsbefehl im Projekt aus und öffne diese Seite erneut.", setupMail: "Bitte den Betreiber um die E-Mail-Anmeldung oder nutze das lokale Testkonto.", setupPayment: "Bitte den Betreiber, Produkte und eine Test-Zahlungsmethode einzurichten.",
+    setupLocal: "Führe den lokalen Einrichtungsbefehl im Projekt aus und öffne diese Seite erneut.", localAccountUnavailable: "Die Kontosynchronisierung ist in dieser Vorschau noch nicht aktiviert. Du kannst WeiYu auf diesem Gerät ohne Anmeldung weiter nutzen.", continueProduct: "Mit WeiYu fortfahren", setupMail: "Bitte den Betreiber um die E-Mail-Anmeldung oder nutze das lokale Testkonto.", setupPayment: "Bitte den Betreiber, Produkte und eine Test-Zahlungsmethode einzurichten.",
     pack: "Credits aufladen", recurring: "Abo", monthly: "Monatsabo",
     oneTime: "Einmalkauf", packName: "100-Credit-Paket", proName: "Pro im Monatsabo",
     featureName: "Wasserzeichen entfernen", featureDetail: "Ohne Wasserzeichen exportieren", loginHeading: "Beim Konto anmelden",
@@ -125,7 +125,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "Acheter des crédits et des options", subscriptions: "Abonnements actifs", teamAccess: "Accès de l’équipe",
     emptyOrders: "Aucune commande pour le moment.", noProducts: "Aucun produit n’est proposé pour le moment.", local: "Aperçu local",
     localSignIn: "Utiliser un compte de test local", localPayments: "Le paiement est désactivé en local. Aucun montant ne sera débité.", setup: "Guide de configuration",
-    setupLocal: "Exécutez la commande de configuration locale dans le projet, puis rouvrez cette page.", setupMail: "Demandez au responsable de configurer la connexion par e-mail ou utilisez le compte de test local.", setupPayment: "Demandez au responsable de configurer le catalogue et le paiement de test.",
+    setupLocal: "Exécutez la commande de configuration locale dans le projet, puis rouvrez cette page.", localAccountUnavailable: "La synchronisation du compte n'est pas encore activée dans cet aperçu. Vous pouvez continuer à utiliser WeiYu sur cet appareil sans vous connecter.", continueProduct: "Continuer avec WeiYu", setupMail: "Demandez au responsable de configurer la connexion par e-mail ou utilisez le compte de test local.", setupPayment: "Demandez au responsable de configurer le catalogue et le paiement de test.",
     pack: "Recharge de crédits", recurring: "Abonnement", monthly: "Abonnement mensuel",
     oneTime: "Achat unique", packName: "Pack de 100 crédits", proName: "Pro mensuel",
     featureName: "Suppression du filigrane", featureDetail: "Exporter sans filigrane", loginHeading: "Se connecter",
@@ -145,7 +145,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "Comprar créditos y funciones", subscriptions: "Suscripciones activas", teamAccess: "Acceso del equipo",
     emptyOrders: "Aún no hay pedidos.", noProducts: "Aún no se ofrecen productos.", local: "Vista previa local",
     localSignIn: "Usar una cuenta de prueba local", localPayments: "El pago está desactivado en local. No se realizará ningún cargo.", setup: "Guía de configuración",
-    setupLocal: "Ejecuta el comando de configuración local en el proyecto y vuelve a abrir esta página.", setupMail: "Pide al responsable que configure el acceso por correo o usa la cuenta de prueba local.", setupPayment: "Pide al responsable que configure los productos y un método de pago de prueba.",
+    setupLocal: "Ejecuta el comando de configuración local en el proyecto y vuelve a abrir esta página.", localAccountUnavailable: "La sincronización de cuenta aún no está activa en esta vista previa. Puedes seguir usando WeiYu en este dispositivo sin iniciar sesión.", continueProduct: "Continuar con WeiYu", setupMail: "Pide al responsable que configure el acceso por correo o usa la cuenta de prueba local.", setupPayment: "Pide al responsable que configure los productos y un método de pago de prueba.",
     pack: "Recarga de créditos", recurring: "Suscripción", monthly: "Suscripción mensual",
     oneTime: "Compra única", packName: "Paquete de 100 créditos", proName: "Pro mensual",
     featureName: "Eliminar marca de agua", featureDetail: "Exportar sin marca de agua", loginHeading: "Acceder a tu cuenta",
@@ -165,7 +165,7 @@ export const messages: Record<Locale, Copy> = {
     topUp: "Comprar créditos e recursos", subscriptions: "Assinaturas ativas", teamAccess: "Acesso da equipe",
     emptyOrders: "Ainda não há pedidos.", noProducts: "Ainda não há produtos disponíveis.", local: "Prévia local",
     localSignIn: "Usar uma conta de teste local", localPayments: "O pagamento está desativado localmente. Nenhum valor será cobrado.", setup: "Guia de configuração",
-    setupLocal: "Execute o comando de configuração local no projeto e reabra esta página.", setupMail: "Peça ao responsável para configurar o acesso por e-mail ou use a conta de teste local.", setupPayment: "Peça ao responsável para configurar os produtos e um meio de pagamento de teste.",
+    setupLocal: "Execute o comando de configuração local no projeto e reabra esta página.", localAccountUnavailable: "A sincronização da conta ainda não está ativa nesta prévia. Você pode continuar usando WeiYu neste dispositivo sem entrar.", continueProduct: "Continuar com WeiYu", setupMail: "Peça ao responsável para configurar o acesso por e-mail ou use a conta de teste local.", setupPayment: "Peça ao responsável para configurar os produtos e um meio de pagamento de teste.",
     pack: "Recarga de créditos", recurring: "Assinatura", monthly: "Assinatura mensal",
     oneTime: "Compra única", packName: "Pacote de 100 créditos", proName: "Pro mensal",
     featureName: "Remoção de marca-d’água", featureDetail: "Exportar sem marca-d’água", loginHeading: "Entrar na sua conta",
