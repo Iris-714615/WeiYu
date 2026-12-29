@@ -150,8 +150,8 @@ export function feeling(text: string) {
   )
     return 'crush'
   if (
-    /気に入っ|嬉し|うれし|やった|うまくいっ|できた|優勝|마음에 들|신난|기뻐|성공했|성공|잘 됐|잘됐|좋은 결과|좋은 일이 있었|좋은 소식|해냈|开心|好事|好消息|太好了|\b(?:good news|something good happened|a good thing happened|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
-    !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)
+    /気に入っ|嬉し|うれし|やった|うまくいっ|できた|作った|作れた|編んだ|描いた|焼いた|焼き上がった|優勝|마음에 들|신난|기뻐|성공했|성공|잘 됐|잘됐|만들었|구웠|그렸|좋은 결과|좋은 일이 있었|좋은 소식|해냈|开心|好事|好消息|太好了|织了|做了|画了|烧好了|\b(?:good news|something good happened|a good thing happened|so happy|thrilled|I did it|I passed|got the job|I won|made it|made my)\b/i.test(text) &&
+    !/失敗|泣い|悲し|悔し|残念|실패|속상|슬퍼|아쉽|难过|失败|\b(?:but .* (?:sad|cried|hurt|lonely|failed)|I cried|didn['’]t work)\b/i.test(text)
   )
     return 'joy'
   return 'listen'
