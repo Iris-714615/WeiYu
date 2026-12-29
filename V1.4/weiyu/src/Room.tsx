@@ -39,6 +39,7 @@ import { Home, homeText, type HomeAction } from './Home'
 import { checkInReply, checkInText, clearCheckIn, makeCheckIn, promiseKey, readCheckIn, type CheckIn } from './check-in'
 import { Trial } from './Trial'
 import { loadConversation, saveConversation, clearConversation, conversationText, scenarios, type Conversation } from './continuation'
+import { trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
 
@@ -360,6 +361,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setEditing('')
     setDraft('')
     record(lang, id, kind)
+    trackProductEvent(kind === 'fact' ? 'memory_saved' : 'letter_saved', { language: lang, person: id })
     setPanel('book')
   }
   async function writeLetter() {
@@ -454,10 +456,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [ended, setEnded] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [hasPlanIntent, setHasPlanIntent] = useState(false)
   const request = useRef<AbortController | null>(null)
   const feed = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => () => request.current?.abort(), [])
+  useEffect(() => { setHasPlanIntent(!!window.localStorage.getItem('weiyu.plan.intent')) }, [])
   useEffect(() => {
     function sync(restoreMode: boolean) {
       const enabled = trackingEnabled(bondKey)
@@ -578,6 +582,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     const sentOn = today()
     const history: Line[] = retry ? previous : [...previous, { role: 'user', content: value.trim() }]
     if (!retry) {
+      trackProductEvent('message', { language: lang, person: id })
+      if (!lines.some((line) => line.role === 'user')) trackProductEvent('chat_started', { language: lang, person: id })
       record(lang, id, 'message')
       if (lines.some((line) => line.role === 'user') && lines.at(-1)?.role === 'assistant')
         record(lang, id, 'second')
@@ -642,6 +648,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             sentOn,
           )
         record(lang, id, 'reply')
+        trackProductEvent('assistant_reply', { language: lang, person: id })
       }
     } catch {
       if (!controller.signal.aborted) {
@@ -667,6 +674,16 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setDraft('')
     setTopic('')
   }
+  const returnPrompt = lastUser.length > 0
+    ? lastUser.slice(0, 92) + (lastUser.length > 92 ? '…' : '')
+    : entries.find((entry) => entry.kind === 'fact' && !entry.muted)?.text ?? ''
+  const returnCopy = {
+    en: 'Next time, we can start from this exact feeling.',
+    ja: '次に会ったら、この気持ちの続きから始めよう。',
+    ko: '다음에 만나면 이 마음에서 이어서 시작해요.',
+    zh: '下次回来，我们可以从这份心情接着说。',
+  }[lang]
+  const phaseCopy = tracking ? `${a.phase[phase]} · ${bond.days.length} ${bt.days}` : bt.off
   if (!active) return null
   return (
     <>
@@ -680,7 +697,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
           <BookHeart />
           {due ? checkIn.due : note ? checkIn.upcoming : t.note}
         </button>
-        <button onClick={() => setPanel('end')}>
+        <button onClick={() => { trackProductEvent('chat_completed', { language: lang, person: id, messages: lines.length }); setPanel('end') }}>
           <Moon />
           {t.end}
         </button>
@@ -934,7 +951,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               {savedConversation && <article><small>{ct.saved} · {new Date(savedConversation.savedAt).toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang)}</small><p>{savedConversation.lines.filter((line) => line.role === 'user').at(-1)?.content}</p>
               <button type="button" onClick={() => { if (window.confirm(ct.confirm)) { clearConversation(lang, id); setSavedConversation(null) } }}>{ct.remove}</button></article>}
               <button type="button" disabled={pending || failed || !lines.slice(since).some((line) => line.role === 'user') || lines.at(-1)?.role !== 'assistant'} onClick={() => {
-                try { setSavedConversation(saveConversation(lang, id, lines.slice(since))); setSaveError(false) }
+                try { setSavedConversation(saveConversation(lang, id, lines.slice(since))); trackProductEvent('conversation_saved', { language: lang, person: id }); setSaveError(false) }
                 catch { setSaveError(true) }
               }}><BookmarkPlus />{ct.save}</button>
               {saveError && <small role="alert">{ct.error}</small>}
@@ -1136,6 +1153,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             ) : (
               <>
                 <p>{a.end}</p>
+                <article className="chat-end-summary">
+                  <small>{lang === 'ja' ? '今夜、残った一行' : lang === 'ko' ? '오늘 밤 남은 한 줄' : lang === 'en' ? 'One line from tonight' : '今晚留下的一句话'}</small>
+                  <p>“{returnPrompt}”</p>
+                  <span>{returnCopy}</span>
+                  <strong>{phaseCopy}</strong>
+                </article>
                 {lines.length > since && !lines.some((l) => l.content === t.crisis) && (
                   <button disabled={pending} onClick={writeLetter}>
                     <Mail />
@@ -1154,12 +1177,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 <div className="after-chat-links">
                   <a href="/daily">{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
                   <a href="/relationship">{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
+                  {!hasPlanIntent && <a className="soft-link" href="/account">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
                 </div>
               </>
             )}
           </>
-        )}
-        {(panel === 'due' || panel === 'preview') && note && (
+        )}        {(panel === 'due' || panel === 'preview') && note && (
           <>
             <p>
               {panel === 'due' && (

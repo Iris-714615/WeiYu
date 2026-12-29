@@ -1,5 +1,5 @@
 import type { Lang } from './words'
-import type { Person } from './cast'
+import { ids, type Person } from './cast'
 
 export type CompanionNeed = 'quiet' | 'clarity' | 'morning' | 'spark'
 
@@ -14,8 +14,18 @@ export type OnboardingProfile = {
   createdAt: string
 }
 
+const supportedLanguages: Lang[] = ['ja', 'ko', 'zh', 'en']
+
 const profileKey = 'weiyu.profile.v1'
 const eventKey = 'weiyu.product-events.v1'
+const dailyKey = 'weiyu.daily-history.v1'
+
+export type DailyCheckin = {
+  date: string
+  lang: Lang
+  person: Person
+  mood: string
+}
 
 export function readOnboardingProfile(): OnboardingProfile | null {
   if (typeof window === 'undefined') return null
@@ -56,6 +66,41 @@ export function readProductEvents() {
   }
 }
 
+export function readDailyCheckins(): DailyCheckin[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const value = JSON.parse(window.localStorage.getItem(dailyKey) ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter((entry): entry is DailyCheckin =>
+      entry && typeof entry.date === 'string' && supportedLanguages.includes(entry.lang) && ids.includes(entry.person) && typeof entry.mood === 'string',
+    )
+  } catch {
+    return []
+  }
+}
+
+export function saveDailyCheckin(entry: DailyCheckin) {
+  if (typeof window === 'undefined') return
+  const entries = readDailyCheckins().filter((item) => !(item.date === entry.date && item.lang === entry.lang && item.person === entry.person))
+  window.localStorage.setItem(dailyKey, JSON.stringify([...entries, entry].slice(-120)))
+}
+
+export function dailyStreak(entries: DailyCheckin[], now = new Date()) {
+  const dates = new Set(entries.map((entry) => entry.date))
+  const cursor = new Date(now)
+  const today = cursor.toLocaleDateString('sv-SE')
+  if (!dates.has(today)) cursor.setDate(cursor.getDate() - 1)
+  let streak = 0
+  while (dates.has(cursor.toLocaleDateString('sv-SE'))) {
+    streak += 1
+    cursor.setDate(cursor.getDate() - 1)
+  }
+  return streak
+}
+
+export function productEventCount(event: string) {
+  return readProductEvents().filter((entry) => entry?.event === event).length
+}
 export function exportProductData() {
   if (typeof window === 'undefined') return '{}'
   const data: Record<string, unknown> = {}

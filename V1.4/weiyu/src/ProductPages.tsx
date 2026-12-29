@@ -6,7 +6,7 @@ import { VoiceProvider } from './voice-settings'
 import { closeness, bondText, readBond, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
-import { clearProductData, exportProductData, readOnboardingProfile, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
+import { clearProductData, dailyStreak, exportProductData, productEventCount, readDailyCheckins, readOnboardingProfile, readProductEvents, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
 
 export type ProductKind = 'landing' | 'discover' | 'relationship' | 'memories' | 'daily' | 'account' | 'character' | 'onboarding' | 'settings'
 
@@ -150,12 +150,18 @@ function CharacterPage({ lang, id }: { lang: Lang; id: Person }) {
 
 function RelationshipPage({ lang }: { lang: Lang }) {
   const t = text[lang].relationship
-  const rows = ids.map((id) => ({ id, profile: persona(lang, id), state: stats(lang, id) }))
+  const rows = ids.map((id) => {
+    const entries = readEntries(lang, id).filter((entry) => !entry.muted)
+    return { id, profile: persona(lang, id), state: stats(lang, id), latest: entries[0] }
+  })
   const totalDays = rows.reduce((sum, row) => sum + row.state.days, 0)
   const totalMoments = rows.reduce((sum, row) => sum + row.state.facts + row.state.letters, 0)
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>03</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}</div><ArrowRight size={17} /></a>)}</div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
+  const latest = rows.find((row) => row.latest)?.latest
+  const latestRow = rows.find((row) => row.latest)
+  const returnCopy = lang === 'ja' ? '次に会ったら、ここから続きを聞かせて。' : lang === 'ko' ? '다음에 만나면 여기서 이어서 들려줘요.' : lang === 'en' ? 'When you come back, we can start here.' : '下次回来，可以从这里接着说。'
+  const emptyCopy = lang === 'ja' ? 'まだ残した言葉はありません。今夜、ひとつだけ置いていきませんか。' : lang === 'ko' ? '아직 남긴 말이 없어요. 오늘 밤 하나만 남겨 볼까요?' : lang === 'en' ? 'Nothing is waiting yet. Leave one small thread for tonight.' : '还没有留下的话。今晚先留下一条小小的线索吧。'
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Heart size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="relationship-summary"><div><span>{t.days}</span><strong>{totalDays}</strong><small>{lang === 'en' ? 'across all companions' : lang === 'ja' ? 'すべての相手と' : lang === 'ko' ? '모든 상대와' : '所有角色合计'}</small></div><div><span>{t.moments}</span><strong>{totalMoments}</strong><small>{lang === 'en' ? 'kept by you' : lang === 'ja' ? 'あなたが残したもの' : lang === 'ko' ? '당신이 남긴 것' : '你留下的内容'}</small></div><div><span>{t.next}</span><strong>{String(Math.min(3, Math.max(1, rows.filter((row) => row.state.phase > 0).length + 1))).padStart(2, '0')}</strong><small>{t.nextBody}</small></div></div><div className="relationship-list">{rows.map(({ id, profile, state }) => <a href={`/characters/${id}`} key={id} className="relationship-row" style={{ '--role-color': color[id] } as CSSProperties}><img src={`/${id}.png`} alt="" /><div className="relationship-name"><strong>{profile.name}</strong><span>{profile.style}</span></div><div className="relationship-meter"><span style={{ width: `${Math.max(8, ((state.phase + 1) / 3) * 100)}%` }} /></div><div className="relationship-count">{state.days} {t.days}</div><ArrowRight size={17} /></a>)}</div><div className="relationship-return"><div><p className="product-eyebrow"><BookHeart size={15} /> {lang === 'ja' ? '次に残っている話' : lang === 'ko' ? '다음에 이어질 이야기' : lang === 'en' ? 'A thread waiting for you' : '下一次可以继续的话题'}</p><h2>{latest ? `“${latest.text}”` : emptyCopy}</h2><p>{latest ? returnCopy : (lang === 'ja' ? '相手を選んで、今日の気持ちをひとつ話してみて。' : lang === 'ko' ? '상대를 골라 오늘의 마음을 하나만 들려줘요.' : lang === 'en' ? 'Choose someone and leave one honest sentence.' : '选一个角色，说一句今天真实的感受。')}</p></div><a className="button-primary" href={latestRow ? `/characters/${latestRow.id}` : '/discover'}>{latestRow ? (lang === 'ja' ? '続きを話す' : lang === 'ko' ? '이어서 말하기' : lang === 'en' ? 'Pick it up' : '接着聊') : (lang === 'ja' ? '相手を選ぶ' : lang === 'ko' ? '상대 고르기' : lang === 'en' ? 'Choose someone' : '选择角色')}<ArrowRight size={17} /></a></div><div className="soft-cta"><div><p className="product-eyebrow"><Sparkles size={15} /> {t.next}</p><h2>{t.nextBody}</h2></div><a className="button-primary" href="/?view=chat">{t.start}<ArrowRight size={17} /></a></div></section>
 }
-
 function MemoriesPage({ lang }: { lang: Lang }) {
   const t = text[lang].memories
   const [revision, setRevision] = useState(0)
@@ -169,23 +175,45 @@ function MemoriesPage({ lang }: { lang: Lang }) {
 function DailyPage({ lang }: { lang: Lang }) {
   const t = text[lang].daily
   const today = new Date().toLocaleDateString('sv-SE')
+  const profile = readOnboardingProfile()
+  const [history, setHistory] = useState(() => readDailyCheckins())
+  const [selectedMood, setSelectedMood] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  useEffect(() => setDone(window.localStorage.getItem(`weiyu.daily.${today}`) === '1'), [today])
-  function markDone() { window.localStorage.setItem(`weiyu.daily.${today}`, '1'); setDone(true) }
   const moods = lang === 'ja' ? ['少し疲れた', '安心したい', 'うれしいことがあった'] : lang === 'ko' ? ['조금 지쳤어요', '안심하고 싶어요', '좋은 일이 있었어요'] : lang === 'en' ? ['A little tired', 'I need softness', 'Something good happened'] : ['有点累', '想被安稳地接住', '发生了一件小好事']
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={done ? 'is-done' : ''} onClick={markDone}><span>0{index + 1}</span>{mood}{done && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? t.done : t.mark}</p><a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
+  const streak = dailyStreak(history)
+  const current = history.find((entry) => entry.date === today && entry.lang === lang)
+  const last = [...history].reverse().find((entry) => entry.lang === lang)
+  useEffect(() => {
+    setSelectedMood(current?.mood ?? null)
+    setDone(!!current)
+  }, [current?.mood, current?.date, lang])
+  function markDone(mood: string) {
+    const entry = { date: today, lang, person: profile?.person ?? 'nagi', mood }
+    saveDailyCheckin(entry)
+    localStorage.setItem(`weiyu.daily.${today}`, '1')
+    setHistory(readDailyCheckins())
+    setSelectedMood(mood)
+    setDone(true)
+    trackProductEvent('daily_completed', { language: lang, mood, person: entry.person })
+  }
+  const labels = {
+    streak: lang === 'ja' ? '連続した日数' : lang === 'ko' ? '연속으로 돌아온 날' : lang === 'en' ? 'day streak' : '连续陪伴',
+    last: lang === 'ja' ? '前回の気分' : lang === 'ko' ? '지난 기분' : lang === 'en' ? 'last feeling' : '上一次的心情',
+    tomorrow: lang === 'ja' ? '明日、ここから続きを話せます。' : lang === 'ko' ? '내일 여기서 이어서 이야기할 수 있어요.' : lang === 'en' ? 'Tomorrow, we can start from this feeling.' : '明天可以从这份心情继续说。',
+    saved: lang === 'ja' ? '今日の気持ちを受け取りました。' : lang === 'ko' ? '오늘의 마음을 잘 받아 두었어요.' : lang === 'en' ? 'I’ll keep this feeling close for tomorrow.' : '我已经替你把今天的心情留好了。',
+  }
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div><div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href="/?view=chat">{t.chat}<MessageCircle size={17} /></a></div></section>
 }
-
 function AccountPage({ lang }: { lang: Lang }) {
   const t = text[lang].account
   const [selected, setSelected] = useState<string | null>(null)
-  useEffect(() => setSelected(window.localStorage.getItem('weiyu.plan.intent')), [])
+  useEffect(() => { setSelected(window.localStorage.getItem('weiyu.plan.intent')); trackProductEvent('account_viewed', { language: lang }) }, [lang])
   const plans = [
     { id: 'free', name: t.free, price: lang === 'ja' ? '¥0' : lang === 'ko' ? '₩0' : lang === 'en' ? '$0' : '¥0', desc: lang === 'ja' ? 'まずは関係の入口から' : lang === 'ko' ? '관계의 시작부터' : lang === 'en' ? 'Start with the relationship' : '先体验关系的入口', features: lang === 'en' ? ['All four companions', 'Text chat', 'Basic memory'] : lang === 'ja' ? ['4人の相手', 'テキスト会話', '基本の思い出'] : lang === 'ko' ? ['네 명의 상대', '텍스트 대화', '기본 추억'] : ['四个角色', '文字聊天', '基础记忆'] },
     { id: 'plus', name: t.plus, price: lang === 'ja' ? '¥480 / 月' : lang === 'ko' ? '₩4,900 / 월' : lang === 'en' ? '$4.99 / mo' : '¥32 / 月', desc: lang === 'ja' ? '夜の習慣を続けたい人へ' : lang === 'ko' ? '밤의 루틴을 이어가고 싶다면' : lang === 'en' ? 'For a nightly habit' : '适合想持续陪伴的人', features: lang === 'en' ? ['Everything in Free', 'Voice letters', 'Daily ritual reminders'] : lang === 'ja' ? ['Freeのすべて', '声の手紙', '毎日の儀式'] : lang === 'ko' ? ['Free의 모든 기능', '목소리 편지', '매일의 루틴'] : ['包含免费版', '专属语音信', '每日陪伴仪式'], featured: true },
     { id: 'premium', name: t.premium, price: lang === 'ja' ? '¥980 / 月' : lang === 'ko' ? '₩9,900 / 월' : lang === 'en' ? '$9.99 / mo' : '¥68 / 月', desc: lang === 'ja' ? 'ふたりの関係を深めたい人へ' : lang === 'ko' ? '더 깊은 관계를 만들고 싶다면' : lang === 'en' ? 'For a deeper relationship' : '适合想把关系走深的人', features: lang === 'en' ? ['Everything in Plus', 'Deeper memory', 'More relationship rituals'] : lang === 'ja' ? ['Plusのすべて', '深い記憶', '関係の儀式が増える'] : lang === 'ko' ? ['Plus의 모든 기능', '깊은 기억', '더 많은 관계 루틴'] : ['包含 Plus', '更深的长期记忆', '更多关系仪式'] },
   ]
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && <div className="saved-banner"><Check size={17} /> {t.saved} · {plans.find((plan) => plan.id === selected)?.name}</div>}<div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Crown size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="plan-grid">{plans.map((plan) => <article className={`plan-card ${plan.featured ? 'featured' : ''}`} key={plan.id}>{plan.featured && <span className="plan-ribbon">{lang === 'en' ? 'Most loved' : lang === 'ja' ? '人気' : lang === 'ko' ? '가장 많이 선택' : '最受欢迎'}</span>}<h2>{plan.name}</h2><p>{plan.desc}</p><strong>{plan.price}</strong><ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul><button type="button" aria-label={`${t.choose} · ${plan.name}`} className={plan.featured ? 'button-primary' : 'button-quiet'} onClick={() => { window.localStorage.setItem('weiyu.plan.intent', plan.id); trackProductEvent('plan_intent_selected', { plan: plan.id, language: lang }); setSelected(plan.id) }}>{t.choose}<ArrowRight size={16} /></button></article>)}</div>{selected && <div className="saved-banner"><Check size={17} /> {t.saved} · {plans.find((plan) => plan.id === selected)?.name}</div>}<div className="account-note"><LockKeyhole size={18} /><div><strong>{t.privacy}</strong><p>{t.local}</p><small>{t.payment}</small><a className="text-link" href="/settings">{lang === 'ja' ? 'データ設定を開く' : lang === 'ko' ? '데이터 설정 열기' : lang === 'en' ? 'Open data settings' : '打开数据设置'} <ArrowRight size={14} /></a></div></div></section>
 }
 
 
@@ -249,6 +277,13 @@ function OnboardingPage({ lang }: { lang: Lang }) {
 function SettingsPage({ lang }: { lang: Lang }) {
   const [profile, setProfile] = useState(readOnboardingProfile())
   const [status, setStatus] = useState('')
+  const [eventRevision, setEventRevision] = useState(0)
+  useEffect(() => {
+    const refresh = () => { setProfile(readOnboardingProfile()); setEventRevision((value) => value + 1) }
+    window.addEventListener('focus', refresh)
+    window.addEventListener('storage', refresh)
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('storage', refresh) }
+  }, [])
   const copy = lang === 'ja'
     ? { eyebrow: 'あなたの設定', title: '関係の記憶を、\nあなたの手元で。', lead: '呼び方、保存した会話、関係の成長を自分で管理できます。', profile: '今のプロフィール', need: '今夜の距離感', voice: '音声返信', on: 'オン', off: 'オフ', export: 'データを書き出す', clear: 'すべてのデータを消去', clearHint: '会話、思い出、関係の記録をこの端末から削除します。', saved: 'JSONファイルを作成しました', cleared: 'データを消去しました。最初から始められます。', start: '最初から始める', language: '保存言語', privacy: '相手ごとの記憶は分離され、設定からいつでも確認・削除できます。' }
     : lang === 'ko'
@@ -256,11 +291,17 @@ function SettingsPage({ lang }: { lang: Lang }) {
       : lang === 'en'
         ? { eyebrow: 'Your settings', title: 'Keep the relationship\nin your hands.', lead: 'Manage your name, saved conversations and relationship growth yourself.', profile: 'Current profile', need: "Tonight's distance", voice: 'Voice replies', on: 'On', off: 'Off', export: 'Export my data', clear: 'Delete all data', clearHint: 'This removes chats, memories and relationship history from this device.', saved: 'JSON file created', cleared: 'Data deleted. You can begin again.', start: 'Start over', language: 'Saved language', privacy: 'Each companion keeps a separate memory space, which you can review or delete here.' }
         : { eyebrow: '你的设置', title: '关系里的记忆，\n由你掌握。', lead: '自己管理称呼、保存的对话和关系成长记录。', profile: '当前设置', need: '今晚的相处距离', voice: '语音回复', on: '已开启', off: '已关闭', export: '导出我的数据', clear: '清除全部数据', clearHint: '会删除这台设备上的聊天、回忆和关系记录。', saved: '已生成 JSON 文件', cleared: '数据已清除，可以重新开始。', start: '重新开始', language: '保存语言', privacy: '每个角色的记忆彼此分开，你可以在这里查看或删除。' }
+  const metrics = [
+    { label: lang === 'ja' ? '会話を始めた回数' : lang === 'ko' ? '대화를 시작한 횟수' : lang === 'en' ? 'Chats started' : '开始聊天', value: productEventCount('chat_started') },
+    { label: lang === 'ja' ? '残した記憶' : lang === 'ko' ? '남긴 기억' : lang === 'en' ? 'Memories kept' : '保存记忆', value: productEventCount('memory_saved') },
+    { label: lang === 'ja' ? '毎日のチェックイン' : lang === 'ko' ? '매일 체크인' : lang === 'en' ? 'Daily check-ins' : '每日陪伴', value: productEventCount('daily_completed') },
+    { label: lang === 'ja' ? '会員プランの確認' : lang === 'ko' ? '멤버십 확인' : lang === 'en' ? 'Plan views' : '查看会员方案', value: productEventCount('account_viewed') },
+  ]
+  void eventRevision
   const download = () => { const blob = new Blob([exportProductData()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `weiyu-data-${new Date().toISOString().slice(0, 10)}.json`; anchor.click(); URL.revokeObjectURL(url); trackProductEvent('data_exported'); setStatus(copy.saved) }
   const clear = () => { if (!window.confirm(copy.clearHint)) return; trackProductEvent('data_cleared'); clearProductData(); setProfile(null); setStatus(copy.cleared) }
-  return <section className="product-section page-section settings-page"><div className="page-heading"><p className="product-eyebrow"><Settings size={15} /> {copy.eyebrow}</p><h1>{copy.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p>{copy.lead}</p></div><div className="settings-grid"><article className="settings-card"><UserRound size={22} /><h2>{copy.profile}</h2>{profile ? <><div className="settings-value"><strong>{profile.displayName || '—'}</strong><span>{persona(lang, profile.person).name}</span></div><dl><div><dt>{copy.need}</dt><dd>{onboardingNeeds[lang].find((item) => item.id === profile.need)?.label}</dd></div><div><dt>{copy.voice}</dt><dd>{profile.voiceEnabled ? copy.on : copy.off}</dd></div><div><dt>{copy.language}</dt><dd>{languageNames[profile.language]}</dd></div></dl></> : <p>{copy.start}</p>}<a className="button-quiet" href="/onboarding">{copy.start}<ArrowRight size={15} /></a></article><article className="settings-card"><LockKeyhole size={22} /><h2>{lang === 'ja' ? 'データの操作' : lang === 'ko' ? '데이터 관리' : lang === 'en' ? 'Data controls' : '数据管理'}</h2><p>{copy.privacy}</p><div className="settings-actions"><button type="button" className="button-primary" onClick={download}><Download size={16} />{copy.export}</button><button type="button" className="button-danger" onClick={clear}><Trash2 size={16} />{copy.clear}</button></div>{status && <div className="saved-banner"><Check size={16} />{status}</div>}</article></div></section>
+  return <section className="product-section page-section settings-page"><div className="page-heading"><p className="product-eyebrow"><Settings size={15} /> {copy.eyebrow}</p><h1>{copy.title.split('\n').map((line) => <span key={line}>{line}</span>)}</h1><p>{copy.lead}</p></div><div className="settings-grid"><article className="settings-card"><UserRound size={22} /><h2>{copy.profile}</h2>{profile ? <><div className="settings-value"><strong>{profile.displayName || '—'}</strong><span>{persona(lang, profile.person).name}</span></div><dl><div><dt>{copy.need}</dt><dd>{onboardingNeeds[lang].find((item) => item.id === profile.need)?.label}</dd></div><div><dt>{copy.voice}</dt><dd>{profile.voiceEnabled ? copy.on : copy.off}</dd></div><div><dt>{copy.language}</dt><dd>{languageNames[profile.language]}</dd></div></dl></> : <p>{copy.start}</p>}<a className="button-quiet" href="/onboarding">{copy.start}<ArrowRight size={15} /></a></article><article className="settings-card"><LockKeyhole size={22} /><h2>{lang === 'ja' ? 'データの操作' : lang === 'ko' ? '데이터 관리' : lang === 'en' ? 'Data controls' : '数据管理'}</h2><p>{copy.privacy}</p><div className="settings-actions"><button type="button" className="button-primary" onClick={download}><Download size={16} />{copy.export}</button><button type="button" className="button-danger" onClick={clear}><Trash2 size={16} />{copy.clear}</button></div>{status && <div className="saved-banner"><Check size={16} />{status}</div>}</article><article className="settings-card settings-metrics"><Sparkles size={22} /><h2>{lang === 'ja' ? '小さな振り返り' : lang === 'ko' ? '작은 기록' : lang === 'en' ? 'Your rhythm' : '你的陪伴轨迹'}</h2><p>{lang === 'ja' ? 'この端末での利用の流れを、あなた自身のためにまとめています。' : lang === 'ko' ? '이 기기에서 이어 온 흐름을 당신을 위해 정리했어요.' : lang === 'en' ? 'A private view of the rhythm you have built on this device.' : '把你在这台设备上留下的陪伴轨迹，整理给你自己看。'}</p><div className="metric-grid">{metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}</div></article></div></section>
 }
-
 export function ProductPage({ kind, characterId }: { kind: ProductKind; characterId?: Person }) {
   const [lang, setLang] = useState<Lang>('ja')
   useEffect(() => {
