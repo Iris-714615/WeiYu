@@ -5,7 +5,7 @@ import type { Lang } from './words'
 import { copy, record } from './album'
 import { useVoiceProvider } from './voice-settings'
 import { voiceMood, cloudVoiceText, playbackTrim, type VoiceMood } from './voice-delivery'
-import { voiceProfile } from './voice-profiles'
+import { createVoiceDeliveryPlan } from './voice-delivery-plan'
 
 const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字に変換中…', ko: '음성 변환 중…' }
 let silence = () => {}
@@ -45,11 +45,11 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
     silence = cancel.current = stop
     set('preparing')
     try {
-      const profile = voiceProfile(id, lang, mood)
+      const delivery = createVoiceDeliveryPlan(text, lang, id, mood)
       const r = await fetch('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, lang, text: cloudVoiceText(text, lang, id), mood, voiceKey: profile.voiceKey, speed: profile.speed, pitch: profile.pitch, warmth: profile.warmth, pauseMs: profile.pauseMs, emotion: profile.emotion }),
+        body: JSON.stringify({ id, lang, text: cloudVoiceText(delivery.text, lang, id), mood, ...delivery }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       })
       if (!r.ok) throw Error()
