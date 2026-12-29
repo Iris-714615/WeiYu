@@ -348,3 +348,18 @@ test('model outage keeps a grounded companion reply available', async t => {
   )
   assert.match(result, /뒤처진|말이|다른/)
 })
+
+test('reply does not invent private voice or habit details', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
+  const result = await reply(
+    [{ role: 'user', content: '내 고양이 이름은 밀크예요. 다음에 기억해 줘요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+  )
+  assert.doesNotMatch(result, /목소리|달라지잖아요/)
+})

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { closeness, conversationFacts, meet, recall, remembered, trackingEnabled, suggestsMemory } from '../../src/bond.ts'
-import { finishedWork, personalReaction } from '../../src/reactions.ts'
+import { cleanMemoryText, closeness, conversationFacts, meet, recall, remembered, trackingEnabled, suggestsMemory } from '../../src/bond.ts'
+import { fallback, feeling, finishedWork, personalReaction } from '../../src/reactions.ts'
 import { voiceMood, cloudVoiceText, playbackTrim } from '../../src/voice-delivery.ts'
 import { auditionText, auditionMoods } from '../../src/voice-audition.ts'
 
@@ -185,4 +185,38 @@ test('affirmative completed work has a distinct grounded fallback without guessi
   }
   assert.equal(finishedWork('ja', 'nagi', 'この皿が完成したい'), null)
   assert.equal(finishedWork('ko', 'nagi', '접시가 다 구워졌어요?'), null)
+})
+
+
+test('memory saving strips action requests but keeps the user fact', () => {
+  assert.equal(cleanMemoryText('내 고양이 이름은 밀크예요. 다음에 기억해 줘요.'), '내 고양이 이름은 밀크예요.')
+  assert.equal(cleanMemoryText('猫の名前はミルクです。覚えておいてね'), '猫の名前はミルクです。')
+  assert.equal(cleanMemoryText('我喜欢爵士乐，请记住哦。'), '我喜欢爵士乐。')
+  assert.equal(cleanMemoryText('My cat is Miso, please remember this.'), 'My cat is Miso.')
+})
+
+
+test('unseen feeling detection catches natural Korean, Japanese, Chinese and English phrasing', () => {
+  for (const [lang, text] of [
+    ['ko', '오늘 하루 종일 아무도 내 마음을 알아주지 않는 것 같았어.'],
+    ['ja', '今日は誰も私のことに気づいてくれない気がした。'],
+    ['zh', '今天好像没有人真正懂我的心情。'],
+    ['en', 'All day it felt like nobody really saw me.'],
+  ]) {
+    assert.equal(feeling(text), 'unseen', lang)
+  }
+})
+
+test('unseen feelings receive a direct and differentiated response', () => {
+  const cases = [
+    ['ja', '今日は静かにしていたけど、本当は誰かに気づいてほしかった。'],
+    ['ko', '그냥 조용히 있고 싶었는데 그래도 누군가 알아줬으면 했어요.'],
+    ['zh', '我只是安静待着，其实希望有人注意到我。'],
+    ['en', 'I wanted to stay quiet, but I also wanted someone to notice me.'],
+  ]
+  for (const [lang, text] of cases) {
+    const replies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback(lang, id, [{ role: 'user', content: text }], ''))
+    assert.equal(new Set(replies).size, 4, lang)
+    assert.ok(replies.every((reply) => reply && reply.length > 20), lang)
+  }
 })

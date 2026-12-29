@@ -29,6 +29,7 @@ import {
   remembered,
   matches,
   suggestsMemory,
+  cleanMemoryText,
   readBond,
   meet,
   markMilestone,
@@ -340,7 +341,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         zh: `你留下的“${dailyMood}”，我先替你放在这里。今晚就按这个速度来。`,
       }[lang]
     : ''
-  const similar = !editing && panel === 'fact' ? matches(entries, draft, true)[0] : undefined
+  const normalizedDraft = panel === 'fact' ? cleanMemoryText(draft) : draft
+  const similar = !editing && panel === 'fact' ? matches(entries, normalizedDraft, true)[0] : undefined
   function encounter(action: 'visit' | 'moment' | 'return', preferred = mode, date = today()) {
     if (!trackingEnabled(bondKey)) return
     let next = meet(bondKey, action, preferred, date)
@@ -406,7 +408,15 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const loadEntries = useCallback((): Entry[] => {
     try {
       const saved = JSON.parse(localStorage.getItem(albumKey) ?? '[]')
-      return Array.isArray(saved) ? saved.filter((entry: Entry) => (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string') : []
+      if (!Array.isArray(saved)) return []
+      const entries = saved
+        .filter((entry: Entry) => (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string')
+        .map((entry: Entry) => {
+          const text = entry.kind === 'fact' ? cleanMemoryText(entry.text) : entry.text.trim()
+          return text === entry.text ? entry : { ...entry, text }
+        })
+      if (JSON.stringify(entries) !== JSON.stringify(saved)) localStorage.setItem(albumKey, JSON.stringify(entries))
+      return entries
     } catch {
       return []
     }
@@ -416,10 +426,11 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setEntries(next)
   }
   function storeEntry(kind: Entry['kind'], value: string, replace = editing) {
+    const cleanedValue = kind === 'fact' ? cleanMemoryText(value) : value.trim()
     const all = loadEntries()
     if (replace) forgetContext()
     const original = all.find((e) => e.id === replace)
-    const duplicate = all.find((e) => e.kind === kind && e.text === value.trim())
+    const duplicate = all.find((e) => e.kind === kind && e.text === cleanedValue)
     if (duplicate && !replace) {
       setPanel('book')
       return
@@ -443,7 +454,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       date: today(),
       kind,
       lang,
-      text: value.trim(),
+      text: cleanedValue,
     }
     update([entry, ...all.filter((e) => e.id !== entry.id && !(e.kind === kind && e.text === entry.text))])
     if (kind === 'fact') setBond(markMilestone(bondKey, 'remembered_detail'))
@@ -1054,6 +1065,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
+            {normalizedDraft && normalizedDraft !== draft.trim() && (
+              <article className="memory-preview">
+                <small>{{ en: 'Saved as', ja: '保存される内容', ko: '저장될 내용', zh: '将保存为' }[lang]}</small>
+                <p>{normalizedDraft}</p>
+                <button type="button" onClick={() => setDraft(normalizedDraft)}>{{ en: 'Use this version', ja: 'この内容にする', ko: '이 내용으로 저장', zh: '使用这个版本' }[lang]}</button>
+              </article>
+            )}
             {similar && (
               <article>
                 <small>{bt.replace}</small>
@@ -1065,8 +1083,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             )}
             <button type="button"
               className={similar ? '' : 'main'}
-              disabled={!draft.trim()}
-              onClick={() => storeEntry('fact', draft)}
+              disabled={!normalizedDraft}
+              onClick={() => storeEntry('fact', normalizedDraft)}
             >
               {similar ? bt.more : a.save}
             </button>
@@ -1268,7 +1286,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <small>{membershipCopy.title}</small>
               <p>{membershipCopy.body}</p>
             </article>
-            <a className="main" href="/account" target="_blank" rel="noopener" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
+            <a className="main" href="/plans" target="_blank" rel="noopener" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
             <a href="/memories" target="_blank" rel="noopener">{a.book}</a>
             <button type="button" onClick={() => {
               if (limited === 'fact') setPanel('fact')
@@ -1332,7 +1350,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 <div className="after-chat-links">
                   <a href="/daily">{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
                   <a href="/relationship">{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
-                  {readMembership().status === 'free' && <a className="soft-link" href="/account">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
+                  {readMembership().status === 'free' && <a className="soft-link" href="/plans">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
                 </div>
               </>
             )

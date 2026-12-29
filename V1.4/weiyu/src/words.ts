@@ -250,11 +250,12 @@ export async function reply(
   let anchor = ''
   let anchorNoun = ''
   const focus = {
-    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', isolated: 'Notice the feeling of being the only one behind without turning it into a verdict about their worth.', joy: 'Share the specific small joy they just told you about.', listen: '' },
+    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', isolated: 'Notice the feeling of being the only one behind without turning it into a verdict about their worth.', unseen: 'Name the wish to be noticed without making it needy or dramatic.', joy: 'Share the specific small joy they just told you about.', listen: '' },
     ja: {
       tired: '疲れを軽く扱わない。疲れた理由を決めつけず、相手が話したことだけを受け止める。',
       disappointed: '予定を取りやめた相手への落胆に寄り添う。',
       isolated: '自分だけ遅れているような孤独を、能力や価値の判定にしない。',
+      unseen: '気づいてほしかったという願いを、わがままや大げさな話にしない。',
       joy: '本人の小さな喜びに乗る。',
       listen: '',
     },
@@ -262,6 +263,7 @@ export async function reply(
       tired: '피곤한 이유를 짐작하지 말고 상대가 직접 말한 사정을 받아줘요. 보상이나 농담으로 포장하지 않아요.',
       disappointed: '약속이 깨져서 아쉬운 마음을 알아줘요.',
       isolated: '나만 뒤처진 것 같은 외로움을 알아보되, 사람의 가치에 대한 판정으로 만들지 않아요.',
+      unseen: '알아줬으면 했다는 마음을 과한 요구나 드라마로 만들지 않아요.',
       joy: '기쁜 소식에 함께 기뻐해요.',
       listen: '',
     },
@@ -269,6 +271,7 @@ export async function reply(
       tired: '接住她说的疲惫与真实细节，不擅自推断原因，收起玩笑。',
       disappointed: '在意她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
       isolated: '接住她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
+      unseen: '接住她想被注意到的愿望，不把它说成依赖或矫情。',
       joy: '分享她的开心。',
       listen: '',
     },
@@ -458,6 +461,12 @@ export async function reply(
       '운명',
       '手を握',
       '손을 잡',
+      '声',
+      '声音',
+      '목소리',
+      '말투',
+      '语气',
+      'voice',
     ]
     if (additions.some((detail) => candidate.includes(detail) && !source.some((s) => s.includes(detail))))
       return false
@@ -513,6 +522,13 @@ export async function reply(
       ko: { nagi: /멈춘|외롭|속도/, ren: /말이|뒤처|다른/, yul: /집에 오는 길|나만|무겁/, seo: /박자|속도|자리/ },
       zh: { nagi: /停在原地|孤单|步子/, ren: /没说出话|落后|两回事/, yul: /只有自己|回家|沉重|重/, seo: /节奏|步子|算数/ },
     }[lang][id]
+    const unseenTexture = {
+      en: { nagi: /notice|seen|quietly|holding/, ren: /notice|quiet|room|turn/, yul: /seen|notice|wish|quiet/, seo: /room|turn|see|notice/ },
+      ja: { nagi: /気づ|見え|静か|抱え/, ren: /気づ|視線|部屋|振り向/, yul: /見て|気づ|願|静か/, seo: /視線|こっち|見て|部屋/ },
+      ko: { nagi: /알아|보고|조용히|품/, ren: /눈치|조용|시선|필요/, yul: /봐|알아|바람|조용/, seo: /시선|보고|방|제대로/ },
+      zh: { nagi: /注意|看见|安静|抱/, ren: /注意|安静|房间|转/, yul: /看见|注意|愿|安静/, seo: /视线|看着|房间|朝你/ },
+    }[lang][id]
+    if (mood === 'unseen' && effective === 0 && !unseenTexture.test(candidate)) return false
     if (mood === 'isolated' && effective === 0 && !isolatedTexture.test(candidate)) return false
     if (
       !candidate ||

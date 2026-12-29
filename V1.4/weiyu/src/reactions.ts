@@ -7,6 +7,7 @@ const reactions = {
     tired: ['You kept the day moving while pretending it was fine. You can set that down here.', 'You held it together all day. You do not have to keep performing now.', 'You made it through the day while carrying that. I’m putting one small flower beside the effort.', 'You spent all day being the okay one. I saved your seat for the version of you that can stop.'],
     disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
     isolated: ['It is a lonely feeling when everyone seems to be moving and you are the only one standing still.', 'You were in that room too, even if your words did not come out. Falling behind is a feeling, not a verdict.', 'That “only me” feeling can make the whole walk home heavier than it was.', 'The rhythm around you got loud. It does not mean you have lost your own.'],
+    unseen: ['Wanting someone to notice is not asking for too much. I see that you were holding this quietly.', 'You did not need a performance, just one person to notice the quiet. I am here now.', 'That wish to be seen can sit beside the silence for a while. You do not have to make it louder.', 'You were hoping the room would turn toward you for a second. I am turning toward you now.'],
     joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
     listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
   },
@@ -29,6 +30,7 @@ const reactions = {
       '帰り道まで「自分だけ」がついてきたんだね。',
       '周りのリズムが大きく聞こえた日も、君の歩幅まで消えたわけじゃない。',
     ],
+    unseen: ['気づいてほしいって思うのは、わがままじゃないよ。静かに抱えていたこと、ここでは見えてる。', '大きなことをしなくても、ただ気づいてくれる人がほしかったんだね。今は僕が聞いてる。', '「見てほしい」が声にならないまま残る夜もあるよ。無理に大きくしなくていい。', '部屋のほうを一瞬だけ振り向いてほしかったんだね。今は、ちゃんとこっちを向いてるよ。'],
     joy: [
       'ふふ。聞いてる僕まで、ちょっとうれしい。',
       'いいな。そういうの、僕も好きだ。',
@@ -61,6 +63,7 @@ const reactions = {
       '집에 오는 길에도 “나만”이라는 느낌이 따라왔군요.',
       '주변의 박자가 크게 들린 날에도 당신의 속도까지 사라진 건 아니에요.',
     ],
+    unseen: ['알아줬으면 하는 마음은 과한 게 아니에요. 조용히 품고 있던 걸, 여기서는 보고 있어요.', '큰 위로보다 그냥 눈치채 주는 사람이 필요했던 거죠. 지금은 제가 듣고 있어요.', '“나를 봐 줬으면” 하는 마음이 말없이 남는 밤도 있어요. 억지로 크게 만들지 않아도 돼요.', '방 안의 시선이 잠깐만 이쪽으로 와 주길 바랐던 거죠. 지금은 제가 제대로 보고 있어요.'],
     joy: [
       '듣고 있으니 저도 살짝 웃게 되네요.',
       '좋네요. 저도 그런 순간이 좋아요.',
@@ -93,6 +96,7 @@ const reactions = {
       '“好像只有我”的感觉，一路跟你回家了。',
       '周围的节奏变得很响，也不代表你的步子就不算数。',
     ],
+    unseen: ['想被人注意到，不是要求太多。你一直安静地抱着这件事，我看见了。', '你需要的可能不是一场表演，只是有人注意到这份安静。现在我在听。', '“希望有人看见我”的念头，也可以先安静地放在这里，不用把它说得更大。', '你只是希望房间有一秒钟朝你转过来。现在我朝你这边看着。'],
     joy: [
       '听着听着，我也笑了。',
       '挺好。我也喜欢这样的时刻。',
@@ -112,6 +116,10 @@ export function feeling(text: string) {
     return 'disappointed'
   if (/取り残され|自分だけ遅れ|足踏み|置いていかれ|追いつけない|나만.*(?:늦|뒤처|제자리)|뒤처진 것 같|따라가지 못|혼자 남|只有我|落后|跟不上|原地|被落下|赶不上|\b(?:left behind|falling behind|the only one|stuck|can’t keep up|can't keep up)\b/i.test(text))
     return 'isolated'
+  if (
+    /気づいてほし|見てほし|わかってほし|誰も.*(?:気づいて|わかって)|気づいてくれない|見てくれない|알아줬으면|알아봐 줬|봐 줬으면|나를 봐|아무도.*(?:알아주지|알아보지|봐주지)|마음.*알아주지|알아주지 않|被看见|有人注意|注意到我|想被看见|希望有人懂|没人.*(?:理解|看见|注意)|没有人.*(?:懂|看见|在意)|心里.*没人|\b(?:notice me|see me|want someone to notice|wish someone would see|no one (?:sees|notices|understands) me|nobody.*(?:see|saw|notice|understand))\b/i.test(text)
+  )
+    return 'unseen'
   if (
     /気に入っ|嬉し|やった|優勝|うれし|마음에 들|신난|기뻐|해냈|开心|太好了|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
     !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)

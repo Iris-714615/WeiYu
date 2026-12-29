@@ -387,6 +387,26 @@ export function suggestsMemory(text: string) {
   if (memoryQuestion(text) || /[?？]/.test(text) || text.length > 160) return false
   return englishName.test(text) || /\b(?:my birthday is|I (?:love|like|live in|am allergic to)|my (?:favorite|favourite|hobby))\b/i.test(text) || /(?:名前は|名前が|の名は|誕生日は|毎日|趣味は|が好きです|が好きなんだ|이름은|이름이|생일은|취미는|매일|좋아해요|좋아합니다|名字是|名叫|我叫|我的生日|我的爱好|我每天|我喜欢)/.test(text)
 }
+const memoryRequestTail = /(?:(?:请)?(?:帮我)?(?:记住|记得)(?:我|这句|这个|它|哦|呀|一下)?|(?:下次|以后|之后)(?:也)?记得(?:我|这件事|这个)?|(?:请)?记住我|(?:帮我)?记一下)$/i
+const memoryRequestTailJa = /(?:覚えていて|覚えておいて|覚えてね|覚えてて|覚えてくれる|次も覚えていて|次も覚えてて|覚えておいてね)$/i
+const memoryRequestTailKo = /(?:기억해\s*줘(?:요)?|기억해\s*주세요|기억해\s*둬(?:요)?|다음(?:에|에도)?\s*기억해\s*(?:줘(?:요)?|주세요|둬(?:요)?)|기억해\s*줄래(?:요)?)$/i
+const memoryRequestTailEn = /(?:(?:please\s+)?(?:remember|keep\s+that\s+in\s+mind)(?:\s+(?:this|that|it|me))?|ask\s+me\s+next\s+time)$/i
+
+/** Strip the user's save instruction so the album keeps the fact, not the action request. */
+export function cleanMemoryText(text: string) {
+  const value = text.normalize('NFKC').trim().slice(0, 160)
+  const endPunctuation = value.match(/[。.!！?？]+$/)?.[0] ?? ''
+  let core = endPunctuation ? value.slice(0, -endPunctuation.length).trim() : value
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next = core.replace(memoryRequestTail, '').replace(memoryRequestTailJa, '').replace(memoryRequestTailKo, '').replace(memoryRequestTailEn, '').trim()
+    if (next === core) break
+    core = next
+  }
+  core = core.replace(/[\s,，、]+$/, '').trim()
+  const punctuation = /[。.!！?？]$/.test(core) ? '' : endPunctuation
+  return (core + punctuation).trim()
+}
+
 export function memoryQuestion(query: string) {
   return /\b(?:do you (?:still )?remember|can you recall|what (?:was|is) my |what did I (?:call|say)|what['’]s my |what['’]s (?:the|my) .*name|what did I tell you about)/i.test(query) || /覚えている|覚えてる|覚えてます|覚えてくれてる|おぼえてる|覚えてた|なんだっけ|何だっけ|기억\s*나|기억해(?:요|[?？]|$)|기억하고 있|뭐였지|뭐더라|还记得|记不记得|记得.*[吗么?？]/.test(
     query,

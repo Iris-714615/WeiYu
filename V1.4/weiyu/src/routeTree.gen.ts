@@ -17,6 +17,7 @@ import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MemoriesRouteImport } from './routes/memories'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PlansRouteImport } from './routes/plans'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as RelationshipRouteImport } from './routes/relationship'
@@ -97,6 +98,11 @@ const MemoriesRoute = MemoriesRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlansRoute = PlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
@@ -363,6 +370,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
@@ -415,6 +423,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/relationship': typeof RelationshipRoute
@@ -468,6 +477,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/memories'
     | '/onboarding'
+    | '/plans'
     | '/privacy'
     | '/refund'
     | '/relationship'
@@ -517,6 +527,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/memories'
     | '/onboarding'
+    | '/plans'
     | '/privacy'
     | '/refund'
     | '/relationship'
@@ -568,6 +579,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/memories'
     | '/onboarding'
+    | '/plans'
     | '/privacy'
     | '/refund'
     | '/relationship'
@@ -620,6 +632,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MemoriesRoute: typeof MemoriesRoute
   OnboardingRoute: typeof OnboardingRoute
+  PlansRoute: typeof PlansRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
   RelationshipRoute: typeof RelationshipRoute
@@ -689,6 +702,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plans': {
+      id: '/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof PlansRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1069,6 +1089,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   MemoriesRoute: MemoriesRoute,
   OnboardingRoute: OnboardingRoute,
+  PlansRoute: PlansRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
   RelationshipRoute: RelationshipRoute,
