@@ -331,6 +331,10 @@ export async function reply(
     /(?:没人|没能给任何人|没能给人).*(?:看|开心|高兴)/.test(last) ||
     /(?:couldn['’]t show anyone|nobody was happy for me|no one saw)/i.test(last)
   )
+  if (!letter && !voice && !avoid && socialUnseen) {
+    const grounded = fallback(lang, id, lines, avoid, relationship?.phase ?? phase)
+    if (grounded) return grounded
+  }
   const moodMismatch = (candidate: string) => {
     if (!['tired', 'disappointed', 'isolated', 'unseen'].includes(mood)) return false
     const cheerful = {
