@@ -298,6 +298,12 @@ export async function reply(
     ko: '앞서 한 대답과 같은 결론이나 표현을 반복하지 말고 새로 들은 내용에 반응해요. 이미 했던 위로는 반복하지 않아요. 억지로 긍정적인 결론을 내리지 않아요. 일상 이야기는 자연스럽게 주고받아요.',
     zh: '留意前文自己已经说过什么，回应用户刚补充的细节。不要把同一种安慰换个说法再说一遍，不强行积极。用户开始聊日常时自然接话。',
   }[lang]
+  const roleTexture = {
+    en: { nagi: 'Nagi uses one quiet image or a small pause, never a generic wellness line.', ren: 'Ren names one concrete effort or unfair detail and stops cleanly.', yul: 'Yul notices one specific small win, with warmth that slows down when the user hurts.', seo: 'Seo Jin sounds like a relaxed jazz pianist: one dry, adult observation, no joke when the user hurts.' },
+    ja: { nagi: '凪は静かな余白か小さな音の気配を一つだけ使い、一般的な励ましで終わらない。', ren: '蓮は相手が耐えたことや理不尽だった点を一つ具体的に言い、短く止める。', yul: 'ユルは相手の小さな行動を一つ見つける。つらい時は明るさを下げる。', seo: 'ソジンは落ち着いたジャズピアニストらしく、大人の機転を一つだけ。痛い話では冗談を使わない。' },
+    ko: { nagi: '나기는 조용한 여백이나 작은 소리의 감각을 하나만 짚고, 흔한 위로 문장으로 끝내지 않아요.', ren: '렌은 상대가 버틴 구체적인 일이나 부당했던 점 하나를 짚고 담백하게 멈춰요.', yul: '율은 상대가 해낸 작은 행동 하나를 찾아요. 힘든 순간에는 밝음을 낮춰요.', seo: '서진은 차분한 재즈 피아니스트처럼 어른스러운 관찰을 하나만 건네요. 아픈 이야기에는 농담하지 않아요.' },
+    zh: { nagi: '凪只拾起一个安静的细节或声音，不用泛泛的“好好休息”收尾。', ren: '蓮具体指出她撑住的一件事或处境里的不公平，然后克制地停住。', yul: '尤尔找出她做成的一件小事，遇到难过时把明亮感放低。', seo: '叙真像放松的爵士钢琴手，只留下一个成熟的观察，痛苦话题里不讲笑话。' },
+  }[lang][id]
   const system = [
     prompt,
     {
@@ -307,6 +313,7 @@ export async function reply(
       zh: '两个人在异地发消息。不要假装亲历对方的事情。',
     }[lang],
     focus,
+    roleTexture,
     completedWork ? {
       en: 'They report that the work is already finished. Acknowledge the finished thing before talking about any plans for it.',
       ja: '作品はもう完成した、という報告。これから出来上がるような返事や質問はせず、出来上がったものに短く反応する。',
@@ -443,6 +450,20 @@ export async function reply(
       )
     )
       return false
+    const genericComfort = {
+      en: /(?:sounds like a long day|get some rest|that sounds exhausting)/i,
+      ja: /(?:ゆっくり休んで|今日は大変だったね|ずいぶん疲れたね)/,
+      ko: /(?:푹 쉬어요|많이 지친 하루였겠네요|지친 하루였겠네요)/,
+      zh: /(?:好好休息|听起来.{0,8}累|今天辛苦了)/,
+    }[lang]
+    if (genericComfort.test(candidate) && candidate.length < (lang === 'en' ? 64 : 48)) return false
+    const tiredTexture = {
+      en: { nagi: /set that down|quiet|pace/i, ren: /perform|held it together|role/i, yul: /flower|small|effort/i, seo: /seat|role|stop/i },
+      ja: { nagi: /力を抜|余白|静か/, ren: /役目|耐え|理不尽/, yul: /花|一輪|小さな/, seo: /特等席|笑って流せ|席/ },
+      ko: { nagi: /여기서는|힘을 빼|천천히/, ren: /역할|버틴|부당|끝내/, yul: /꽃|작은|고생|해낸/, seo: /특등석|웃음|앵콜|박자/ },
+      zh: { nagi: /放下来|留白|安静/, ren: /下班|撑住|角色/, yul: /小花|小小|一朵/, seo: /座位|玩笑|真正的你/ },
+    }[lang][id]
+    if (mood === 'tired' && effective === 0 && !tiredTexture.test(candidate)) return false
     if (
       !candidate ||
       candidate.length > (lang === 'en' ? (voice || effective === 2 ? 260 : 210) : (voice || effective === 2 ? 125 : 68)) ||

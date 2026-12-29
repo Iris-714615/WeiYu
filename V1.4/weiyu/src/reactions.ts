@@ -4,17 +4,17 @@ import { ids, type Person } from './cast'
 // A short response for turns where the model can't produce a usable message.
 const reactions = {
   en: {
-    tired: ['That sounds like a long day. You can take your time here.', 'Sounds like you’ve had enough for one day.', 'Oh, that would wear me out too.', 'That sounds like the kind of day that needs a quiet ending.'],
+    tired: ['You kept the day moving while pretending it was fine. You can set that down here.', 'You held it together all day. You do not have to keep performing now.', 'You made it through the day while carrying that. I’m putting one small flower beside the effort.', 'You spent all day being the okay one. I saved your seat for the version of you that can stop.'],
     disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
     joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
     listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
   },
   ja: {
     tired: [
-      'ああ…。今日はずいぶん疲れたんだね。',
-      'そうか。今日は消耗したね。',
-      'うわ…聞いてるだけで、ぎゅっとなるよ。',
-      'それを聞いたら、ちょっと笑えなくなったな。',
+      'ずっと平気な顔をしていた一日だったんだね。ここでは少し力を抜いていいよ。',
+      '一日じゅう大丈夫なふりをしていたなら、もう役目は終わりでいい。',
+      '頑張ったことより、今日は無理を続けたことが伝わってきたよ。小さな花を一輪、そっと置いておくね。',
+      '今日は笑って流せる話じゃないね。特等席は、力を抜くために空けておくよ。',
     ],
     disappointed: [
       '楽しみにしてた分、ぽつんとしちゃうね。',
@@ -37,10 +37,10 @@ const reactions = {
   },
   ko: {
     tired: [
-      '아… 오늘 많이 지쳤나 봐요.',
-      '많이 지친 하루였겠네요.',
-      '아이고, 듣는 저도 마음이 쓰여요.',
-      '그 얘길 듣고 나니 웃어넘길 일이 아니네요.',
+      '하루 종일 괜찮은 척했군요. 여기서는 잠깐 힘을 빼도 돼요.',
+      '계속 괜찮은 사람 역할을 했다면, 오늘은 그 역할을 내려놔도 돼요.',
+      '오늘은 웃으라는 말 대신, 잘 버틴 하루에 작은 꽃 하나만 놓아 둘게요.',
+      '오늘은 웃음으로 넘길 얘기가 아니네요. 특등석은 잠깐 쉬라고 비워 둘게요.',
     ],
     disappointed: [
       '기대했던 만큼 허전했겠어요.',
@@ -63,10 +63,10 @@ const reactions = {
   },
   zh: {
     tired: [
-      '唉，今天是真的累了吧。',
-      '听起来，今天消耗挺大。',
-      '啊，听得我心里都揪了一下。',
-      '听到这儿，我有点笑不出来了。',
+      '你整天都在装作没事吧。到我这里，可以先把那口气放下来。',
+      '一直扮演“我没事”的人，也该下班了。今晚不用继续撑着。',
+      '听见你说一直装作没事，我更在意你撑到现在这件事。今晚先给你留一朵小花。',
+      '这件事没法用一个玩笑带过去。今晚的座位，先留给真正的你。',
     ],
     disappointed: [
       '期待落空的那一下，很失落吧。',

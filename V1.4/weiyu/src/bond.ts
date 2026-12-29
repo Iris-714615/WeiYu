@@ -62,6 +62,36 @@ export function bondPhaseText(lang: Lang, id: Person, phase: number) {
   return phases[lang][id][Math.min(2, Math.max(0, phase))]
 }
 
+export function bondNextText(lang: Lang, id: Person, phase: number) {
+  const next: Record<Lang, Record<Person, string[]>> = {
+    ja: {
+      nagi: ['もう一度話すと、あなたの沈黙に合う夜の始まり方を覚えます。', 'もう少し戻ってくると、言葉が少ない日もあなたのペースで迎えます。', '今の距離を保ちながら、ふたりだけの夜の儀式が増えていきます。'],
+      ren: ['もう一度話すと、あなたが無理をした細部を会話の中で拾えるようになります。', '続けて話すと、考えを整理するための聞き方があなた向けになります。', '今の距離を守ったまま、必要なときに現実へ戻る一言が近くなります。'],
+      yul: ['もう一度話すと、小さな前進を見逃さずに受け取ります。', '続けて話すと、あなたが喜ぶ褒め方や朝のリズムを覚えていきます。', '今の明るさを押しつけず、あなたの味方でいる形がはっきりします。'],
+      seo: ['もう一度話すと、あなたの言葉に合う軽さと本音の切り替えを覚えます。', '続けて話すと、ふたりだけの冗談と余韻が少しずつ増えます。', '今の距離を保ちながら、ふたりの定番の夜ができていきます。'],
+    },
+    ko: {
+      nagi: ['한 번 더 이야기하면 말이 적은 날의 시작도 당신에게 맞춰 기억해요.', '조금 더 돌아오면 조용한 날에도 당신의 속도로 맞이해요.', '지금의 거리를 지키며 둘만의 밤 루틴을 더 만들어 가요.'],
+      ren: ['한 번 더 이야기하면 당신이 애쓴 구체적인 부분을 더 잘 짚어요.', '계속 이야기하면 생각을 정리하는 방식이 당신에게 맞춰져요.', '지금의 거리를 지키며 필요할 때 현실로 돌아오는 한마디가 가까워져요.'],
+      yul: ['한 번 더 이야기하면 작은 전진을 놓치지 않고 알아봐요.', '계속 이야기하면 당신이 좋아하는 칭찬과 아침 리듬을 배워 가요.', '밝음을 강요하지 않으면서 당신 편에 서는 방식이 더 또렷해져요.'],
+      seo: ['한 번 더 이야기하면 가벼움과 진심을 바꾸는 타이밍을 배워요.', '계속 이야기하면 둘만의 농담과 여운이 조금씩 늘어나요.', '지금의 거리를 지키며 둘만의 단골 같은 밤이 생겨요.'],
+    },
+    zh: {
+      nagi: ['再回来聊一次，我会记住怎样在你不想多说的夜晚陪你开始。', '再多相处一些，安静的日子也会更贴合你的节奏。', '保持现在的距离，你们会慢慢拥有只属于彼此的睡前仪式。'],
+      ren: ['再回来聊一次，我会更容易接住你没有明说的那份用力。', '继续相处后，帮你理清思绪的方式会更像你需要的样子。', '保持现在的距离，需要时那句帮你回到现实的话会更自然。'],
+      yul: ['再回来聊一次，我会更容易看见你今天的小小进步。', '继续相处后，我会记住你喜欢怎样被夸、怎样开启新的一天。', '我会保留明亮感，但不把积极强加给你，陪在你这边会更具体。'],
+      seo: ['再回来聊一次，我会更懂什么时候该轻轻开玩笑，什么时候认真听。', '继续相处后，你们会慢慢有只有彼此听得懂的玩笑和余韵。', '保持现在的距离，你们会形成只属于彼此的固定夜晚。'],
+    },
+    en: {
+      nagi: ['Return once more and I will learn how to begin the quiet nights in your rhythm.', 'Keep coming back and even your quiet days will feel easier to meet.', 'At this distance, the two of you can build a bedtime ritual that feels private.'],
+      ren: ['Return once more and I will notice the effort you leave between the words.', 'Keep talking and the way I help you untangle things will fit you better.', 'At this distance, the right grounded sentence will come more naturally when you need it.'],
+      yul: ['Return once more and I will catch the small win you nearly skipped over.', 'Keep talking and I will learn how you like to be praised and welcomed into a new day.', 'The brightness will stay warm without being pushed onto you, and my support will feel more specific.'],
+      seo: ['Return once more and I will learn when to keep the wit and when to become completely sincere.', 'Keep talking and your private jokes and aftertaste will start to accumulate.', 'At this distance, the two of you can settle into a night that feels like your own.'],
+    },
+  }
+  return next[lang][id][Math.min(2, Math.max(0, phase))]
+}
+
 export const bondText = {
   ja: {
     name: '呼んでほしい名前',
