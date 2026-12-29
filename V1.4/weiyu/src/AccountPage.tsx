@@ -115,7 +115,7 @@ export function AccountPage({ lang }: { lang: Lang }) {
       <div className="membership-status-side">
         {active && <button className="button-quiet" type="button" onClick={() => update(() => changePreview('free', lang))}>{t.pause}</button>}
         {membership.status === 'paused' && <button className="button-primary" type="button" onClick={() => update(() => changePreview('resume', lang))}>{t.resume} · {membershipPlanName(lang, membership.plan)}</button>}
-        <a href="/memories">{t.manage}<ArrowRight size={14} /></a>
+        <a href={`/memories?lang=${lang}`}>{t.manage}<ArrowRight size={14} /></a>
       </div>
       <div className="album-usage">
         <div className="usage-people">{ids.map(id => <button key={id} type="button" aria-pressed={person === id} onClick={() => setPerson(id)}><img src={`/${id}.png`} alt="" />{persona(lang,id).name}</button>)}</div>

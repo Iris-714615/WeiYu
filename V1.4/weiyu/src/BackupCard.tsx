@@ -120,7 +120,7 @@ export function BackupCard({ lang }: { lang: Lang }) {
       <input type="checkbox" checked={autoSync} disabled={!cloudReady || busy} onChange={event => toggleAutoSync(event.target.checked)} />
       <span><strong>{t.cloud.auto}</strong><small>{t.cloud.autoDetail}</small></span>
     </label>
-    {!cloudReady && <div className="sync-signin"><p>{t.cloud.unavailable}</p><a className="button-quiet" href="/account">{t.cloud.login}</a></div>}
+    {!cloudReady && <div className="sync-signin"><p>{t.cloud.unavailable}</p><a className="button-quiet" href={`/account?lang=${lang}`}>{t.cloud.login}</a></div>}
     {conflict && <section className="sync-conflict-card" aria-live="polite">
       <strong>{t.cloud.conflict}</strong>
       <p>{summaryText(summarizeSyncSnapshot(conflict.local), lang, t.cloud.local)}</p>
