@@ -2,7 +2,7 @@ export const words = {
   en: {
     name: 'Nagi',
     bio: '29 · Record shop clerk',
-    tag: 'AI companion',
+    tag: 'Night companion',
     heading: 'Hey, welcome back.',
     intro: 'I just put on the last record of the night.\nHow was your day?',
     modes: ['Just listen', 'Comfort me', 'Think it through with me'],
@@ -30,13 +30,13 @@ export const words = {
     privacy: 'Ending closes this chat. Conversations, memories, and check-ins you saved stay on this device.',
     topic: 'For example, tomorrow’s interview',
     crisis: 'If you might hurt yourself right now, move away from anything you could use to hurt yourself and ask someone nearby to stay with you. Please call your local emergency number. Are you somewhere safe right now?',
-    local: 'AI companion · Ages 18+',
+    local: 'AI-powered companion · Ages 18+',
     context: 'You asked me to check in about “{topic}.” How did it go?',
   },
   ja: {
     name: '凪',
     bio: '夜のレコード店で働く、29歳。',
-    tag: 'AIの話し相手',
+    tag: '夜の話し相手',
     heading: 'おかえり。',
     intro: 'ちょうど、最後のレコードをかけたところ。\n今日はどんな一日だった？',
     modes: ['ただ聞いて', '甘やかして', '一緒に考えて'],
@@ -65,13 +65,13 @@ export const words = {
     topic: '例：明日の面接',
     crisis:
       '今すぐ自分を傷つけそうなら、危険な物から離れ、近くの人にそばにいてもらってください。地域の緊急窓口に連絡してください。今、安全な場所にいますか？',
-    local: 'AIコンパニオン · 18歳以上',
+    local: 'AIによる伴走 · 18歳以上',
     context: '昨日、残してくれた「{topic}」のこと。そのあと、どうだった？',
   },
   ko: {
     name: '나기',
     bio: '밤의 레코드 가게에서 일해요. 29살.',
-    tag: 'AI 대화 친구',
+    tag: '밤의 대화 상대',
     heading: '어서 와요.',
     intro: '마침 오늘의 마지막 레코드를 틀었어요.\n오늘 하루는 어땠어요?',
     modes: ['그냥 들어줘', '다정하게 위로해 줘', '같이 생각해 줘'],
@@ -100,13 +100,13 @@ export const words = {
     topic: '예: 내일 면접',
     crisis:
       '지금 자신을 해칠 위험이 있다면 위험한 물건과 거리를 두고 가까운 사람에게 곁에 있어 달라고 해 주세요. 지역 응급 서비스에 연락해 주세요. 지금 안전한 곳에 있나요?',
-    local: 'AI 동반자 · 만 18세 이상',
+    local: 'AI 기반 동반자 · 만 18세 이상',
     context: '어제 남겨 준 “{topic}” 말이에요. 그 뒤로 어떻게 됐어요?',
   },
   zh: {
     name: '凪',
     bio: '29 岁，夜间唱片店店员。',
-    tag: 'AI 陪伴',
+    tag: '睡前陪伴',
     heading: '回来啦。',
     intro: '刚放上今晚最后一张唱片。\n今天过得怎么样？',
     modes: ['听我说就好', '哄哄我', '一起想办法'],
@@ -135,7 +135,7 @@ export const words = {
     topic: '例如，明天的面试',
     crisis:
       '如果你可能马上伤害自己，请先远离危险物品，联系身边可信任的人来陪你，并联系当地紧急救援。你现在在安全的地方吗？',
-    local: 'AI 陪伴 · 仅限 18 岁以上',
+    local: 'AI 生成陪伴 · 仅限 18 岁以上',
     context: '昨天你特意留了这句话：「{topic}」。后来怎么样了？',
   },
 }
