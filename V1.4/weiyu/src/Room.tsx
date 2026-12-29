@@ -863,6 +863,10 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
         </button>
       </div>
       {quiet && <div className="listenStatus" role="status">{checkIn.quiet}</div>}
+      {tracking && <div className="relationship-strip" role="status">
+        <strong>{bondPhaseText(lang, id, phase)}</strong>
+        <small>{bond.days.length} {bt.days} · {bond.moments} {bt.moments} · {bond.returns} {bt.returns}</small>
+      </div>}
       <div className="feed" ref={feed} aria-live="polite">
         {ended ? (
           <div className="hello">
