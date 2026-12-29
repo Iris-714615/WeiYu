@@ -153,7 +153,7 @@ import type { Person } from './cast'
 
 function polishReply(text: string, lang: Lang) {
   if (lang === 'ja') {
-    const normalized = text.replace(/デビュジー|ドビュジー/g, 'ドビュッシー').replace(/惊/g, '驚')
+    const normalized = text.replace(/デビュジー|ドビュジー/g, 'ドビュッシー').replace(/惊/g, '驚').replace(/升進/g, '昇進')
     return normalized.includes('ドビュッシー') ? normalized.replace(/「月光」/g, '「月の光」') : normalized
   }
   if (lang === 'en') return text.replace(/\*{1,2}([^*]+)\*{1,2}/g, '$1')
@@ -574,6 +574,8 @@ export async function reply(
     }
     if (mood === 'joy' && !voice && !letter && effective === 0 && !joyTexture.test(candidate)) return false
     if ((lang === 'ja' || lang === 'ko') && evaluateLanguage(lang, candidate).flags.length) return false
+    if (lang === 'ja' && /(?:凪は|蓮は|ユルは|ソジンは)/.test(candidate)) return false
+    if (lang === 'ko' && /(?:나기는|렌은|율은|서진은|말 사이 여백을|말 사이의 여백을)/.test(candidate)) return false
     if (wording && /僕|男主|女主|보내세요|해 보세요|言ってみて|可以这样/.test(candidate)) return false
     if (
       lang !== 'en' && mood === 'disappointed' &&

@@ -435,6 +435,17 @@ test('model outage keeps a grounded companion reply available', async t => {
   assert.match(result, /뒤처진|말이|다른/)
 })
 
+test('reply rejects third-person self references and repairs Japanese shape variants', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    return Response.json({ choices: [{ message: { content: prompt.includes('升進') ? '升進は本当におめでとう。' : '나기는 그냥 곁에 있을게요.' } }] })
+  })
+  const ko = await reply([{ role: 'user', content: '오늘은 아무것도 하기 싫어요.' }], 'ko', 0, '', new AbortController().signal, [], false, 'nagi')
+  assert.doesNotMatch(ko, /나기는/)
+  const ja = await reply([{ role: 'user', content: '升進が決まった。' }], 'ja', 0, '', new AbortController().signal, [], false, 'ren')
+  assert.doesNotMatch(ja, /升進/)
+})
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(
