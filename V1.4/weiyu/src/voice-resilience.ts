@@ -1,8 +1,47 @@
-export type VoiceHealth = { failures: number; lastFailureAt: number | null; lastSuccessAt: number | null; circuit: 'closed' | 'open' }
-const key = 'weiyu.voice-health.v1'
-const defaultHealth: VoiceHealth = { failures: 0, lastFailureAt: null, lastSuccessAt: null, circuit: 'closed' }
-export function readVoiceHealth(): VoiceHealth { if (typeof window === 'undefined') return defaultHealth; try { const value = JSON.parse(localStorage.getItem(key) ?? 'null'); return { ...defaultHealth, ...value } } catch { return defaultHealth } }
-export function recordVoiceSuccess() { if (typeof window === 'undefined') return; localStorage.setItem(key, JSON.stringify({ failures: 0, lastFailureAt: null, lastSuccessAt: Date.now(), circuit: 'closed' })) }
-export function recordVoiceFailure() { if (typeof window === 'undefined') return; const current = readVoiceHealth(); const failures = current.failures + 1; localStorage.setItem(key, JSON.stringify({ failures, lastFailureAt: Date.now(), lastSuccessAt: current.lastSuccessAt, circuit: failures >= 3 ? 'open' : 'closed' })) }
-export function canTryVoice() { const current = readVoiceHealth(); return current.circuit === 'closed' || !current.lastFailureAt || Date.now() - current.lastFailureAt > 60_000 }
-export async function fetchVoiceWithRetry(input: RequestInfo | URL, init: RequestInit, attempts = 2) { let error: unknown; for (let attempt = 0; attempt <= attempts; attempt += 1) { try { const response = await fetch(input, init); if (response.ok) return response; error = Error(`voice-${response.status}`) } catch (caught) { error = caught } if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 300 * 2 ** attempt)) } throw error }
+const cooldown = 60_000
+const failures = new Map<string, { count: number; at: number }>()
+
+export function canTryVoice(key: string, now = Date.now()) {
+  const last = failures.get(key)
+  return !last || last.count < 3 || now - last.at >= cooldown
+}
+
+export function recordVoiceFailure(key: string, now = Date.now()) {
+  const last = failures.get(key)
+  if (!canTryVoice(key, now)) return
+  const count = last && now - last.at < cooldown ? last.count + 1 : 1
+  failures.set(key, { count, at: now })
+}
+
+export function recordVoiceSuccess(key: string) {
+  failures.delete(key)
+}
+
+function backoff(signal?: AbortSignal | null) {
+  signal?.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    const cancel = () => {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', cancel)
+      resolve()
+    }, 450)
+    signal?.addEventListener('abort', cancel, { once: true })
+  })
+}
+
+export async function fetchVoiceWithRetry(input: RequestInfo | URL, init: RequestInit) {
+  for (let attempt = 0; ; attempt++) {
+    init.signal?.throwIfAborted()
+    try {
+      const response = await fetch(input, init)
+      if (response.ok || attempt || ![408, 500, 502, 503, 504].includes(response.status)) return response
+      await response.body?.cancel()
+    } catch (error) {
+      if (attempt || init.signal?.aborted || !(error instanceof TypeError)) throw error
+    }
+    await backoff(init.signal)
+  }
+}

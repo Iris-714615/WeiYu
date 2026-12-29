@@ -1,3 +1,4 @@
+import { createVoiceDeliveryPlan } from './voice-delivery-plan'
 import voiceDefaults from '../voice.defaults.json' with { type: 'json' }
 
 export type RemoteLang = 'ja' | 'ko' | 'zh' | 'en'
@@ -128,9 +129,10 @@ export async function qwenChat(request: Request, env: VoiceEnv) {
 function direction(lang: RemoteLang, person: RemotePerson, mood: VoiceMood) {
   const [baseSpeed, character, scenes] = directions[person]
   const [offset, scene] = scenes[mood] ?? scenes.everyday
+  const plan = createVoiceDeliveryPlan(lang, person, mood)
   return {
-    speed: baseSpeed + offset,
-    text: `${languageDirections[lang]}${character}${scene}保持真实对话感，不要播音腔。`,
+    speed: Math.round((baseSpeed + offset + plan.speed) / 2),
+    text: `${languageDirections[lang]}${character}${scene}${plan.pausing}保持真实对话感，不要播音腔。`,
   }
 }
 function base64Bytes(value: string) {
@@ -158,7 +160,7 @@ export async function doubaoVoice(request: Request, env: VoiceEnv) {
   const lang = body?.lang as RemoteLang
   const mood = (body?.mood || 'everyday') as VoiceMood
   const text = nonEmpty(body?.text)
-  if (!people.includes(person) || !langs.includes(lang) || !['everyday', 'comfort', 'joy', 'night'].includes(mood) || text.length > 800) {
+  if (!people.includes(person) || !langs.includes(lang) || !['everyday', 'comfort', 'joy', 'night'].includes(mood) || !text || text.length > 800) {
     return new Response(JSON.stringify({ error: 'invalid_request' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
   }
   const voice = voiceEntry(lang, person)

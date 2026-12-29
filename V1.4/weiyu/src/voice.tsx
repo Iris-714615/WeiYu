@@ -5,14 +5,13 @@ import type { Lang } from './words'
 import { copy, record } from './album'
 import { useVoiceProvider } from './voice-settings'
 import { voiceMood, cloudVoiceText, playbackTrim, type VoiceMood } from './voice-delivery'
-import { createVoiceDeliveryPlan } from './voice-delivery-plan'
 import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, recordVoiceSuccess } from './voice-resilience'
 
 const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字に変換中…', ko: '음성 변환 중…' }
 let silence = () => {}
-export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) }: { id: Person; lang: Lang; text: string; preview?: boolean; mood?: VoiceMood }) {
-  const t = copy[lang]
-  const { label: providerLabel, error: cloudError, checking, online } = useVoiceProvider(lang)
+export function Voice({ id, lang, uiLang = lang, text, preview = false, mood = voiceMood(text) }: { id: Person; lang: Lang; uiLang?: Lang; text: string; preview?: boolean; mood?: VoiceMood }) {
+  const t = copy[uiLang]
+  const { label: providerLabel, error: cloudError, checking, online, refresh } = useVoiceProvider(uiLang)
   const [state, set] = useState<'off' | 'preparing' | 'on' | 'error'>('off')
   const cancel = useRef(() => {})
   useEffect(() => () => cancel.current(), [id, lang, text, mood])
@@ -45,16 +44,23 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
     }
     silence = cancel.current = stop
     set('preparing')
+    const key = `${id}-${lang}`
+    if (!canTryVoice(key)) {
+      fail()
+      return
+    }
+    let transient = true
     try {
-      if (!canTryVoice()) throw Error('voice-circuit-open')
-      const delivery = createVoiceDeliveryPlan(text, lang, id, mood)
       const r = await fetchVoiceWithRetry('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, lang, mood, ...delivery, text: cloudVoiceText(delivery.text, lang, id) }),
+        body: JSON.stringify({ id, lang, mood, text: cloudVoiceText(text, lang, id) }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       })
+      transient = r.status >= 500 || r.status === 408
+      if (!r.ok) throw Error('voice unavailable')
       const blob = await r.blob()
+      if (!blob.type.startsWith('audio/') || blob.size <= 44) throw Error('invalid audio')
       if (!live) return
       audio = new Audio(URL.createObjectURL(blob))
       audio.preservesPitch = true
@@ -62,13 +68,13 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
       audio.onended = stop
       audio.onerror = fail
       await audio.play()
-      recordVoiceSuccess()
+      recordVoiceSuccess(key)
       if (live) {
         set('on')
         if (!preview) record(lang, id, 'listen')
       }
     } catch {
-      recordVoiceFailure()
+      if (live && transient && !controller.signal.aborted) recordVoiceFailure(key)
       fail()
     }
   }
@@ -77,12 +83,12 @@ export function Voice({ id, lang, text, preview = false, mood = voiceMood(text) 
       <button
         type="button"
         className="speak"
-        disabled={!online || (checking && state !== 'on' && state !== 'preparing')}
-        onClick={play}
+        disabled={(checking && state !== 'on' && state !== 'preparing')}
+        onClick={online ? play : refresh}
         aria-label={preview ? `${persona(lang, id).name} · ${label}` : label}
       >
         {state === 'off' || state === 'error' ? <Volume2 /> : <Square />}
-        {label}
+        {online ? label : {ja:'再接続',ko:'다시 연결',zh:'重新连接',en:'Reconnect'}[uiLang]}
         {providerLabel && <small className="voiceProviderLabel">{providerLabel}</small>}
       </button>
       {state === 'error' && (

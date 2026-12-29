@@ -18,7 +18,7 @@ import { ids, labels, persona, color, voices, moments, type Person } from './cas
 import { words, reply, type Lang, type Line } from './words'
 import { buildReturnOpener } from './return-opener'
 import { availableMemories, buildRecallBundle } from './memory-recall'
-import { saveVoiceLetter } from './voice-letters'
+import { letterLanguage, migrateVoiceLetters } from './voice-letters'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
@@ -88,6 +88,8 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
     '--peach': color[selected],
   } as CSSProperties
   useEffect(() => {
+    migrateVoiceLetters()
+    localStorage.removeItem('weiyu.sync.v1')
     const saved = localStorage.getItem('weiyu.language') || localStorage.getItem('weiyu.lang')
     const preferred = saved || navigator.language.slice(0, 2)
     setLang(preferred === 'zh' || preferred === 'ko' || preferred === 'en' ? preferred : 'ja')
@@ -407,11 +409,11 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       id: replace || crypto.randomUUID(),
       date: today(),
       kind,
+      lang,
       text: value.trim(),
     }
     update([entry, ...all.filter((e) => e.id !== entry.id && !(e.kind === kind && e.text === entry.text))])
     if (kind === 'fact') setBond(markMilestone(bondKey, 'remembered_detail'))
-    if (kind === 'letter') saveVoiceLetter({ id: entry.id, person: id, lang, text: entry.text, mood: 'night' })
     setEditing('')
     setDraft('')
     record(lang, id, kind)
@@ -792,7 +794,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             {(entries.length > 0 || tracking) && (
               <button className="returning" onClick={() => setPanel('book')}>
                 <BookHeart />
-                {tracking && `${bondPhaseText(lang, id, phase)} · `}{a.book} {entries.length}
+                {tracking && `${bondPhaseText(lang, id, phase)} · `}{a.book} {entries.filter(entry => !entry.muted).length}
               </button>
             )}
             <p className="relationship-next-step">{milestoneNextText(lang, id, nextMilestone)}</p>
@@ -1114,7 +1116,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                       {a.edit}
                     </button>
                   ) : (
-                    <Voice lang={lang} id={id} text={entry.text} mood="night" />
+                    !entry.muted && <Voice uiLang={lang} lang={letterLanguage(entry, lang)} id={id} text={entry.text} mood="night" />
                   )}
                   <button
                     onClick={() => {

@@ -124,7 +124,7 @@ export const copy = {
     reading: '음성 준비 중…',
   },
 }
-export type Entry = { id: string; date: string; kind: 'fact' | 'letter'; muted?: boolean; text: string }
+export type Entry = { id: string; date: string; kind: 'fact' | 'letter'; lang?: Lang; muted?: boolean; text: string }
 export const today = () => new Date().toLocaleDateString('sv-SE')
 export type Trial = { participant: string; events: { date: string; lang: Lang; id: Person; event: string }[] }
 export const trialKey = 'weiyu.trial.v1'

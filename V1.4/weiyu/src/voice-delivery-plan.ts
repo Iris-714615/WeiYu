@@ -3,10 +3,8 @@ import type { Person } from './cast'
 import type { VoiceMood } from './voice-delivery'
 import { voiceProfile } from './voice-profiles'
 
-export type VoiceDeliveryPlan = { voiceKey: string; speed: number; pitch: number; emotion: string; pauseAfterPunctuationMs: number; pauseAfterLineMs: number; text: string }
-
-export function createVoiceDeliveryPlan(text: string, lang: Lang, id: Person, mood: VoiceMood): VoiceDeliveryPlan {
+export function createVoiceDeliveryPlan(lang: Lang, id: Person, mood: VoiceMood) {
   const profile = voiceProfile(id, lang, mood)
-  const normalized = text.replace(/[。！？!?]+/gu, (mark) => `${mark} `).replace(/\s+/g, ' ').trim()
-  return { voiceKey: profile.voiceKey, speed: profile.speed, pitch: profile.pitch, emotion: profile.emotion, pauseAfterPunctuationMs: profile.pauseMs, pauseAfterLineMs: profile.pauseMs + 120, text: normalized }
+  const pausing = profile.pauseMs >= 250 ? '句间稍作停顿，留一点呼吸。' : profile.pauseMs < 150 ? '短句轻快连贯。' : '按意群自然停顿。'
+  return { speed: Math.round((profile.speed - 1) * 100), pausing }
 }

@@ -1,72 +1,101 @@
-import { readAccount, readDeviceId } from './account'
-import { exportProductData, trackProductEvent } from './product-data'
+import { ids } from './cast'
+import { memoryKey, preferenceKey, relationshipKey, migrateRelationship } from './bond'
+import { promiseKey } from './check-in'
+import { trackProductEvent } from './product-data'
 
-export type SyncSnapshot = {
-  schema: 1
-  accountId: string
-  deviceId: string
-  exportedAt: string
-  checksum: string
-  data: Record<string, unknown>
+const languages = ['ja', 'ko', 'zh', 'en']
+export const maxBackupBytes = 10 * 1024 * 1024
+export type SyncSnapshot = { schema: 2; exportedAt: string; checksum: string; data: Record<string, string> }
+const portable = new Set(['weiyu.person', 'weiyu.language', 'weiyu.lang', 'weiyu.profile.v1', 'weiyu.daily-history.v1'])
+for (const id of ids) {
+  const relationship = relationshipKey(id)
+  for (const key of [relationship, memoryKey(id), preferenceKey(id), `${relationship}.on`, `${relationship}.off`,
+    `weiyu.promise.${id}`, `weiyu.conversation-preferences.${id}.v1`, ...languages.map(lang => `weiyu.conversation.${lang}.${id}`)]) portable.add(key)
 }
 
-const syncKey = 'weiyu.sync.v1'
-
-async function digest(value: string) {
-  if (typeof crypto === 'undefined' || !crypto.subtle) return value.length.toString(16)
-  const bytes = new TextEncoder().encode(value)
+async function digest(data: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data))
   const hash = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(hash)).map((part) => part.toString(16).padStart(2, '0')).join('')
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function valid(key: string, raw: string) {
+  if (key === 'weiyu.person') return ids.some(id => id === raw)
+  if (key === 'weiyu.language' || key === 'weiyu.lang') return languages.includes(raw)
+  if (/\.(on|off)$/.test(key)) return raw === '1'
+  const value = JSON.parse(raw)
+  if (!value || typeof value !== 'object') return false
+  if (key.endsWith('.memories')) return Array.isArray(value) && value.every(item =>
+    typeof item?.text === 'string' && typeof item.id === 'string' && typeof item.date === 'string' && ['fact', 'letter'].includes(item.kind)
+    && (item.lang === undefined || languages.includes(item.lang)) && (item.muted === undefined || typeof item.muted === 'boolean'))
+  if (key === 'weiyu.daily-history.v1') return Array.isArray(value) && value.every(item =>
+    typeof item?.date === 'string' && typeof item.mood === 'string' && ids.includes(item.person) && languages.includes(item.lang))
+  if (key === 'weiyu.profile.v1') return ids.includes(value.person) && languages.includes(value.language) && typeof value.displayName === 'string'
+    && ['quiet', 'clarity', 'morning', 'spark'].includes(value.need) && value.adultConfirmed === true && value.completed === true
+  if (key.startsWith('weiyu.promise.')) return typeof value.text === 'string' && Number.isFinite(value.due)
+  if (key.startsWith('weiyu.conversation.')) return Number.isFinite(value.savedAt) && Array.isArray(value.lines)
+    && value.lines.every((line: { content: string; role: string }) => typeof line?.content === 'string' && ['user', 'assistant'].includes(line.role))
+  if (key.endsWith('.preferences')) return typeof value.name === 'string' && typeof value.friend === 'boolean' && typeof value.quiet === 'boolean'
+  if (key.startsWith('weiyu.conversation-preferences.')) return ['quiet', 'balanced', 'active'].includes(value.pace) && ['listen', 'balanced', 'lead'].includes(value.initiative)
+  return Array.isArray(value.days) && value.days.every((day: unknown) => typeof day === 'string')
 }
 
 export async function createSyncSnapshot(): Promise<SyncSnapshot> {
-  const account = readAccount()
-  const raw = exportProductData()
-  const parsed = JSON.parse(raw) as { data?: Record<string, unknown> }
-  const data = parsed.data ?? {}
-  const checksum = await digest(JSON.stringify(data))
-  const snapshot: SyncSnapshot = {
-    schema: 1,
-    accountId: account?.id ?? 'guest',
-    deviceId: readDeviceId(),
-    exportedAt: new Date().toISOString(),
-    checksum,
-    data,
+  for (const id of ids) {
+    migrateRelationship(id)
+    promiseKey('ja', id)
   }
-  window.localStorage.setItem(syncKey, JSON.stringify({ ...snapshot, savedAt: Date.now() }))
-  trackProductEvent('sync_snapshot_created', { keys: Object.keys(data).length })
+  const data: Record<string, string> = {}
+  for (const key of portable) {
+    const raw = localStorage.getItem(key)
+    if (raw === null) continue
+    if (!valid(key, raw)) throw Error('invalid local record')
+    data[key] = raw
+  }
+  const snapshot = { schema: 2 as const, exportedAt: new Date().toISOString(), checksum: await digest(data), data }
+  if (new Blob([JSON.stringify(snapshot)]).size > maxBackupBytes) throw Error('backup too large')
   return snapshot
 }
 
-export async function validateSyncSnapshot(value: unknown) {
-  if (!value || typeof value !== 'object') return { ok: false, reason: 'invalid' as const }
-  const snapshot = value as Partial<SyncSnapshot>
-  if (snapshot.schema !== 1 || !snapshot.data || typeof snapshot.data !== 'object' || typeof snapshot.checksum !== 'string') return { ok: false, reason: 'unsupported' as const }
-  const checksum = await digest(JSON.stringify(snapshot.data))
-  if (checksum !== snapshot.checksum) return { ok: false, reason: 'checksum' as const }
-  return { ok: true, snapshot: snapshot as SyncSnapshot }
-}
-
-export async function restoreSyncSnapshot(value: unknown) {
-  const result = await validateSyncSnapshot(value)
-  if (!result.ok) return result
-  if (!result.ok || !result.snapshot) return { ok: false as const, reason: 'invalid' as const }
-  const entries = Object.entries(result.snapshot.data)
-  for (const [key, data] of entries) {
-    if (key.startsWith('weiyu.')) window.localStorage.setItem(key, JSON.stringify(data))
-  }
-  window.localStorage.setItem(syncKey, JSON.stringify({ ...result.snapshot, restoredAt: Date.now(), restoredOnDevice: readDeviceId() }))
-  trackProductEvent('sync_snapshot_restored', { keys: entries.length })
-  window.dispatchEvent(new Event('weiyu:sync-restored'))
-  return { ok: true as const, snapshot: result.snapshot }
-}
-
-export function readLastSyncSnapshot() {
-  if (typeof window === 'undefined') return null
+export async function validateSyncSnapshot(input: unknown): Promise<SyncSnapshot | null> {
   try {
-    const value = JSON.parse(window.localStorage.getItem(syncKey) ?? 'null')
-    return value && typeof value.checksum === 'string' ? value as SyncSnapshot & { savedAt?: number; restoredAt?: number } : null
+    if (!input || typeof input !== 'object') return null
+    const { schema, data, checksum, exportedAt } = input as Record<string, unknown>
+    if ((schema !== 1 && schema !== 2) || !data || typeof data !== 'object' || Array.isArray(data)) return null
+    if (typeof exportedAt !== 'string' || !Number.isFinite(Date.parse(exportedAt))) return null
+    if (new Blob([JSON.stringify(input)]).size > maxBackupBytes || await digest(data) !== checksum) return null
+    const records: Record<string, string> = {}
+    for (const [key, value] of Object.entries(data)) {
+      if (!portable.has(key)) {
+        if (schema === 1 && key.startsWith('weiyu.')) continue
+        return null
+      }
+      const raw = schema === 1 && typeof value !== 'string' ? JSON.stringify(value) : value
+      if (typeof raw !== 'string' || !valid(key, raw)) return null
+      records[key] = raw
+    }
+    if (!Object.keys(records).length) return null
+    return { schema: 2, exportedAt, data: records, checksum: await digest(records) }
+  } catch { return null }
+}
+
+export async function restoreSyncSnapshot(input: unknown) {
+  const snapshot = await validateSyncSnapshot(input)
+  if (!snapshot) return false
+  const before = new Map<string, string | null>()
+  try {
+    for (const [key, raw] of Object.entries(snapshot.data)) {
+      const old = localStorage.getItem(key)
+      localStorage.setItem(key, raw)
+      before.set(key, old)
+    }
   } catch {
-    return null
+    for (const [key, old] of [...before].reverse()) {
+      if (old === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, old)
+    }
+    return false
   }
+  trackProductEvent('sync_snapshot_restored', { keys: before.size })
+  return true
 }
