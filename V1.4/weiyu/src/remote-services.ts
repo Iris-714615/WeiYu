@@ -23,19 +23,57 @@ const ttsEndpoint = 'https://openspeech.bytedance.com/api/v3/tts/unidirectional'
 const defaultQwenBaseUrl = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
 const maxAudioBytes = 24_000 * 2 * 180
 
-const directions: Record<RemotePerson, [number, string, Record<VoiceMood, [number, string]>]> = {
-  nagi: [-12, '二十九岁的温柔男生，温润、亲近、慢热，像安静地坐在身旁说话，气息自然。', {
-    everyday: [0, '语调柔和，句间留一点自然空隙。'], comfort: [-5, '轻声认真地听对方，不渲染悲伤，不急着安慰。'], joy: [6, '带一点自然笑意，真诚地分享对方的好心情。'], night: [-4, '声音轻柔，句尾自然收住，像睡前最后几句话。'],
+const directions: Record<RemotePerson, [number, Record<RemoteLang, string>, Record<VoiceMood, Record<RemoteLang, string>>]> = {
+  nagi: [-12, {
+    ja: '二十九歳の穏やかで優しい男性。近くで静かに話す、少しゆっくりした聞き上手。',
+    ko: '스물아홉 살의 차분하고 다정한 남자. 옆에서 조용히 말하는 듯한 느긋한 듣는 사람.',
+    zh: '二十九岁的温柔男生，温润、亲近、慢热，像安静地坐在身旁说话。',
+    en: 'A gentle, warm twenty-nine-year-old man. He speaks quietly nearby, a little slow, and listens carefully.',
+  }, {
+    everyday: { ja: 'やわらかな声で、文の間に自然な余白を置く。', ko: '부드러운 목소리로 문장 사이에 자연스러운 여백을 둔다.', zh: '语调柔和，句间留一点自然空隙。', en: 'Keep the tone soft, with natural space between phrases.' },
+    comfort: { ja: '悲しみを大きくせず、急いで慰めず、静かに本気で聞く。', ko: '슬픔을 키우지 말고 서둘러 달래지 말며, 조용히 진심으로 듣는다.', zh: '不渲染悲伤，不急着安慰，轻声认真地听对方。', en: 'Do not dramatize the sadness or rush to comfort. Listen quietly and sincerely.' },
+    joy: { ja: '自然な笑みを含め、相手の喜びを本気で分かち合う。', ko: '자연스러운 미소를 담아 상대의 기쁨을 진심으로 함께한다.', zh: '带一点自然笑意，真诚地分享对方的好心情。', en: 'Let a natural smile show and share the other person’s happiness sincerely.' },
+    night: { ja: '声を軽く落とし、語尾を自然に閉じる。寝る前の最後の数言のように。', ko: '목소리를 살짝 낮추고 끝을 자연스럽게 닫는다. 잠들기 전 마지막 몇 마디처럼.', zh: '声音轻柔，句尾自然收住，像睡前最后几句话。', en: 'Lower the voice gently and let the endings settle, like the last words before sleep.' },
   }],
-  ren: [-5, '三十三岁的成熟男人，清冷可靠，沉着而有分量，短句干净，像熟悉的人在身边。', {
-    everyday: [0, '稳定克制，不拖长句尾。'], comfort: [-5, '态度坚定而温和，放慢一点，认真回应对方。'], joy: [4, '难得露出笑意，简短而诚恳，保持稳重。'], night: [-4, '语气放轻，沉稳笃定，节奏舒缓。'],
+  ren: [-5, {
+    ja: '三十三歳の落ち着いた男性。冷静で頼りになり、短くきれいに話す、身近な人のような声。',
+    ko: '서른세 살의 성숙한 남자. 차분하고 믿음직하며, 가까운 사람이듯 짧고 단정하게 말한다.',
+    zh: '三十三岁的成熟男人，清冷可靠，沉着而有分量，短句干净。',
+    en: 'A composed, dependable thirty-three-year-old man. Cool but close, with clean, measured short sentences.',
+  }, {
+    everyday: { ja: '落ち着いて抑制し、語尾を引き伸ばさない。', ko: '안정적이고 절제된 톤으로, 끝을 길게 끌지 않는다.', zh: '稳定克制，不拖长句尾。', en: 'Stay controlled and steady. Do not stretch the sentence endings.' },
+    comfort: { ja: '少しゆっくり、断固として穏やかに、相手の言葉にきちんと返す。', ko: '조금 천천히, 단단하지만 부드럽게 상대의 말에 정확히 답한다.', zh: '态度坚定而温和，放慢一点，认真回应对方。', en: 'Slow down slightly. Be firm and gentle, responding precisely to what was said.' },
+    joy: { ja: 'めったに見せない笑みを少しだけ。短く誠実で、落ち着きは保つ。', ko: '드물게 보이는 미소를 조금만 담는다. 짧고 진솔하되 차분함은 지킨다.', zh: '难得露出笑意，简短而诚恳，保持稳重。', en: 'Allow a rare hint of a smile. Keep it brief, sincere, and grounded.' },
+    night: { ja: '声を落として、安定した確かな調子でゆっくり話す。', ko: '목소리를 낮추고 안정적이고 확실한 톤으로 천천히 말한다.', zh: '语气放轻，沉稳笃定，节奏舒缓。', en: 'Lower the voice and speak slowly with calm certainty.' },
   }],
-  yul: [8, '二十五岁的年轻男生，明亮、真诚、有一点俏皮，像正在和喜欢的人聊天，清爽不喊叫。', {
-    everyday: [0, '自然明快，有轻微跳跃的节奏。'], comfort: [-13, '收起兴奋，放慢语速，温柔认真地陪伴，仍保留年轻声线。'], joy: [5, '明显的笑意，轻快雀跃，像真心替朋友高兴，不夸张。'], night: [-10, '安静下来，温柔有点笑意，像轻轻道晚安。'],
+  yul: [8, {
+    ja: '二十五歳の明るく素直な男性。少しお茶目で、好きな人と話すような爽やかな声。',
+    ko: '스물다섯 살의 밝고 솔직한 남자. 조금 장난스럽고 좋아하는 사람과 말하는 듯 산뜻한 목소리.',
+    zh: '二十五岁的年轻男生，明亮、真诚、有一点俏皮，清爽不喊叫。',
+    en: 'A bright, sincere twenty-five-year-old man. A little playful, fresh, and warm like talking with someone he likes.',
+  }, {
+    everyday: { ja: '自然に明るく、少し弾むリズムで。', ko: '자연스럽게 밝고 살짝 튀는 리듬으로.', zh: '自然明快，有轻微跳跃的节奏。', en: 'Stay naturally bright, with a lightly buoyant rhythm.' },
+    comfort: { ja: 'はしゃぎを抑え、少しゆっくり、若い声のまま優しく真剣に寄り添う。', ko: '들뜬 기운을 낮추고 조금 천천히, 젊은 목소리는 남긴 채 다정하게 곁을 지킨다.', zh: '收起兴奋，放慢语速，温柔认真地陪伴，仍保留年轻声线。', en: 'Settle the excitement and slow down, staying young-voiced while offering gentle, serious company.' },
+    joy: { ja: '明るい笑みと軽い弾み。大げさにせず、本当に喜んでいる感じ。', ko: '환한 미소와 가벼운 들뜸을 담되 과장하지 말고 진심으로 기뻐한다.', zh: '明显的笑意，轻快雀跃，像真心替朋友高兴，不夸张。', en: 'Use a clear smile and light excitement, as if genuinely happy without exaggerating.' },
+    night: { ja: '静かになり、やさしい少しの笑みでそっとおやすみを言う。', ko: '조용해지고 부드러운 미소를 조금 남겨 살짝 잘 자라고 말한다.', zh: '安静下来，温柔有点笑意，像轻轻道晚安。', en: 'Quiet down, keep a soft hint of a smile, and sound like a gentle good night.' },
   }],
-  seo: [-1, '三十岁的爵士钢琴师，成熟醇厚、松弛从容，带一点幽默感和音乐般的自然节奏。', {
-    everyday: [0, '不经意的笑意，句尾松弛，重音轻巧。'], comfort: [-8, '收起玩笑和暧昧，真诚、安静，有分寸地回应。'], joy: [4, '含着笑的轻快语气，俏皮但不过火。'], night: [-7, '声音温暖松弛，慢慢收束，留一点余韵。'],
+  seo: [-1, {
+    ja: '三十歳のジャズピアニスト。成熟していて余裕があり、音楽のように自然なリズムと少しのユーモア。',
+    ko: '서른 살의 재즈 피아니스트. 성숙하고 여유로우며 음악처럼 자연스러운 리듬과 가벼운 유머가 있다.',
+    zh: '三十岁的爵士钢琴师，成熟醇厚、松弛从容，带一点幽默感和音乐般的自然节奏。',
+    en: 'A mature, relaxed thirty-year-old jazz pianist with an easy musical rhythm and a touch of humor.',
+  }, {
+    everyday: { ja: 'さりげない笑み、力の抜けた語尾、軽やかな強弱。', ko: '무심한 미소와 힘을 뺀 어미, 가볍고 섬세한 강약.', zh: '不经意的笑意，句尾松弛，重音轻巧。', en: 'Keep a casual smile, relaxed endings, and light musical emphasis.' },
+    comfort: { ja: '冗談や含みを抑え、誠実で静かに、距離感を守って返す。', ko: '농담과 장난기를 거두고 진솔하고 조용하게, 선을 지키며 답한다.', zh: '收起玩笑和暧昧，真诚、安静，有分寸地回应。', en: 'Put away the jokes and flirtation. Respond sincerely, quietly, and with good boundaries.' },
+    joy: { ja: '笑みを含んだ軽い調子。遊び心はあるが、やりすぎない。', ko: '미소가 묻어나는 가벼운 톤. 장난기는 있지만 과하지 않게.', zh: '含着笑的轻快语气，俏皮但不过火。', en: 'Use a smiling, light tone with playful ease, never overdoing it.' },
+    night: { ja: '温かく余裕のある声で、ゆっくり収めて余韻を残す。', ko: '따뜻하고 여유로운 목소리로 천천히 마무리하며 여운을 남긴다.', zh: '声音温暖松弛，慢慢收束，留一点余韵。', en: 'Stay warm and relaxed, winding down slowly with a little afterglow.' },
   }],
+}
+const moodOffsets: Record<RemotePerson, Record<VoiceMood, number>> = {
+  nagi: { everyday: 0, comfort: -5, joy: 6, night: -4 },
+  ren: { everyday: 0, comfort: -5, joy: 4, night: -4 },
+  yul: { everyday: 0, comfort: -13, joy: 5, night: -10 },
+  seo: { everyday: 0, comfort: -8, joy: 4, night: -7 },
 }
 const languageDirections: Record<RemoteLang, string> = {
   en: '用自然流畅的会话英语，按英语母语习惯读音、停顿和重音。',
@@ -126,12 +164,13 @@ export async function qwenChat(request: Request, env: VoiceEnv) {
 }
 
 function direction(lang: RemoteLang, person: RemotePerson, mood: VoiceMood) {
-  const [baseSpeed, character, scenes] = directions[person]
-  const [offset, scene] = scenes[mood] ?? scenes.everyday
+  const [baseSpeed, characters, scenes] = directions[person]
+  const scene = scenes[mood] ?? scenes.everyday
   const plan = createVoiceDeliveryPlan(lang, person, mood)
+  const offset = moodOffsets[person][mood] ?? moodOffsets[person].everyday
   return {
     speed: Math.round((baseSpeed + offset + plan.speed) / 2),
-    text: `${languageDirections[lang]}${character}${scene}${plan.pausing}保持真实对话感，不要播音腔。`,
+    text: `${languageDirections[lang]}${characters[lang]}${scene[lang]}${plan.pausing}${lang === 'ja' ? '自然な会話として、朗読調にしない。' : lang === 'ko' ? '자연스러운 대화처럼, 낭독하는 말투를 피한다.' : lang === 'en' ? 'Keep it conversational, never announcer-like.' : '保持真实对话感，不要播音腔。'}`,
   }
 }
 function base64Bytes(value: string) {
