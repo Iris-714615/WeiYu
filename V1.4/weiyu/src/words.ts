@@ -389,7 +389,6 @@ export async function reply(
     !letter &&
     !voice &&
     !avoid &&
-    !listen &&
     effective === 0 &&
     (nostalgic.test(last) ||
       /買えた|買った|手に入れた|샀어|샀어요|구했어|买到了|买了|抢到了|焼いた|作った|編んだ|描いた|만들었|구웠|그렸|织了|做了|画了/.test(
@@ -397,7 +396,7 @@ export async function reply(
       )) &&
     !/(失敗|泣|悲し|悔し|残念|실패|속상|슬퍼|아쉽|难过|失败)/.test(last)
   ) {
-    const noun = await complete(
+    const extractedNoun = await complete(
       [
         {
           role: 'system',
@@ -411,10 +410,17 @@ export async function reply(
       0,
       24,
     )
-    const reaction = personalReaction(lang, id, last, noun)
+    const fallbackNoun =
+      lang === 'ja' ? (last.match(/に([^\s、。]{1,12}?)を(?:買|手に入れ)/)?.[1] || last.match(/(?:^|[、。\s])([^\s、。]{1,12}?)を(?:買|手に入れ)/)?.[1]) :
+      lang === 'ko' ? last.match(/([가-힣A-Za-z0-9]{1,12})(?:을|를)\s*(?:샀|구했)/)?.[1] :
+      lang === 'zh' ? last.match(/([^\s，。]{1,12})(?:买到|买了|抢到了)/)?.[1] :
+      last.match(/(?:bought|picked up|made|baked)\s+([A-Za-z][A-Za-z' -]{1,28})/i)?.[1]
+    const noun = extractedNoun.trim().split(/[\n。.!！？]/u)[0].trim()
+    const safeNoun = noun && last.includes(noun) && /^\p{L}{1,12}(?: \p{L}{1,6})?$/u.test(noun) ? noun : fallbackNoun || ''
+    const reaction = personalReaction(lang, id, last, safeNoun)
     if (reaction && !recent.some((l) => l.content === reaction)) {
       anchor = reaction
-      anchorNoun = noun
+      anchorNoun = safeNoun
     }
   }
   const mixedEveryday = !letter && !voice && effective !== 2 &&
@@ -599,8 +605,8 @@ export async function reply(
       en: /camera|lighting|narrator|scene direction|cut to|the room goes dark/i,
     }[lang]
     const unsupportedInference = {
-      ja: /ってことは|ということは|随分不安が強い方|余裕があるってこと|プリン.{0,12}(?:選べる|買えた).{0,8}くらい|不安のまま.{0,12}持ち込|不安なまま.{0,12}プリン|不安のまま.{0,12}プリン|結構なこと(?:だと思う|になる)|(?:明日|面接).{0,12}(?:うまくいく|大丈夫)|(?:笑って|微笑んで).{0,10}(?:た|る)/,
-      ko: /그러니까|그만큼.*것 같|인 거죠|여유가 있다는 뜻|그 정도 여유는|괜찮다는 뜻|괜찮다는 거|(?:푸딩|간식|샀|챙겼|사셨|골랐).{0,42}(?:수 있다는|괜찮다는|뜻|것 같|잘한|단단|여유|버틴|버텨|준비된|충분|해낸|괜찮은|좋은|현명한|진짜).{0,14}(?:판단|선택|일|거예요|예요)?|불안한 채로.{0,12}보냈|(?:내일|면접).{0,12}(?:잘 될|괜찮을|문제없을).{0,8}(?:거예요|겁니다|거죠)|기대라는 게 원래|소중해서인 것 같|지금 이 웃음이 진짜|손재주가 좋으시네요/,
+      ja: /ってことは|ということは|随分不安が強い方|余裕があるってこと|プリン.{0,20}(?:選べる|買えた).{0,8}くらい|プリン.{0,20}(?:すごい|勇気|えらい|立派|頑張|よくできた)|不安のまま.{0,12}持ち込|不安なまま.{0,12}プリン|不安のまま.{0,12}プリン|結構なこと(?:だと思う|になる)|(?:明日|面接).{0,12}(?:うまくいく|大丈夫)|(?:笑って|微笑んで).{0,10}(?:た|る)/,
+      ko: /그러니까|그만큼.*것 같|인 거죠|여유가 있다는 뜻|그 정도 여유는|괜찮다는 뜻|괜찮다는 거|(?:푸딩|간식|샀|챙겼|사셨|골랐).{0,50}(?:수 있다는|괜찮다는|뜻|것 같|잘한|단단|여유|버틴|버텨|준비된|충분|해낸|괜찮은|좋은|현명한|용감한|용기|대단한|멋진|잘하고(?: 있는)?|진짜).{0,14}(?:판단|선택|일|거예요|예요)?|불안한 채로.{0,12}보냈|(?:내일|면접).{0,12}(?:잘 될|괜찮을|문제없을).{0,8}(?:거예요|겁니다|거죠)|기대라는 게 원래|소중해서인 것 같|지금 이 웃음이 진짜|손재주가 좋으시네요/,
       zh: /说明你|可见你|看来你一定|这证明|买了.{0,8}(?:说明|证明)|焦虑.{0,10}(?:带着|说明)/,
       en: /that means you|which proves|you must be|proof that you|buying.{0,12}(?:means|proves)|anxious.{0,12}(?:all day|therefore)/i,
     }[lang]
@@ -667,6 +673,8 @@ export async function reply(
     if (additions.some((detail) => candidate.includes(detail) && !source.some((s) => s.includes(detail))))
       return false
     if (!wording && (listen || prefs?.quiet) && /[?？]|かな[。.]?$|(?:나요|까요|인가요|어요[?？])[.]?$|(?:吗|呢)[。.]?$/.test(candidate)) return false
+    if (lang === 'ko' && (prefs?.quiet || listen) && /그 마음 참 좋았어요|천천히 드세요|편하게 쉬세요|내일은.{0,12}(?:가도|해도|생각해도).{0,10}(?:괜찮|좋아요)|(?:해 보세요|해보세요|드세요|먹으면|쉬어요|쉬자|가요)/.test(candidate)) return false
+    if (lang === 'ja' && (prefs?.quiet || listen) && /静かにして|静かにしていたら|ゆっくり休んで|そのままでいて|食べて|飲んで|寝て/.test(candidate)) return false
     if (
       prefs?.friend &&
       /恋人|キス|抱き|愛して|好きだよ|사랑해|안아|키스|자기야|亲爱|宝贝|抱抱|吻你/.test(candidate)
@@ -812,6 +820,7 @@ export async function reply(
     if (!isRepetitive(recent, response[id]) && !nearDuplicate(avoid, response[id])) return response[id]
   }
   if (completedDetail && !previous.some((line) => nearDuplicate(line.content, completedDetail.line)) && !nearDuplicate(avoid, completedDetail.line)) return completedDetail.line
+  if (mixedEveryday?.line && !previous.some((line) => nearDuplicate(line.content, mixedEveryday.line))) return mixedEveryday.line
   if (!listen && !voice && effective !== 2 && sketch && !previous.some((line) => nearDuplicate(line.content, sketch))) return sketch
   if ((!voice || listen) && effective !== 2 && safe && !previous.some((line) => nearDuplicate(line.content, safe))) return safe
   throw Error('No suitable reply')

@@ -518,16 +518,104 @@ test('reply rejects unsupported purchase optimism in Japanese and Korean', async
     const prompt = request.messages[0].content
     if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
     if (prompt.includes('短く、余白を残す') || prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) {
-      return Response.json({ choices: [{ message: { content: prompt.includes('短く、余白を残す') ? 'プリンは買えたんだね。今夜は静かにしていよう。' : '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
+      return Response.json({ choices: [{ message: { content: prompt.includes('短く、余白を残す') ? '面接が不安でもプリンは買えたんだね。今夜は静かにしていよう。' : '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
     }
     return Response.json({ choices: [{ message: { content: prompt.includes('短く、余白を残す') ? 'プリンを買えたなら、明日はうまくいくよ。' : '불안한 중에 푸딩까지 골랐다니 진짜예요. 내일 잘 될 거예요.' } }] })
   })
-  const ja = await reply([{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。今日は少し静かにいたい。' }], 'ja', 0, '', new AbortController().signal, [], false, 'yul')
+  const ja = await reply([{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。' }], 'ja', 0, '', new AbortController().signal, [], false, 'yul')
   const ko = await reply([{ role: 'user', content: '내일 면접이 불안하지만 돌아오는 길에 푸딩을 샀어요. 오늘은 조금 조용히 있고 싶어요.' }], 'ko', 0, '', new AbortController().signal, [], false, 'yul')
   assert.doesNotMatch(ja, /うまくいく|大丈夫/)
   assert.doesNotMatch(ko, /진짜예요|잘 될 거예요/)
   assert.match(ja, /プリン|面接/)
   assert.match(ko, /푸딩|면접/)
+})
+
+test('quiet Japanese replies reject purchase praise and instructions', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('直近の話に絞って')) return Response.json({ choices: [{ message: { content: '面接の不安と、帰りに買ったプリン。今夜はどちらもそのままでいいよ。' } }] })
+    return Response.json({ choices: [{ message: { content: '面接が不安でも、帰りにプリンを選べたのは結構すごいよ。静かにしていたらいい。' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。今日は少し静かにいたい。' }],
+    'ja',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'yul',
+  )
+  assert.doesNotMatch(result, /結構すごい|静かにしていたらいい/)
+  assert.match(result, /面接|プリン/)
+})
+
+test('quiet Korean replies reject purchase praise and tomorrow instructions', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) return Response.json({ choices: [{ message: { content: '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
+    return Response.json({ choices: [{ message: { content: '면접 전에 푸딩 사 둔 거, 뭔가 잘하고 있는 거예요. 내일은 천천히 가도 괜찮아요.' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '내일 면접이 걱정되지만, 돌아오는 길에 푸딩을 샀어요. 지금은 조용히 있고 싶어요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+  )
+  assert.doesNotMatch(result, /잘하고 있는 거예요|내일은 천천히/)
+  assert.match(result, /면접|푸딩/)
+})
+
+test('quiet Korean replies reject food and rest suggestions', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) return Response.json({ choices: [{ message: { content: '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
+    return Response.json({ choices: [{ message: { content: '면접 전에 푸딩부터 먹으면 조금 괜찮아질 수도 있어요. 오늘은 그냥 조용히 쉬어요.' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '내일 면접이 걱정되지만, 돌아오는 길에 푸딩을 샀어요. 지금은 조용히 있고 싶어요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+  )
+  assert.doesNotMatch(result, /푸딩부터 먹으면|조용히 쉬어요|드세요|쉬자/)
+  assert.match(result, /면접|푸딩/)
+})
+
+test('quiet Korean replies do not evaluate or instruct the user', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) return Response.json({ choices: [{ message: { content: '면접 걱정 옆에 푸딩 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' } }] })
+    return Response.json({ choices: [{ message: { content: '면접 전에 푸딩까지 고르셨다니, 그 마음 참 좋았어요. 오늘은 조용히 쉬면서 그 푸딩 천천히 드세요.' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '내일 면접이 불안하지만 돌아오는 길에 푸딩을 샀어요. 오늘은 조금 조용히 있고 싶어요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'yul',
+  )
+  assert.doesNotMatch(result, /그 마음 참 좋았어요|천천히 드세요|편하게 쉬세요/)
+  assert.match(result, /면접|푸딩/)
 })
 
 test('reply avoids observed-smile and romantic certainty claims in follow-up turns', async t => {

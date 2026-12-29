@@ -150,7 +150,7 @@ export function cue(lang: Lang, id: Person, lines: Line[]) {
 
 export function listeningRequest(text: string) {
   const clauses = text.split(/[。！？.!?\n]+/u).map((clause) => clause.trim()).filter(Boolean)
-  const request = /アドバイスはいらない|聞いてほしい|聞いて欲しい|聞いてくれ|ただ聞いて|聞いて(?:る|くれる)だけ|말고.*들어|그냥\s*들어|듣기만|조언(?:은|이)?\s*(?:말고|필요 없)|别给建议|不用(?:给)?建议|不要建议|只想说|听我说(?:就好|就行)|\bjust (?:listen|let me vent)\b|\b(?:don['’]t want|no) advice\b/i
+  const request = /アドバイスはいらない|聞いてほしい|聞いて欲しい|聞いてくれ|ただ聞いて|聞いて(?:る|くれる)だけ|静かにいたい|そっとして|말고.*들어|그냥\s*들어|듣기만|조용히\s*있고\s*싶|조용히\s*지내고\s*싶|말없이\s*있고\s*싶|조언(?:은|이)?\s*(?:말고|필요 없)|别给建议|不用(?:给)?建议|不要建议|只想说|想安静|想静静|不想说话|听我说(?:就好|就行)|\bjust (?:listen|let me vent)\b|\b(?:want|need) (?:some )?quiet\b|\b(?:don['’]t want|no) advice\b/i
   const bare = /^(?:(?:お願い|今日は|今は|지금은|오늘은|请|现在|please|right now)[、, ]*)*(?:アドバイスはいらない|(?:ただ)?聞いて(?:ほしい|欲しい|くれる?|るだけでいい)?|그냥\s*들어(?:줘요?|주면 돼)?|듣기만\s*해(?:줘요?)?|조언(?:은|이)?\s*필요 없(?:어|어요)|别给建议|(?:不用(?:给)?|不要)建议|只想说(?:说)?|听我说(?:就好|就行)?|just listen(?: please)?|just let me vent|no advice(?: please)?|i don['’]t want advice)$/i
   return { requested: clauses.some((clause) => request.test(clause)), standalone: clauses.length === 1 && bare.test(clauses[0]) }
 }

@@ -171,6 +171,18 @@ test('check-in wording differs for all companions in every language and keeps th
   }
 })
 
+test('quiet phrasing is treated as a low-pressure listening request', () => {
+  for (const [lang, text] of [
+    ['ja', '明日の面接が不安。今は静かにいたい。'],
+    ['ko', '내일 면접이 걱정돼요. 지금은 조용히 있고 싶어요.'],
+    ['zh', '明天面试让我焦虑，我现在只想安静一会儿。'],
+    ['en', 'I am nervous about tomorrow’s interview. I just want some quiet.'],
+  ]) {
+    assert.equal(listeningRequest(text).requested, true, lang)
+    assert.equal(guidance(lang, 'seo', 1, [{ role: 'user', content: text }], 0).effective, 0, lang)
+  }
+})
+
 test('a request to listen after sharing a detail uses contextual chat instead of a fixed acknowledgement', () => {
   for (const [lang, brief, context] of [
     ['ja', '今は聞いてるだけでいい。', '青い器にひびが入ってた。今は聞いてるだけでいい。'],
