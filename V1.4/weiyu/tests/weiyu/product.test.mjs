@@ -58,6 +58,11 @@ test('milestones survive reload and do not acquire fictitious dates', () => {
   const withDaily = buildRelationshipTimeline('ko', 'ren', legacy, [], { ritual: '우리의 루틴' }, [{ date: '2026-12-30', lang: 'ja', person: 'ren', mood: '少し疲れた', moodId: 'tired' }])
   assert.equal(withDaily[0].detail, '조금 지쳤어요')
 })
+test('emotion detection keeps celebration-without-recognition in unseen', () => {
+  assert.equal(feeling('新しい仕事が決まった。でも、誰にも喜んでもらえなかった。'), 'unseen')
+  assert.equal(feeling('새 일을 해냈는데 아무도 기뻐해 주지 않았어요.'), 'unseen')
+  assert.equal(feeling('I got the job, but nobody was happy for me.'), 'unseen')
+})
 test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '오, 뭔가 기대됐나 봐요. 들으면 듣고 싶어요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '어떤 좋은 일인데, 들어보고 싶어요 해요.').flags.includes('awkward-korean'))

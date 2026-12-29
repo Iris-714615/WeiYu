@@ -325,6 +325,16 @@ export async function reply(
   }[lang]
   const last = recent.at(-1)?.content ?? ''
   const mood = feeling(last)
+  const moodMismatch = (candidate: string) => {
+    if (!['tired', 'disappointed', 'isolated', 'unseen'].includes(mood)) return false
+    const cheerful = {
+      ja: /ふふ|にやけ|花束|レコードの針|今夜の一曲|明るくして|やった|拍手|笑顔/,
+      ko: /웃음|꽃다발|앙코르|기뻐|축하|밝게|웃을|박수/,
+      zh: /笑|花束|庆祝|太好了|掌声|开心|明亮/,
+      en: /smiling|daisy|encore|celebrate|so happy|cheerful|applause/i,
+    }[lang]
+    return cheerful.test(candidate)
+  }
   const mixed = !letter && !wording && !voice && effective !== 2 && (
     lang === 'ja' && /通った|受かった|合格した|採用された|昇進した|優勝した/.test(last) && /泣|涙/.test(last)
     || lang === 'ko' && /통과됐|통과했|합격했|붙었|승진했|우승했/.test(last) && /눈물|울었/.test(last)
@@ -548,6 +558,7 @@ export async function reply(
     if (isRepetitive(recent, candidate)) return false
     if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|初回|溜め|抱えて|我慢|嬉し泣き|くらい嬉し|当然|泣く前|僕なら|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
+    if (moodMismatch(candidate)) return false
     if (completedDetail && !candidate.includes(completedDetail.object)) return false
     if (mixedCompletion && (
       !candidate.includes(mixedCompletion.object) ||

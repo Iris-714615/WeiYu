@@ -7,7 +7,7 @@ const reactions = {
     tired: ['You kept the day moving while pretending it was fine. You can set that down here.', 'You held it together all day. You do not have to keep performing now.', 'You made it through the day while carrying that. I’m putting one small flower beside the effort.', 'You spent all day being the okay one. I saved your seat for the version of you that can stop.'],
     disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
     isolated: ['It is a lonely feeling when everyone seems to be moving and you are the only one standing still.', 'You were in that room too, even if your words did not come out. Falling behind is a feeling, not a verdict.', 'That “only me” feeling can make the whole walk home heavier than it was.', 'The rhythm around you got loud. It does not mean you have lost your own.'],
-    unseen: ['Wanting someone to notice is not asking for too much. I see that you were holding this quietly.', 'You did not need a performance, just one person to notice the quiet. I am here now.', 'That wish to be seen can sit beside the silence for a while. You do not have to make it louder.', 'You were hoping the room would turn toward you for a second. I am turning toward you now.'],
+    unseen: ['Wanting someone to notice is not asking for too much. I see that you were holding this quietly.', 'You did not need a performance, just one person to notice the quiet. I am here now.', 'That wish to be seen can sit beside the silence for a while. You do not have to make it louder.', 'You wanted someone to be happy with you about it. I am glad you told me.'],
     joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
     crush: ['That little spark is showing. You do not have to name it too quickly.', 'You sound softer when you talk about them. I noticed.', 'A crush can be exciting and a little inconvenient at the same time.', 'Keep the feeling close for a moment. It does not need a verdict tonight.'],
     listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
@@ -31,7 +31,7 @@ const reactions = {
       '帰り道まで「自分だけ」がついてきたんだね。',
       '周りのリズムが大きく聞こえた日も、君の歩幅まで消えたわけじゃない。',
     ],
-    unseen: ['気づいてほしいって思うのは、わがままじゃないよ。静かに抱えていたこと、ここでは見えてる。', '大きなことをしなくても、ただ気づいてくれる人がほしかったんだね。今は僕が聞いてる。', '「見てほしい」が声にならないまま残る夜もあるよ。無理に大きくしなくていい。', '部屋のほうを一瞬だけ振り向いてほしかったんだね。今は、ちゃんとこっちを向いてるよ。'],
+    unseen: ['気づいてほしいって思うのは、わがままじゃないよ。静かに抱えていたこと、ここでは見えてる。', '大きなことをしなくても、ただ気づいてくれる人がほしかったんだね。今は僕が聞いてる。', 'うまくいったって、誰かと一緒に喜びたかったんだね。', '部屋のほうを一瞬だけ振り向いてほしかったんだね。今は、ちゃんとこっちを向いてるよ。'],
     joy: [
       'ふふ。レコードの針まで、少し軽くなった気がする。',
       'それはよかった。今日の難所を一つ越えたんだな。',
@@ -70,7 +70,7 @@ const reactions = {
       '집에 오는 길에도 “나만”이라는 느낌이 따라왔군요.',
       '주변의 박자가 크게 들린 날에도 당신의 속도까지 사라진 건 아니에요.',
     ],
-    unseen: ['알아줬으면 하는 마음은 과한 게 아니에요. 조용히 품고 있던 걸, 여기서는 보고 있어요.', '큰 위로보다 그냥 눈치채 주는 사람이 필요했던 거죠. 지금은 제가 듣고 있어요.', '“나를 봐 줬으면” 하는 마음이 말없이 남는 밤도 있어요. 억지로 크게 만들지 않아도 돼요.', '방 안의 시선이 잠깐만 이쪽으로 와 주길 바랐던 거죠. 지금은 제가 제대로 보고 있어요.'],
+    unseen: ['알아줬으면 하는 마음은 과한 게 아니에요. 조용히 품고 있던 걸, 여기서는 보고 있어요.', '큰 위로보다 그냥 눈치채 주는 사람이 필요했던 거죠. 지금은 제가 듣고 있어요.', '잘해낸 일을 같이 기뻐해 줄 사람이 없으면, 기쁜 마음도 혼자 들고 있게 되죠.', '방 안의 시선이 잠깐만 이쪽으로 와 주길 바랐던 거죠. 지금은 제가 제대로 보고 있어요.'],
     joy: [
       '좋은 소식이네요. 조용한 밤에 작은 불빛 하나 켜진 것 같아요.',
       '잘됐네요. 오늘 넘은 고비가 하나 늘었어요.',
@@ -109,7 +109,7 @@ const reactions = {
       '“好像只有我”的感觉，一路跟你回家了。',
       '周围的节奏变得很响，也不代表你的步子就不算数。',
     ],
-    unseen: ['想被人注意到，不是要求太多。你一直安静地抱着这件事，我看见了。', '你需要的可能不是一场表演，只是有人注意到这份安静。现在我在听。', '“希望有人看见我”的念头，也可以先安静地放在这里，不用把它说得更大。', '你只是希望房间有一秒钟朝你转过来。现在我朝你这边看着。'],
+    unseen: ['想被人注意到，不是要求太多。你一直安静地抱着这件事，我看见了。', '你需要的可能不是一场表演，只是有人注意到这份安静。现在我在听。', '做成了却没人和你一起开心，这份喜悦就像一个人捧着。', '你只是希望房间有一秒钟朝你转过来。现在我朝你这边看着。'],
     joy: [
       '听着听着，我也笑了。',
       '挺好。我也喜欢这样的时刻。',
@@ -135,6 +135,8 @@ export function feeling(text: string) {
     /(?:誰にも話せなくて|誰にも話せない|話す相手がいない|말할 사람이 없|아무에게도 말 못|아무도.*말할|没人可说|没人跟我说话|寂しい|寂しく|외롭|孤独|寂寞|孤单|\b(?:lonely|no one to talk to|no one to tell)\b)/i.test(text)
   )
     return 'isolated'
+  if (/誰にも.*(?:喜んで|祝って|反応して)|喜んでもらえなかった|아무도.*(?:기뻐|축하|반응)|没人.*(?:替我开心|为我高兴)|\b(?:nobody.*(?:celebrat|happy for me))\b/i.test(text))
+    return 'unseen'
   if (/ドタキャン|キャンセルされた|直前.*キャンセル|期待.*外れ|ぽつん|바람맞|약속.*취소|허전|서운|기대.*어긋|爽约|放鸽子|失落|落空|没人.*说|一句话都没说|没.*回应|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute)|felt let down|feel let down|no one said anything)\b/i.test(text))
     return 'disappointed'
   if (/取り残され|自分だけ遅れ|足踏み|置いていかれ|追いつけない|나만.*(?:늦|뒤처|제자리)|뒤처진 것 같|따라가지 못|혼자 남|只有我|落后|跟不上|原地|被落下|赶不上|\b(?:left behind|falling behind|the only one|stuck|can’t keep up|can't keep up)\b/i.test(text))
