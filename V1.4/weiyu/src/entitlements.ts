@@ -1,14 +1,15 @@
 import type { MembershipState, MembershipPlan } from './membership'
 
-export type Entitlement = 'chat_basic' | 'memory_deep' | 'voice_letter' | 'relationship_history' | 'sync'
-export type EntitlementState = { plan: MembershipPlan; active: boolean; features: Entitlement[]; source: 'local-preview' | 'server-pending' }
+// These are local album capacities per companion. Reading existing items is always available.
+export const capacity = {
+  free: { memories: 3, letters: 1 },
+  plus: { memories: 12, letters: 7 },
+  premium: { memories: 60, letters: 30 },
+} as const
 
-export function resolveEntitlements(state: MembershipState): EntitlementState {
-  if (state.status === 'preview' && state.plan !== 'free') return { plan: state.plan, active: true, source: 'local-preview', features: ['chat_basic', 'memory_deep', 'voice_letter', 'relationship_history', 'sync'] }
-  return { plan: 'free', active: true, source: 'local-preview', features: ['chat_basic', 'relationship_history'] }
-}
-
-export function entitlementCopy(lang: 'ja' | 'ko' | 'zh' | 'en', state: EntitlementState) {
-  const labels = { ja: '無料体験の権限を確認済み', ko: '무료 프리뷰 권한 확인됨', en: 'Preview entitlements checked', zh: '已检查预览权益' }
-  return `${labels[lang]} · ${state.features.length}`
+export function resolveEntitlements(state: MembershipState, now = Date.now()) {
+  const valid = state.status === 'preview' && state.startedAt && state.expiresAt
+    && Date.parse(state.startedAt) <= now && Date.parse(state.expiresAt) > now
+  const plan: MembershipPlan = valid && (state.plan === 'plus' || state.plan === 'premium') ? state.plan : 'free'
+  return { plan, ...capacity[plan] }
 }

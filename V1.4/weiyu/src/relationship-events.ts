@@ -21,7 +21,9 @@ export function buildRelationshipTimeline(lang: Lang, person: Person, bond: Bond
   for (const at of bond.days.slice(1)) {
     if (!events.some(event => event.at === at)) events.push({ id: `${person}-return-${at}`, person, kind: 'return', at, title: labels.return, detail: '' })
   }
-  entries.filter((entry) => !entry.muted).slice(0, 6).forEach((entry) => events.push({ id: `${person}-${entry.id}`, person, kind: entry.kind === 'letter' ? 'ritual' : 'memory', at: entry.date, title: entry.kind === 'letter' ? labels.ritual : labels.memory, detail: entry.text }))
+  entries.filter((entry) => !entry.muted).slice(0, 6).forEach((entry) => {
+    events.push({ id: `${person}-${entry.id}`, person, kind: entry.kind === 'letter' ? 'ritual' : 'memory', at: entry.date, title: entry.kind === 'letter' ? labels.ritual : labels.memory, detail: entry.text })
+  })
   return events.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12)
 }
 

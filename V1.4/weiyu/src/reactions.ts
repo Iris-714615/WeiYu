@@ -138,7 +138,8 @@ export function personalReaction(lang: Lang, id: Person, text: string, noun: str
   const won = /買えた|買った|手に入れた|샀어|샀어요|구했어|买到了|买了|抢到了/.test(text)
 
   if (!made && !won) return ''
-  if (feeling(text) !== 'joy' && !/이걸로 됐다!|よかった|好きな|気に入っ|うれし|嬉し|좋아하는|마음에 드는|고마웠|开心|喜欢/.test(text)) return ''
+  const specificJoy = /이걸로 됐다!|よかった|好きな|気に入っ|うれし|嬉し|좋아하는|마음에 드는|고마웠|开心|喜欢/.test(text)
+  if (feeling(text) !== 'joy' && !specificJoy && !won) return ''
   const lines = made
     ? {
         en: [`I like that you made ${noun} yourself.`, `You made ${noun}. That’s something to keep.`, `Wait, you made ${noun}? I want to see!`, `Original ${noun}. Limited edition, by the sound of it.`],

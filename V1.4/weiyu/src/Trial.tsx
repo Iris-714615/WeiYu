@@ -31,7 +31,7 @@ export function Trial({ lang, id }: { lang: Lang; id: Person }) {
     <div className="survey">
       <p>{t.consented}</p>
       {!data ? (
-        <button
+        <button type="button"
           className="main"
           onClick={() => {
             localStorage.setItem(trialKey, JSON.stringify({ participant: crypto.randomUUID(), events: [] }))
@@ -50,7 +50,7 @@ export function Trial({ lang, id }: { lang: Lang; id: Person }) {
             <fieldset key={String(group)}>
               <legend>{label}</legend>
               {(choices as string[]).map((choice, i) => (
-                <button
+                <button type="button"
                   key={choice}
                   aria-pressed={data.events.some(
                     (e) =>
@@ -63,10 +63,10 @@ export function Trial({ lang, id }: { lang: Lang; id: Person }) {
               ))}
             </fieldset>
           ))}
-          <button className="main" onClick={download}>
+          <button type="button" className="main" onClick={download}>
             {t.export}
           </button>
-          <button
+          <button type="button"
             onClick={() => {
               if (confirm(t.clear + '?')) {
                 localStorage.removeItem(trialKey)

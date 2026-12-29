@@ -5,7 +5,6 @@ export type RemoteLang = 'ja' | 'ko' | 'zh' | 'en'
 export type RemotePerson = 'nagi' | 'ren' | 'yul' | 'seo'
 export type VoiceMood = 'everyday' | 'comfort' | 'joy' | 'night'
 
-type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string }
 type VoiceEntry = { speaker: string; resource_id: string; disabled?: boolean }
 
 type VoiceEnv = {
@@ -144,7 +143,7 @@ function base64Bytes(value: string) {
 function wav(pcm: Uint8Array) {
   const output = new Uint8Array(44 + pcm.length)
   const view = new DataView(output.buffer)
-  const text = (offset: number, value: string) => value.split('').forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
+  const text = (offset: number, value: string) => value.split('').forEach((char, index) => { view.setUint8(offset + index, char.charCodeAt(0)) })
   text(0, 'RIFF'); view.setUint32(4, 36 + pcm.length, true); text(8, 'WAVE'); text(12, 'fmt ')
   view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, 24_000, true)
   view.setUint32(28, 48_000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, 'data'); view.setUint32(40, pcm.length, true)

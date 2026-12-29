@@ -9,6 +9,7 @@ import { ModuleRootProviders, ModuleRootSlots } from '../kernel/root-slots'
 import { initialLocale } from '../studio/locale'
 import { officialDemo, siteSeo, siteTheme } from '../studio/site'
 import styles from '../style.css?url'
+import productStyles from '../product.css?url'
 import { buildThemeBootstrapScript, resolveInitialTheme } from '../theme'
 
 const defaultTitle = officialDemo ? 'A7s Builder' : (siteSeo.title || 'Launch Studio')
@@ -25,6 +26,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: styles },
+      { rel: 'stylesheet', href: productStyles },
     ],
     scripts: [
       { children: themeScript },

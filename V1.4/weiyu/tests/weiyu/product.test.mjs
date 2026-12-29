@@ -6,6 +6,7 @@ import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
+import { personalReaction } from '../../src/reactions.ts'
 
 const data = new Map()
 const storage = {
@@ -119,4 +120,68 @@ test('all 16 voice profiles distinguish scenes and slower bedtime speech', () =>
     const speed = mood => createVoiceDeliveryPlan(lang,id,mood).speed
     assert.ok(speed('night') < speed('everyday') && speed('comfort') < speed('joy'))
   }
+})
+
+import { readMembership, canUseVoiceLetter, canSaveDeepMemory } from '../../src/membership.ts'
+import { capacity, resolveEntitlements } from '../../src/entitlements.ts'
+import { changePreview } from '../../src/subscription-lifecycle.ts'
+import { createCheckoutIntent } from '../../src/billing.ts'
+import { reply } from '../../src/words.ts'
+
+test('changing plans, pausing and resuming share one expiry, reading never writes', () => {
+  data.clear()
+  const now = Date.now()
+  const first = changePreview('plus','ja',now)
+  const original = [...data]
+  assert.deepEqual(readMembership(now), first)
+  assert.deepEqual([...data], original)
+  const upgrade = changePreview('premium','ja',now + 60000)
+  assert.equal(upgrade.expiresAt, first.expiresAt)
+  const paused = changePreview('free','ja',now + 60001)
+  assert.equal(resolveEntitlements(paused, now + 60002).plan, 'free')
+  assert.equal(changePreview('resume','ja',now + 61000).expiresAt, first.expiresAt)
+  const end = Date.parse(first.expiresAt)
+  assert.equal(changePreview('resume','ja',end).status, 'expired')
+  assert.equal(changePreview('plus','ja',end + 50).status, 'expired')
+  assert.equal(resolveEntitlements(upgrade, end).plan,'free')
+})
+test('free and paid previews enforce the exact caps shown on the plans page', () => {
+  data.clear()
+  for (const plan of ['free','plus','premium']) {
+    const state = changePreview(plan, 'ko')
+    const {letters, memories} = capacity[plan]
+    assert.ok(canUseVoiceLetter(state, letters-1))
+    assert.ok(canSaveDeepMemory(state, memories-1))
+    assert.equal(canUseVoiceLetter(state,letters),false)
+    assert.equal(canSaveDeepMemory(state,memories),false)
+  }
+})
+test('invalid expiry and abandoned or repeated plan preferences do not grant access', () => {
+  data.clear()
+  data.set('weiyu.membership.v1', JSON.stringify({plan:'premium',status:'preview',expiresAt:'bogus'}))
+  assert.equal(readMembership().plan,'free')
+  assert.equal(createCheckoutIntent('free','ja'),null)
+  const first = createCheckoutIntent('plus','ja')
+  assert.equal(createCheckoutIntent('plus','ko').id, first.id)
+  assert.equal(readMembership().plan,'free')
+})
+test('small purchases receive a concrete companion reaction instead of a generic listening fallback', () => {
+  assert.match(personalReaction('ja', 'nagi', '帰りに最後の一つの塩パンを買えたよ。', '塩パン'), /塩パン/)
+  assert.match(personalReaction('ko', 'yul', '퇴근길에 마지막 소금빵을 샀어요.', '소금빵'), /소금빵/)
+})
+test('the real reply path uses personal settings and repairs a mixed-language draft', async t => {
+  data.clear()
+  saveConversationPreferences('ren', { pace:'quiet', initiative:'listen', allowCheckins:true })
+  const calls = []
+  t.mock.method(globalThis,'fetch',async (_, options) => {
+    const {messages} = JSON.parse(options.body)
+    calls.push(messages)
+    const text = calls.length === 1 ? '那种こと、あるよね。' : messages[0].content.includes('短く返し') ? '電車で読んだ手紙、まだ気になってるんだね。' : 'N'
+    return Response.json({choices:[{message:{content:text}}]})
+  })
+  const result = await reply([{role:'user',content:'電車で読んだ手紙のことがずっと気になってる。'}], 'ja',0,'',new AbortController().signal,[],false,'ren')
+  assert.match(calls[0][0].content,/短く返し/)
+  assert.match(calls[0][0].content,/まず聞き/)
+  assert.doesNotMatch(result,/那种/)
+  assert.ok(calls.length >= 2)
 })

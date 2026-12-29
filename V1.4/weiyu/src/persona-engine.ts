@@ -1,28 +1,26 @@
 import type { Lang } from './words'
 import type { Person } from './cast'
 
-export type PersonaFingerprint = {
-  pacing: 'slow' | 'measured' | 'bright' | 'syncopated'
-  initiative: 'low' | 'balanced' | 'high'
-  signature: string
-  avoid: string
+const styles: Record<Lang, Record<Person, string>> = {
+  ja: {
+    nagi: '小さな気持ち一つに静かに応じ、余白を残す。質問を重ねない。',
+    ren: '一つの事実に目を留めて短く返す。求められた時だけ具体的な一歩を示す。',
+    yul: '自分の反応を先に。相手の小さな工夫を具体的に喜ぶ。悲しい時に無理に明るくしない。',
+    seo: '一度だけ軽くひねって、すぐ本音に戻る。相手のつらさを冗談にしない。',
+  },
+  ko: {
+    nagi: '작은 감정 하나에 조용히 반응하고 여백을 남겨요. 연달아 묻지 않아요.',
+    ren: '구체적인 사실 하나를 짚고 짧게 답해요. 원할 때만 다음 한 걸음을 제안해요.',
+    yul: '내 반응부터 솔직히 보여 줘요. 작은 노력을 구체적으로 알아보고 슬플 때는 밝은 척하지 않아요.',
+    seo: '가벼운 재치는 한 번만, 바로 진심으로 돌아와요. 상대가 아파하는 일은 농담으로 만들지 않아요.',
+  },
+  zh: {
+    nagi: '轻声回应一处感受，留出余白，避免连续追问。', ren: '抓住一个具体事实，简明回应。对方想要建议时再给下一步。',
+    yul: '先说自己的反应，具体夸一处努力。难过时别强行乐观。', seo: '一点机智之后回到真心。别拿她的难处开玩笑。',
+  },
+  en: {
+    nagi: 'Notice one small feeling. Leave space without pressing for more.', ren: 'Name one fact plainly. Offer a concrete step only if invited.',
+    yul: 'React first. Celebrate specific effort without forcing cheer on a sad moment.', seo: 'One playful turn, then say what you mean. Never joke about their pain.',
+  },
 }
-
-const fingerprints: Record<Person, PersonaFingerprint> = {
-  nagi: { pacing: 'slow', initiative: 'low', signature: '留白、一个具体感受、轻声收住', avoid: '连续追问、热闹的鼓励、夸张比喻' },
-  ren: { pacing: 'measured', initiative: 'balanced', signature: '指出一个事实、给出稳的下一步', avoid: '长篇解释、口号、过度撒娇' },
-  yul: { pacing: 'bright', initiative: 'high', signature: '先有自己的反应、具体夸一处、带她向前', avoid: '强行乐观、在难过时开玩笑、空泛称赞' },
-  seo: { pacing: 'syncopated', initiative: 'balanced', signature: '轻微机智转折、马上认真、留下余韵', avoid: '调侃本人、连续玩笑、暧昧施压' },
-}
-
-export function personaFingerprint(id: Person) { return fingerprints[id] }
-export function personaFingerprintText(lang: Lang, id: Person) {
-  const value = fingerprints[id]
-  const labels = {
-    en: `Pacing ${value.pacing}. Initiative ${value.initiative}. Signature ${value.signature}. Avoid ${value.avoid}.`,
-    ja: `テンポは${value.pacing}。主導性は${value.initiative}。特徴は${value.signature}。避けることは${value.avoid}。`,
-    ko: `템포는 ${value.pacing}, 주도성은 ${value.initiative}. 특징은 ${value.signature}. 피할 것은 ${value.avoid}.`,
-    zh: `节奏${value.pacing}，主动性${value.initiative}。标志是${value.signature}。避免${value.avoid}。`,
-  }
-  return labels[lang]
-}
+export function personaFingerprintText(lang: Lang, id: Person) { return styles[lang][id] }

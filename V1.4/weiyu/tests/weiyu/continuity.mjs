@@ -123,15 +123,18 @@ import { checkInReply, clearCheckIn, makeCheckIn, promiseKey, readCheckIn } from
 import { guidance, listeningRequest } from '../../src/dialogue.ts'
 import { subtext } from '../../src/subtext.ts'
 
-test('check-ins keep existing keys, become due at local midnight and resolve only once', () => {
-  const key = promiseKey('ja', 'nagi')
-  assert.equal(key, 'weiyu.promise.ja')
+test('check-ins migrate old keys, follow one companion across languages and resolve once at local midnight', () => {
+  globalThis.window = { localStorage }
+  const legacyKey = 'weiyu.promise.ja'
   const now = new Date(2026, 11, 31, 23, 45)
   const note = makeCheckIn(' 青い器 ', now)
   assert.deepEqual(note, { text: '青い器', due: new Date(2027, 0, 1).getTime() })
-  localStorage.setItem(key, JSON.stringify(note))
+  localStorage.setItem(legacyKey, JSON.stringify(note))
+  const key = promiseKey('ja', 'nagi')
+  assert.equal(key, 'weiyu.promise.nagi')
+  assert.equal(localStorage.getItem(legacyKey), null)
   assert.deepEqual(readCheckIn(key), note)
-  assert.equal(readCheckIn(promiseKey('ko', 'nagi')), null)
+  assert.deepEqual(readCheckIn(promiseKey('ko', 'nagi')), note)
   assert.equal(readCheckIn(promiseKey('ja', 'ren')), null)
   assert.equal(clearCheckIn(key, note, true, note.due - 1), false)
   const revised = { ...note, text: '赤い器' }
@@ -142,6 +145,7 @@ test('check-ins keep existing keys, become due at local midnight and resolve onl
   localStorage.setItem(key, '{')
   assert.equal(readCheckIn(key), null)
   localStorage.removeItem(key)
+  delete globalThis.window
 })
 
 test('check-in wording differs for all companions in every language and keeps the chosen topic', () => {

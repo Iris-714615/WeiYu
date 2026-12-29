@@ -1,4 +1,5 @@
 .night {
+  --portrait: var(--base-portrait);
   --peach: #ffcfaa;
   --muted: #b0b4c1;
   display: grid;
@@ -39,7 +40,7 @@
   text-shadow: 0 2px 10px black;
 }
 .night .brand small {
-  font: italic 18px Georgia;
+  font: italic 18px Georgia, serif;
   color: #fce4cf;
   letter-spacing: 1px;
 }
@@ -302,6 +303,7 @@
 }
 @media (max-width: 760px) {
   .night {
+  --portrait: var(--base-portrait);
     grid-template-columns: 100%;
     grid-template-rows: 25dvh 1fr;
   }
@@ -388,6 +390,7 @@
 }
 @media (max-height: 600px) and (max-width: 760px) {
   .night {
+  --portrait: var(--base-portrait);
     grid-template-rows: 55px 1fr;
   }
   .night .brand {
@@ -601,7 +604,7 @@
   }
 }
 .night:has([data-expression="alternate"]) {
-  --portrait: var(--reaction) !important;
+  --portrait: var(--reaction);
 }
 .night aside {
   transition: background-image 0.45s ease;
@@ -935,7 +938,7 @@
 .night .voiceSettings .voiceToggle { margin: 4px 8px 4px 0; }
 .night .voiceSettings .voiceToggle svg { vertical-align: middle; margin-right: 5px; }
 
-.night .auditionScenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.night .auditionScenes { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
 .night .auditionScenes button { color: var(--muted); font-size: 13px; border: 1px solid #ffffff26; border-radius: 999px; padding: 6px 14px; min-height: 36px; }
 .night .auditionScenes button[aria-pressed="true"] { color: var(--peach); border-color: var(--peach); background: #ffffff10; }
 

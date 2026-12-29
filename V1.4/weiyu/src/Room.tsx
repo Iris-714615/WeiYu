@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, useRef, type CSSProperties } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   Moon,
@@ -52,6 +52,7 @@ import { loadConversation, saveConversation, clearConversation, conversationText
 import { readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
+import { resolveEntitlements } from './entitlements'
 import { canSaveDeepMemory, canUseVoiceLetter, readMembership } from './membership'
 
 const voiceNotes: Record<Lang, Record<Person, string>> = {
@@ -83,7 +84,7 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
   const profile = persona(lang, selected)
   const ui = labels[lang]
   const theme = {
-    '--portrait': 'url(/' + selected + '.png)',
+    '--base-portrait': 'url(/' + selected + '.png)',
     '--reaction': 'url(/' + selected + '-mood.png)',
     '--peach': color[selected],
   } as CSSProperties
@@ -176,7 +177,7 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
       </section>
       {home && <Home lang={lang} selected={selected} open={choose} choose={() => void navigate({ to: '/', search: { view: 'characters' } })} languageMenu={languageMenu} />}
       {choosing && (
-        <div className="gallery" aria-labelledby="pick">
+        <section className="gallery" aria-labelledby="pick">
           <div className="galleryTop">
             <Moon /> 未語 <em>WeiYu</em>
             {languageMenu}
@@ -187,9 +188,9 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
             )}
           </div>
           <h1 id="pick">{ui.choose}</h1>
-          <div className="auditionScenes" role="group" aria-label={auditionCopy[lang].label}>
+          <fieldset className="auditionScenes" aria-label={auditionCopy[lang].label}>
             {auditionMoods.map((mood) => <button key={mood} type="button" aria-pressed={mood === auditionMood} onClick={() => setAuditionMood(mood)}>{auditionCopy[lang][mood]}</button>)}
-          </div>
+          </fieldset>
           <div className="personGrid">
             {ids.map((id) => {
               const p = persona(lang, id)
@@ -224,7 +225,7 @@ function RoomContent({ view, person }: { person?: Person; view?: 'characters' | 
           </div>
           <VoiceSettings lang={lang} />
           <small>{words[lang].local}</small>
-        </div>
+        </section>
       )}
     </main>
   )
@@ -238,6 +239,14 @@ function onboardingMode(id: Person) {
   } catch {
     return 0
   }
+}
+
+const messageKeys = new WeakMap<Line, number>()
+let nextMessageKey = 0
+function messageKey(line: Line) {
+  const key = messageKeys.get(line) ?? ++nextMessageKey
+  messageKeys.set(line, key)
+  return key
 }
 
 function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active: boolean; activation: { action: HomeAction } | null }) {
@@ -268,14 +277,29 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     'note' | 'end' | 'due' | 'preview' | 'book' | 'fact' | 'letter' | 'membership' | 'trial' | ''
   >('')
   const a = copy[lang]
-  const membershipCopy = lang === 'ja'
-    ? { title: 'この続きは、ふたりの夜に残しておける', body: '無料版では声の手紙を1通、深い記憶を3つまで試せます。7日間プレビューを始めると、今夜の関係をもう少し深く続けられます。', action: '7日間プレビューを見る', later: '今は戻る' }
-    : lang === 'ko'
-      ? { title: '이 다음 장면은 둘만의 밤으로 남겨 둘 수 있어요', body: '무료에서는 목소리 편지 1통과 깊은 기억 3개를 먼저 경험할 수 있어요. 7일 프리뷰를 시작하면 오늘의 관계를 더 깊게 이어 갈 수 있어요.', action: '7일 프리뷰 보기', later: '일단 돌아가기' }
-      : lang === 'en'
-        ? { title: 'Keep the next chapter between you two', body: 'Free includes one voice letter and three deeper memories to try. A seven-night preview opens the fuller relationship for tonight.', action: 'See the seven-night preview', later: 'Return for now' }
-        : { title: '把下一章留在你们之间', body: '免费版可以先体验 1 封语音信和 3 条深层记忆。开启 7 晚预览后，今晚的关系可以继续往深处走。', action: '查看 7 晚体验', later: '先回到聊天' }
-  migrateRelationship(id)
+  const [limited, setLimited] = useState<'fact' | 'letter'>('fact')
+  const [plan, setPlan] = useState(() => readMembership())
+  const limits = resolveEntitlements(plan)
+  const cap = limited === 'fact' ? limits.memories : limits.letters
+  const feature = limited === 'fact' ? a.keep : a.letter
+  const membershipCopy = {
+    ja: { title: '保存枠がいっぱいです', body: `「${feature}」は相手ごとに${cap}件まで。思い出を整理するか、プランを変更できます。`, action: 'プランを確認', later: '戻る', retry: 'もう一度試す' },
+    ko: { title: '보관함이 가득 찼어요', body: `‘${feature}’은 상대별로 ${cap}개까지 저장할 수 있어요. 기억을 정리하거나 플랜을 바꿔 보세요.`, action: '플랜 보기', later: '돌아가기', retry: '다시 시도' },
+    en: { title: 'Your album is full', body: `“${feature}” has a limit of ${cap} per companion. Make space in your album or switch plans.`, action: 'Compare plans', later: 'Back', retry: 'Try again' },
+    zh: { title: '这本回忆册的保存额度已用完', body: `每位角色可以保存 ${cap} 条「${feature}」。你可以整理回忆册，或切换方案。`, action: '比较方案', later: '返回', retry: '再试一次' },
+  }[lang]
+  useEffect(() => {
+    if (!active || panel !== 'membership') return
+    const refresh = () => setPlan(readMembership())
+    refresh()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [active, panel])
+
   const albumKey = memoryKey(id)
   const [entries, setEntries] = useState<Entry[]>([])
   const [draft, setDraft] = useState('')
@@ -318,7 +342,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     if (action === 'return') next = markMilestone(bondKey, 'first_return')
     setBond(next)
   }
-  function forgetContext() {
+  const forgetContext = useCallback(() => {
     clearConversation(lang, id)
     setSavedConversation(null)
     request.current?.abort()
@@ -329,7 +353,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     setLetterError(false)
     setPanel((old) => (old === 'letter' ? '' : old))
     setLetter('')
-  }
+  }, [lang, id, lines.length])
   const welcome = phase ? { en: 'Good to see you again.', zh: '又见面了。', ja: 'おかえり。', ko: '다시 왔네요.' }[lang]
     : id === 'nagi' ? { en: 'Come sit with me.', zh: '来坐一会儿吧。', ja: 'ここ、座っていく？', ko: '잠깐 앉았다 갈래요?' }[lang] : t.heading
   const lastUser =
@@ -374,25 +398,20 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }[lang][ids.indexOf(id)]
     setLines([...lines, { role: 'assistant', content: prompt.replace('{topic}', () => entry.text) }])
   }
-  function loadEntries(): Entry[] {
+  const loadEntries = useCallback((): Entry[] => {
     try {
       const saved = JSON.parse(localStorage.getItem(albumKey) ?? '[]')
       return Array.isArray(saved) ? saved.filter((entry: Entry) => (entry.kind === 'fact' || entry.kind === 'letter') && typeof entry.text === 'string') : []
     } catch {
       return []
     }
-  }
+  }, [albumKey])
   function update(next: Entry[]) {
     localStorage.setItem(albumKey, JSON.stringify(next))
     setEntries(next)
   }
   function storeEntry(kind: Entry['kind'], value: string, replace = editing) {
     const all = loadEntries()
-    if (kind === 'fact' && !replace && !canSaveDeepMemory(readMembership(), all.filter((entry) => entry.kind === 'fact' && !entry.muted).length)) {
-      trackProductEvent('membership_gate_seen', { feature: 'deep_memory', language: lang, person: id })
-      setPanel('membership')
-      return
-    }
     if (replace) forgetContext()
     const original = all.find((e) => e.id === replace)
     const duplicate = all.find((e) => e.kind === kind && e.text === value.trim())
@@ -402,6 +421,15 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }
     if (replace && !original) {
       setPanel('book')
+      return
+    }
+    const membership = readMembership()
+    const count = all.filter(item => item.kind === kind).length
+    if (!replace && !(kind === 'fact' ? canSaveDeepMemory(membership, count) : canUseVoiceLetter(membership, count))) {
+      setLimited(kind)
+      setPlan(membership)
+      trackProductEvent('membership_gate_seen', { feature: kind === 'fact' ? 'deep_memory' : 'voice_letter', language: lang, person: id })
+      setPanel('membership')
       return
     }
     const entry = {
@@ -423,6 +451,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   async function writeLetter() {
     const all = loadEntries()
     if (!canUseVoiceLetter(readMembership(), all.filter((entry) => entry.kind === 'letter').length)) {
+      setLimited('letter')
+      setPlan(readMembership())
       trackProductEvent('membership_gate_seen', { feature: 'voice_letter', language: lang, person: id })
       setPanel('membership')
       return
@@ -518,13 +548,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   const [ended, setEnded] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [hasPlanIntent, setHasPlanIntent] = useState(false)
   const request = useRef<AbortController | null>(null)
   const feed = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => () => request.current?.abort(), [])
-  useEffect(() => { setHasPlanIntent(!!window.localStorage.getItem('weiyu.plan.intent')) }, [])
   useEffect(() => {
+    if (!active) return
+    migrateRelationship(id)
     function sync(restoreMode: boolean) {
       const enabled = trackingEnabled(bondKey)
       const saved = readBond(bondKey)
@@ -566,7 +596,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }
     window.addEventListener('storage', changed)
     return () => window.removeEventListener('storage', changed)
-  }, [bondKey, lines.length, friendOnly, quiet, preferredMode])
+  }, [active, id, albumKey, prefKey, forgetContext, loadEntries, bondKey, lines.length, friendOnly, quiet, preferredMode])
   useEffect(() => {
     if (!active) return
     function refresh() {
@@ -586,7 +616,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       window.removeEventListener('focus', refresh)
       window.removeEventListener('storage', refresh)
     }
-  }, [key, active])
+  }, [key, active, loadEntries])
   useEffect(() => {
     if (!active || !activation || handledActivation.current === activation) return
     handledActivation.current = activation
@@ -606,13 +636,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       setTopic(saved?.text ?? '')
       setPanel(saved && saved.due <= Date.now() ? 'due' : 'note')
     } else setPanel(activation.action)
-  }, [active, activation, key])
+  }, [active, activation, key, id, lang, lines.length])
   useEffect(() => {
     if (panel && active) dialog.current?.showModal()
     else dialog.current?.close()
   }, [panel, active])
   useEffect(() => {
-    if (feed.current) feed.current.scrollTop = feed.current.scrollHeight
+    if (active && (lines.length || pending || failed) && feed.current) feed.current.scrollTop = feed.current.scrollHeight
   }, [lines, pending, failed, active])
   function edit(value?: string) {
     const saved = readCheckIn(key)
@@ -754,16 +784,16 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
   return (
     <>
       <div className="actions" data-expression={alternate ? 'alternate' : 'base'}>
-        <button onClick={() => setPanel('book')}>
+        <button type="button" onClick={() => setPanel('book')}>
           <BookOpen />
           {a.book}
           {entries.length > 0 && <i />}
         </button>
-        <button onClick={() => edit()} data-due={due || undefined}>
+        <button type="button" onClick={() => edit()} data-due={due || undefined}>
           <BookHeart />
           {due ? checkIn.due : note ? checkIn.upcoming : t.note}
         </button>
-        <button onClick={() => { trackProductEvent('chat_completed', { language: lang, person: id, messages: lines.length }); setPanel('end') }}>
+        <button type="button" onClick={() => { trackProductEvent('chat_completed', { language: lang, person: id, messages: lines.length }); setPanel('end') }}>
           <Moon />
           {t.end}
         </button>
@@ -774,7 +804,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
           <div className="hello">
             <Moon />
             <h2>{t.done}</h2>
-            <button onClick={() => setEnded(false)}>{t.again}</button>
+            <button type="button" onClick={() => setEnded(false)}>{t.again}</button>
           </div>
         ) : !lines.length ? (
           <div className="hello">
@@ -792,25 +822,25 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   : t.intro)}
             </p>
             {(entries.length > 0 || tracking) && (
-              <button className="returning" onClick={() => setPanel('book')}>
+              <button type="button" className="returning" onClick={() => setPanel('book')}>
                 <BookHeart />
                 {tracking && `${bondPhaseText(lang, id, phase)} · `}{a.book} {entries.filter(entry => !entry.muted).length}
               </button>
             )}
             <p className="relationship-next-step">{milestoneNextText(lang, id, nextMilestone)}</p>
             {thread && !suppressRecall && (
-              <button className="thread" onClick={() => continueThread(thread)}>
+              <button type="button" className="thread" onClick={() => continueThread(thread)}>
                 <BookHeart />
                 {bt.continue} · {thread.date}
                 <ArrowRight />
               </button>
             )}
-            {savedConversation && <button className="thread" onClick={() => {
+            {savedConversation && <button type="button" className="thread" onClick={() => {
               setLines(savedConversation.lines)
               setSince(0)
               setSuppressRecall(false)
             }}><BookHeart />{ct.resume}<ArrowRight /></button>}
-            <button className="moment" onClick={() => setLines([{ role: 'assistant', content: opening }])}>
+            <button type="button" className="moment" onClick={() => setLines([{ role: 'assistant', content: opening }])}>
               <Moon />
               {title}
               <ArrowRight />
@@ -820,7 +850,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             </div></div>
             <div className="ideas">
               {t.ideas.map((s) => (
-                <button key={s} onClick={() => send(s)}>
+                <button type="button" key={s} onClick={() => send(s)}>
                   {s}
                 </button>
               ))}
@@ -828,7 +858,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
           </div>
         ) : (
           lines.map((line, i) => (
-            <div key={i} className={line.role}>
+            <div key={messageKey(line)} className={line.role}>
               {line.role === 'assistant' && <span className="avatar" />}
               <div>
                 <p>{line.content}</p>
@@ -837,13 +867,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   !quiet && !boundary(line.content) && (
                     <div className="messageFollowUp">
                       {suggestsMemory(line.content) && !entries.some((entry) => entry.kind === 'fact' && entry.text === line.content.trim()) && (
-                        <button className="memorySuggestion" onClick={() => {
+                        <button type="button" className="memorySuggestion" onClick={() => {
                           setDraft(line.content.slice(0, 160))
                           setEditing('')
                           setPanel('fact')
                         }}><BookmarkPlus size={14} />{a.keep}</button>
                       )}
-                      {!note && <button className="memorySuggestion" onClick={() => edit(line.content)}><Bookmark size={14} />{t.pin}</button>}
+                      {!note && <button type="button" className="memorySuggestion" onClick={() => edit(line.content)}><Bookmark size={14} />{t.pin}</button>}
                     </div>
                   )}
                 <details key={i === lines.length - 1 ? 'latest' : 'older'} open={i === lines.length - 1}>
@@ -852,7 +882,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   </summary>
                   {line.role === 'user' ? (
                     <div className="tools">
-                      <button
+                      <button type="button"
                         className="pin"
                         onClick={() => {
                           setDraft(line.content.slice(0, 160))
@@ -863,7 +893,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                         <BookmarkPlus />
                         {a.keep}
                       </button>
-                      <button className="pin" onClick={() => edit(line.content)}>
+                      <button type="button" className="pin" onClick={() => edit(line.content)}>
                         <Bookmark />
                         {t.pin}
                       </button>
@@ -879,7 +909,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                           lines[i - 1]?.role === 'user' &&
                           line.content !== t.crisis &&
                           !remembered(lang, lines[i - 1].content, []) && (
-                            <button
+                            <button type="button"
                               className="pin"
                               onClick={() => send(lines[i - 1].content, true, lines.slice(0, i))}
                             >
@@ -901,7 +931,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
           </small>
         )}
         {failed && (
-          <button onClick={() => send(lines[lines.length - 1].content, true)}>
+          <button type="button" onClick={() => send(lines[lines.length - 1].content, true)}>
             {t.error} {t.retry}
           </button>
         )}
@@ -912,7 +942,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             {t.modes.map((s, i) => {
               const Icon = [Headphones, Heart, Lightbulb][i]
               return (
-                <button
+                <button type="button"
                   key={s}
                   disabled={i === 1 && (prefs.friend || friendOnly)}
                   aria-pressed={mode === i}
@@ -945,21 +975,21 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               }}
             />
             <Dictate lang={lang} append={(s) => setText((old) => (old + s).slice(0, 450))} />
-            <button aria-label={t.send} disabled={!text.trim() || pending}>
+            <button type="submit" aria-label={t.send} disabled={!text.trim() || pending}>
               <Send />
             </button>
           </form>
           <small>
             {lines.slice(since).some((line) => line.role === 'user') && lines.at(-1)?.role === 'assistant' && !pending && !failed && <><button type="button" className="feedback" onClick={() => setPanel('book')}>{ct.title}</button> ·{' '}</>}
             {t.local} ·{' '}
-            <button className="feedback" onClick={() => setPanel('trial')}>
+            <button type="button" className="feedback" onClick={() => setPanel('trial')}>
               {a.feedback}
             </button>
           </small>
         </footer>
       )}
       <dialog ref={dialog} onCancel={closePanel}>
-        <button className="close" aria-label={t.close} onClick={closePanel}>
+        <button type="button" className="close" aria-label={t.close} onClick={closePanel}>
           <X />
         </button>
         <h3>
@@ -993,12 +1023,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <article>
                 <small>{bt.replace}</small>
                 <p>{similar.text}</p>
-                <button className="main" onClick={() => storeEntry('fact', draft, similar.id)}>
+                <button type="button" className="main" onClick={() => storeEntry('fact', draft, similar.id)}>
                   {bt.change}
                 </button>
               </article>
             )}
-            <button
+            <button type="button"
               className={similar ? '' : 'main'}
               disabled={!draft.trim()}
               onClick={() => storeEntry('fact', draft)}
@@ -1058,7 +1088,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 {bt.days} {bond.days.length}　{bt.moments} {bond.moments}　{bt.returns} {bond.returns}
               </small>
               <small>{bt.hint}</small>
-              <button
+              <button type="button"
                 onClick={() => {
                   if (tracking) {
                     localStorage.setItem(bondKey + '.off', '1')
@@ -1072,7 +1102,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               >
                 {tracking ? bt.off : bt.on}
               </button>
-              <button
+              <button type="button"
                 onClick={() => {
                   if (confirm(bt.clear + '?')) {
                     if (tracking) localStorage.setItem(bondKey + '.on', '1')
@@ -1086,7 +1116,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               </button>
             </details>
             <small>{a.hint}</small>
-            <button
+            <button type="button"
               className="main"
               onClick={() => {
                 setDraft('')
@@ -1106,7 +1136,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 <p>{entry.text}</p>
                 <div className="tools">
                   {entry.kind === 'fact' ? (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         setDraft(entry.text)
                         setEditing(entry.id)
@@ -1118,7 +1148,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   ) : (
                     !entry.muted && <Voice uiLang={lang} lang={letterLanguage(entry, lang)} id={id} text={entry.text} mood="night" />
                   )}
-                  <button
+                  <button type="button"
                     onClick={() => {
                       if (confirm(a.del + '?')) {
                         forgetContext()
@@ -1129,7 +1159,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                     {a.del}
                   </button>
                   {entry.kind === 'fact' && (
-                    <button
+                    <button type="button"
                       onClick={() => {
                         forgetContext()
                         update(loadEntries().map((e) => (e.id === entry.id ? { ...e, muted: !e.muted } : e)))
@@ -1140,14 +1170,14 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   )}
                 </div>
                 {entry.kind === 'fact' && !entry.muted && (
-                  <button disabled={pending} onClick={() => continueThread(entry)}>
+                  <button type="button" disabled={pending} onClick={() => continueThread(entry)}>
                     {bt.continue}
                   </button>
                 )}
               </article>
             ))}
             {entries.length > 0 && (
-              <button
+              <button type="button"
                 onClick={() => {
                   if (confirm(a.discard)) {
                     forgetContext()
@@ -1169,15 +1199,15 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <p>{letter || (writing ? a.writing : '')}</p>
             </article>
             {letterError ? (
-              <button onClick={writeLetter}>{t.retry}</button>
+              <button type="button" onClick={writeLetter}>{t.retry}</button>
             ) : (
               !writing && (
                 <>
                   <Voice lang={lang} id={id} text={letter} mood="night" />
-                  <button className="main" onClick={() => storeEntry('letter', letter)}>
+                  <button type="button" className="main" onClick={() => storeEntry('letter', letter)}>
                     {a.collect}
                   </button>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       reset()
                       setEnded(true)
@@ -1196,8 +1226,14 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <small>{membershipCopy.title}</small>
               <p>{membershipCopy.body}</p>
             </article>
-            <a className="main" href="/account" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
-            <button onClick={closePanel}>{membershipCopy.later}</button>
+            <a className="main" href="/account" target="_blank" rel="noopener" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
+            <a href="/memories" target="_blank" rel="noopener">{a.book}</a>
+            <button type="button" onClick={() => {
+              if (limited === 'fact') setPanel('fact')
+              else if (letter) setPanel('letter')
+              else void writeLetter()
+            }}>{membershipCopy.retry}</button>
+            <button type="button" onClick={closePanel}>{membershipCopy.later}</button>
           </>
         )}
         {panel === 'note' && (
@@ -1209,24 +1245,23 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               placeholder={t.topic}
               onChange={(e) => setTopic(e.target.value)}
             />
-            <button className="main" disabled={!topic.trim() || topic.trim() === note?.text} onClick={save}>
+            <button type="button" className="main" disabled={!topic.trim() || topic.trim() === note?.text} onClick={save}>
               {note ? checkIn.replace : t.save}
             </button>
             {noteError && <p role="alert">{checkIn.failed}</p>}
             {note && (
               <>
-                <button onClick={() => setPanel('preview')}>{t.preview}</button>
-                <button onClick={() => resolveCheckIn(false)}>{t.remove}</button>
+                <button type="button" onClick={() => setPanel('preview')}>{t.preview}</button>
+                <button type="button" onClick={() => resolveCheckIn(false)}>{t.remove}</button>
               </>
             )}
           </>
         )}
         {panel === 'end' && (
-          <>
-            {!lastUser ? (
+            !lastUser ? (
               <>
                 <p>{{ en: 'Tell me a little about your day first, then I can write you a letter for tonight.', ja: '今日のことを少し話してから、今夜の手紙を受け取れます。', ko: '오늘 이야기를 조금 나눈 뒤, 오늘 밤의 편지를 받을 수 있어요.', zh: '先分享一点今天的故事，再收下只属于今晚的来信。' }[lang]}</p>
-                <button className="main" onClick={closePanel}>{a.try}</button>
+                <button type="button" className="main" onClick={closePanel}>{a.try}</button>
               </>
             ) : (
               <>
@@ -1238,12 +1273,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   <strong>{phaseCopy}</strong>
                 </article>
                 {lines.length > since && !lines.some((l) => l.content === t.crisis) && (
-                  <button disabled={pending} onClick={writeLetter}>
+                  <button type="button" disabled={pending} onClick={writeLetter}>
                     <Mail />
                     {a.write}
                   </button>
                 )}
-                <button
+                <button type="button"
                   className="main"
                   onClick={() => {
                     reset()
@@ -1255,12 +1290,12 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                 <div className="after-chat-links">
                   <a href="/daily">{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
                   <a href="/relationship">{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
-                  {!hasPlanIntent && <a className="soft-link" href="/account">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
+                  {readMembership().status === 'free' && <a className="soft-link" href="/account">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
                 </div>
               </>
-            )}
-          </>
-        )}        {(panel === 'due' || panel === 'preview') && note && (
+            )
+        )}
+        {(panel === 'due' || panel === 'preview') && note && (
           <>
             <p>
               {panel === 'due' && (
@@ -1270,7 +1305,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               )}
               {panel === 'preview' ? checkInReply(lang, id, note.text) : t.ask}
             </p>
-            <button
+            <button type="button"
               className="main"
               disabled={pending}
               onClick={() => {
@@ -1288,7 +1323,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             >
               {panel === 'preview' ? t.close : t.yes}
             </button>
-            <button
+            <button type="button"
               onClick={() => {
                 if (panel === 'preview') setPanel('note')
                 else if (resolveCheckIn(true)) record(lang, id, 'skipped')

@@ -1,7 +1,7 @@
 {
   "name": "weiyu",
   "private": true,
-  "version": "1.39.0",
+  "version": "1.40.0",
   "license": "MIT",
   "author": "A7s AI <builder@a7s.ai>",
   "homepage": "https://builder.a7s.ai",
@@ -25,6 +25,7 @@
     "lint": "biome check .",
     "typecheck": "node scripts/generate-routes.mjs && tsc --noEmit",
     "test": "node scripts/test.mjs",
+    "test:weiyu": "node --import ./tests/media/ts-resolution.mjs --test ./tests/weiyu/continuity.mjs ./tests/weiyu/product.test.mjs",
     "test:core": "node --import ./tests/media/ts-resolution.mjs --test ./tests/media/runtime-hardening.mjs",
     "test:media": "node --import ./tests/media/ts-resolution.mjs --test ./tests/media/contracts.mjs ./tests/media/owner-contracts.mjs ./tests/media/runtime-hardening.mjs",
     "test:e2e": "playwright test",

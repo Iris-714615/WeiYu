@@ -1,8 +1,15 @@
-import type { MembershipPlan } from './membership'
+import { pauseMembershipPreview, readMembership, startMembershipPreview, type MembershipPlan } from './membership'
+import { trackProductEvent } from './product-data'
+import type { Lang } from './words'
 
-export type SubscriptionLifecycle = { plan: MembershipPlan; state: 'inactive' | 'trialing' | 'active' | 'cancelled' | 'past_due'; renewsAt: string | null; cancelAtPeriodEnd: boolean }
-const key = 'weiyu.subscription-lifecycle.v1'
-export function readSubscriptionLifecycle(): SubscriptionLifecycle { if (typeof window === 'undefined') return { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false }; try { const value = JSON.parse(localStorage.getItem(key) ?? 'null'); return value && typeof value.state === 'string' ? value as SubscriptionLifecycle : { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false } } catch { return { plan: 'free', state: 'inactive', renewsAt: null, cancelAtPeriodEnd: false } } }
-export function startLifecycle(plan: Exclude<MembershipPlan, 'free'>, trial = true) { const next: SubscriptionLifecycle = { plan, state: trial ? 'trialing' : 'active', renewsAt: new Date(Date.now() + 7 * 86400000).toISOString(), cancelAtPeriodEnd: false }; localStorage.setItem(key, JSON.stringify(next)); return next }
-export function cancelLifecycle() { const current = readSubscriptionLifecycle(); const next = { ...current, state: 'cancelled' as const, cancelAtPeriodEnd: true }; localStorage.setItem(key, JSON.stringify(next)); return next }
-export function resumeLifecycle() { const current = readSubscriptionLifecycle(); const next = { ...current, state: current.plan === 'free' ? 'inactive' as const : 'active' as const, cancelAtPeriodEnd: false }; localStorage.setItem(key, JSON.stringify(next)); return next }
+export function changePreview(action: MembershipPlan | 'resume', lang: Lang, now = Date.now()) {
+  const current = readMembership(now)
+  if (current.status === 'expired') return current
+  if (action === 'resume' && current.status !== 'paused') return current
+  const target = action === 'resume' ? current.plan : action
+  const next = target === 'free' ? pauseMembershipPreview(now) : startMembershipPreview(target, now)
+  if (current.status !== next.status || current.plan !== next.plan) {
+    trackProductEvent('membership_preview_changed', { from: current.status, to: next.status, plan: next.plan, language: lang })
+  }
+  return next
+}

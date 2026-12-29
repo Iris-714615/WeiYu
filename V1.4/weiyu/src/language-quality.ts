@@ -10,7 +10,7 @@ export function evaluateJapanese(text: string): LanguageQuality {
   if (!/あなた|君|ちゃん|です|ます|だよ|よね/.test(text)) checks.push('pronoun-safe')
   if (/^つまり、|^要するに、|お気持ちお察しします|お気持ちはよく分かります/.test(text)) flags.push('template-or-explanation')
   if (text.length > 80) flags.push('too-long')
-  if (!/[ぁ-ゖァ-ヺ]/.test(text)) flags.push('non-japanese')
+  if (!/[ぁ-ゖァ-ヺ]/.test(text) || /那种|这样|那个|这个|因为|真的很|[가-힣]/.test(text)) flags.push('non-japanese')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }
 }
 
@@ -21,7 +21,7 @@ export function evaluateKorean(text: string): LanguageQuality {
   if (/(요|어요|아요|죠|네요|돼요|할게요)[.!?。！？]?$/u.test(text.trim())) checks.push('haeyo-ending')
   if (/당신|그 감정|공감합니다|인용/.test(text)) flags.push('translationese')
   if (text.length > 70) flags.push('too-long')
-  if (!/[가-힣]/.test(text)) flags.push('non-korean')
+  if (!/[가-힣]/.test(text) || /[ぁ-ゖァ-ヺ]|那种|这样|那个|这个/.test(text)) flags.push('non-korean')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }
 }
 

@@ -9,12 +9,17 @@ import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, recordVoiceSucces
 
 const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字に変換中…', ko: '음성 변환 중…' }
 let silence = () => {}
-export function Voice({ id, lang, uiLang = lang, text, preview = false, mood = voiceMood(text) }: { id: Person; lang: Lang; uiLang?: Lang; text: string; preview?: boolean; mood?: VoiceMood }) {
+type VoiceProps = { id: Person; lang: Lang; uiLang?: Lang; text: string; preview?: boolean; mood?: VoiceMood }
+export function Voice(props: VoiceProps) {
+  const { id, lang, text, mood } = props
+  return <VoicePlayer key={JSON.stringify([id, lang, text, mood])} {...props} />
+}
+function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = voiceMood(text) }: VoiceProps) {
   const t = copy[uiLang]
   const { label: providerLabel, error: cloudError, checking, online, refresh } = useVoiceProvider(uiLang)
   const [state, set] = useState<'off' | 'preparing' | 'on' | 'error'>('off')
   const cancel = useRef(() => {})
-  useEffect(() => () => cancel.current(), [id, lang, text, mood])
+  useEffect(() => () => cancel.current(), [])
   const audition = { en: 'Preview voice', zh: '试听', ja: '声を聴く', ko: '목소리 듣기' }[lang]
   const label = state === 'preparing' ? t.reading : state === 'on' ? t.stop : preview ? audition : t.listen
   async function play() {
@@ -105,7 +110,7 @@ export function Dictate({ lang, append }: { lang: Lang; append: (s: string) => v
   useEffect(
     () => () => {
       session.current?.abort()
-      recorder.current?.stream.getTracks().forEach((track) => track.stop())
+      recorder.current?.stream.getTracks().forEach((track) => { track.stop() })
     },
     [],
   )
@@ -122,10 +127,11 @@ export function Dictate({ lang, append }: { lang: Lang; append: (s: string) => v
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       if (controller.signal.aborted) {
-        stream.getTracks().forEach((track) => track.stop())
+        stream.getTracks().forEach((track) => { track.stop() })
         return
       }
-      const current = (recorder.current = new MediaRecorder(stream))
+      const current = new MediaRecorder(stream)
+      recorder.current = current
       const chunks: Blob[] = []
       current.ondataavailable = (e) => chunks.push(e.data)
       const timeout = setTimeout(() => {
@@ -133,7 +139,7 @@ export function Dictate({ lang, append }: { lang: Lang; append: (s: string) => v
       }, 30000)
       current.onstop = async () => {
         clearTimeout(timeout)
-        current.stream.getTracks().forEach((track) => track.stop())
+        current.stream.getTracks().forEach((track) => { track.stop() })
         if (controller.signal.aborted) return
         set('decoding')
         try {
@@ -155,7 +161,7 @@ export function Dictate({ lang, append }: { lang: Lang; append: (s: string) => v
       current.start()
       set('on')
     } catch {
-      stream?.getTracks().forEach((track) => track.stop())
+      stream?.getTracks().forEach((track) => { track.stop() })
       if (!controller.signal.aborted) set('error')
     }
   }

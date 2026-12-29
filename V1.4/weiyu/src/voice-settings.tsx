@@ -22,7 +22,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController()
     setChecking(true)
-    fetch('/api/voice/capabilities', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
+    fetch('/api/voice/capabilities', { cache: revision ? 'reload' : 'default', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
       .then(async (r) => {
         if (!r.ok) throw Error('voice service')
         const data = await r.json()

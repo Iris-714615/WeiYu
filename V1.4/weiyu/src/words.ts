@@ -387,7 +387,10 @@ export async function reply(
   const turns = recent.slice()
   const messages: LineWithSystem[] = [{ role: 'system', content: system }, ...turns]
   const draft = polishReply((await complete(messages, signal, avoid ? 0.75 : 0.52)).replace(/\s*\n+\s*/g, ' '), lang)
-  if (letter) return draft
+  if (letter) {
+    if (evaluateLanguage(lang, draft).flags.some(flag => flag.startsWith('non-'))) return ''
+    return draft
+  }
   const source = recent.filter((l) => l.role === 'user').map((l) => l.content)
   async function acceptable(candidate: string) {
     const flags = evaluateLanguage(lang, candidate).flags
@@ -395,7 +398,7 @@ export async function reply(
     if (!wording && !voice && rhythm.initiative === 'listen' && /[?？]/.test(candidate)) return false
     if (!wording && !voice && rhythm.pace === 'quiet' && candidate.length > (lang === 'en' ? 120 : 55)) return false
     if (isRepetitive(recent, candidate)) return false
-    if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|溜め|抱えて|我慢|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
+    if (mixed && (!/泣|涙|눈물|울었|울어/.test(candidate) || /証|からだ|緊張|初通り|耐えて|証拠|初回|溜め|抱えて|我慢|嬉し泣き|くらい嬉し|当然|泣く前|僕なら|たぶん|それだけ|よくある|結構ある|긴장|그만큼|그 만큼|오래|참았|나 봐|거예요|것 같|버텨|버틴|풀려|때문|증거/.test(candidate))) return false
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
     if (completedDetail && !candidate.includes(completedDetail.object)) return false
     if (completedWork && /[?？]|出荷|いい色|焼き上がりが楽しみ|どんな色|출고|색이 예쁘|궁금|기대돼|会是什么样|looking forward to (?:seeing|finding out)/i.test(candidate)) return false

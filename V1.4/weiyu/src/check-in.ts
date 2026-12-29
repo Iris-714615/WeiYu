@@ -3,7 +3,7 @@ import { ids, type Person } from './cast'
 
 export type CheckIn = { text: string; due: number }
 
-export function promiseKey(lang: Lang, id: Person) {
+export function promiseKey(_lang: Lang, id: Person) {
   const canonical = 'weiyu.promise.' + id
   if (typeof window === 'undefined') return canonical
   if (!localStorage.getItem(canonical)) {
@@ -11,7 +11,7 @@ export function promiseKey(lang: Lang, id: Person) {
     const legacy = legacyKeys.map((key) => ({ key, note: readCheckIn(key) })).filter((item): item is { key: string; note: CheckIn } => !!item.note).sort((a, b) => b.note.due - a.note.due)[0]
     if (legacy) {
       localStorage.setItem(canonical, JSON.stringify(legacy.note))
-      legacyKeys.forEach((key) => localStorage.removeItem(key))
+      legacyKeys.forEach((key) => { localStorage.removeItem(key) })
     }
   }
   return canonical

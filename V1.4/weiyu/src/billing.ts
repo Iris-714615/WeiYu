@@ -1,9 +1,27 @@
 import type { MembershipPlan } from './membership'
 import type { Lang } from './words'
 
-export type CheckoutIntent = { id: string; plan: Exclude<MembershipPlan, 'free'>; lang: Lang; createdAt: string; status: 'ready' | 'submitted' | 'cancelled' }
+// A saved preference never grants benefits or represents a transaction.
+type CheckoutIntent = { id: string; plan: Exclude<MembershipPlan, 'free'>; lang: Lang; createdAt: string; status: 'ready' }
 const key = 'weiyu.checkout-intent.v1'
-export function readCheckoutIntent(): CheckoutIntent | null { if (typeof window === 'undefined') return null; try { const value = JSON.parse(localStorage.getItem(key) ?? 'null'); return value && typeof value.id === 'string' ? value as CheckoutIntent : null } catch { return null } }
-export function createCheckoutIntent(plan: Exclude<MembershipPlan, 'free'>, lang: Lang) { const intent: CheckoutIntent = { id: crypto.randomUUID(), plan, lang, createdAt: new Date().toISOString(), status: 'ready' }; localStorage.setItem(key, JSON.stringify(intent)); return intent }
-export function updateCheckoutIntent(status: CheckoutIntent['status']) { const current = readCheckoutIntent(); if (!current) return null; const next = { ...current, status }; localStorage.setItem(key, JSON.stringify(next)); return next }
-export function checkoutLabel(lang: Lang) { return { ja: '決済準備', ko: '결제 준비', en: 'Checkout ready', zh: '支付准备' }[lang] }
+export function readCheckoutIntent(): CheckoutIntent | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return value?.status === 'ready' && typeof value.id === 'string' && ['plus','premium'].includes(value.plan)
+      && ['ja','ko','zh','en'].includes(value.lang) && Number.isFinite(Date.parse(value.createdAt)) ? value : null
+  } catch { return null }
+}
+
+export function createCheckoutIntent(plan: MembershipPlan, lang: Lang) {
+  if (plan !== 'plus' && plan !== 'premium') return null
+  const existing = readCheckoutIntent()
+  if (existing?.plan === plan) return existing
+  const intent: CheckoutIntent = { id: crypto.randomUUID(), plan, lang, createdAt: new Date().toISOString(), status: 'ready' }
+  localStorage.setItem(key, JSON.stringify(intent))
+  return intent
+}
+
+export function forgetCheckoutIntent() {
+  localStorage.removeItem(key)
+  localStorage.removeItem('weiyu.plan.intent')
+}

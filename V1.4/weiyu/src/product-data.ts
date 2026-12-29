@@ -31,7 +31,7 @@ export function readOnboardingProfile(): OnboardingProfile | null {
   if (typeof window === 'undefined') return null
   try {
     const value = JSON.parse(window.localStorage.getItem(profileKey) ?? 'null')
-    if (!value || value.completed !== true || value.adultConfirmed !== true) return null
+    if (value?.completed !== true || value.adultConfirmed !== true) return null
     return value as OnboardingProfile
   } catch {
     return null
@@ -116,7 +116,7 @@ export function exportProductData() {
   const data: Record<string, unknown> = {}
   for (let index = 0; index < window.localStorage.length; index += 1) {
     const key = window.localStorage.key(index)
-    if (!key || !key.startsWith('weiyu.')) continue
+    if (!key?.startsWith('weiyu.')) continue
     const raw = window.localStorage.getItem(key)
     try { data[key] = raw ? JSON.parse(raw) : null } catch { data[key] = raw }
   }
@@ -130,5 +130,5 @@ export function clearProductData() {
     const key = window.localStorage.key(index)
     if (key?.startsWith('weiyu.')) keys.push(key)
   }
-  keys.forEach((key) => window.localStorage.removeItem(key))
+  keys.forEach((key) => { window.localStorage.removeItem(key) })
 }
