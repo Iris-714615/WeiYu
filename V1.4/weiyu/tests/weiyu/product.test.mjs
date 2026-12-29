@@ -9,7 +9,7 @@ import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
-import { dailyStreak, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
+import { dailyMoodLabel, dailyMoodId, dailyStreak, normalizedDailyMood, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
 
 const data = new Map()
 const storage = {
@@ -465,13 +465,25 @@ test('heart-flutter detection gives four distinct adult responses in every local
 
 test('daily check-in replaces one companion day across interface languages', () => {
   data.clear()
-  saveDailyCheckin({ date: '2026-12-30', lang: 'ja', person: 'nagi', mood: '静かにいたい' })
-  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'nagi', mood: '조용히 있고 싶어요' })
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ja', person: 'nagi', mood: dailyMoodLabel('ja', 'soft'), moodId: 'soft' })
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'nagi', mood: dailyMoodLabel('ko', 'soft'), moodId: 'soft' })
   const entries = readDailyCheckins()
   assert.equal(entries.length, 1)
   assert.equal(entries[0].lang, 'ko')
   assert.equal(dailyStreak(entries, new Date('2026-12-30T20:00:00+09:00')), 1)
-  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'ren', mood: '생각을 정리하고 싶어요' })
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'ren', mood: dailyMoodLabel('ko', 'tired'), moodId: 'tired' })
   assert.equal(readDailyCheckins().length, 2)
+  data.clear()
+})
+
+test('daily mood ids survive language changes and localize on recall', () => {
+  data.clear()
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ja', person: 'seo', mood: dailyMoodLabel('ja', 'good'), moodId: 'good' })
+  const saved = readDailyCheckins()[0]
+  assert.equal(normalizedDailyMood(saved), 'good')
+  assert.equal(dailyMoodId('ja', saved.mood), 'good')
+  assert.equal(dailyMoodLabel('ko', normalizedDailyMood(saved)), '좋은 일이 있었어요')
+  saveDailyCheckin({ date: '2026-12-31', lang: 'ja', person: 'seo', mood: '少し疲れた' })
+  assert.equal(normalizedDailyMood(readDailyCheckins()[1]), 'tired')
   data.clear()
 })

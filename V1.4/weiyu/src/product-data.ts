@@ -20,11 +20,37 @@ const profileKey = 'weiyu.profile.v1'
 const eventKey = 'weiyu.product-events.v1'
 const dailyKey = 'weiyu.daily-history.v1'
 
+export type DailyMoodId = 'tired' | 'soft' | 'good'
+
 export type DailyCheckin = {
   date: string
   lang: Lang
   person: Person
   mood: string
+  moodId?: DailyMoodId
+}
+
+const dailyMoodLabels: Record<Lang, Record<DailyMoodId, string>> = {
+  ja: { tired: '少し疲れた', soft: '安心したい', good: 'うれしいことがあった' },
+  ko: { tired: '조금 지쳤어요', soft: '안심하고 싶어요', good: '좋은 일이 있었어요' },
+  zh: { tired: '有点累', soft: '想被安稳地接住', good: '发生了一件小好事' },
+  en: { tired: 'A little tired', soft: 'I need softness', good: 'Something good happened' },
+}
+
+export function dailyMoodLabel(lang: Lang, moodId: DailyMoodId) {
+  return dailyMoodLabels[lang][moodId]
+}
+
+export function dailyMoodId(lang: Lang, mood: string): DailyMoodId | null {
+  const normalized = mood.trim()
+  for (const id of ['tired', 'soft', 'good'] as DailyMoodId[]) {
+    if (dailyMoodLabels[lang][id] === normalized) return id
+  }
+  return null
+}
+
+export function normalizedDailyMood(entry: DailyCheckin): DailyMoodId | null {
+  return entry.moodId ?? dailyMoodId(entry.lang, entry.mood)
 }
 
 export function readOnboardingProfile(): OnboardingProfile | null {
@@ -91,7 +117,7 @@ export function readDailyCheckins(): DailyCheckin[] {
     const value = JSON.parse(window.localStorage.getItem(dailyKey) ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((entry): entry is DailyCheckin =>
-      entry && typeof entry.date === 'string' && supportedLanguages.includes(entry.lang) && ids.includes(entry.person) && typeof entry.mood === 'string',
+      entry && typeof entry.date === 'string' && supportedLanguages.includes(entry.lang) && ids.includes(entry.person) && typeof entry.mood === 'string' && (entry.moodId === undefined || entry.moodId === 'tired' || entry.moodId === 'soft' || entry.moodId === 'good'),
     )
   } catch {
     return []

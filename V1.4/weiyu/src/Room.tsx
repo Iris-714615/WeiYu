@@ -50,7 +50,7 @@ import { Home, homeText, type HomeAction } from './Home'
 import { checkInReply, checkInText, clearCheckIn, makeCheckIn, promiseKey, readCheckIn, type CheckIn } from './check-in'
 import { Trial } from './Trial'
 import { loadConversation, saveConversation, clearConversation, readConversationAutoSave, setConversationAutoSave, conversationText, scenarios, type Conversation } from './continuation'
-import { readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
+import { dailyMoodLabel, normalizedDailyMood, readLatestDailyCheckinForPerson, trackProductEvent } from './product-data'
 import { cue, greeting, boundary, boundaryReply } from './dialogue'
 import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
 import { resolveEntitlements } from './entitlements'
@@ -355,7 +355,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     checkInTopic: note?.text,
   }
   const dailyCheckin = readLatestDailyCheckinForPerson(id)
-  const dailyMood = dailyCheckin && dailyCheckin.lang === lang && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? dailyCheckin.mood : ''
+  const dailyMoodId = dailyCheckin && (Date.now() - new Date(dailyCheckin.date + 'T00:00:00').getTime()) <= 36 * 60 * 60 * 1000 ? normalizedDailyMood(dailyCheckin) : null
+  const dailyMood = dailyMoodId ? dailyMoodLabel(lang, dailyMoodId) : ''
   const dailyGreeting = dailyMood
     ? {
         en: `I kept your “${dailyMood}” close. We can take tonight at that pace.`,

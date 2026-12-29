@@ -6,7 +6,7 @@ import { ids, color, persona, type Person } from './cast'
 import { Voice } from './voice'
 import { letterLanguage, migrateVoiceLetters } from './voice-letters'
 import { VoiceProvider } from './voice-settings'
-import { bondPhaseText, cleanMemoryText, closeness, memoryKey, milestoneLabel, milestoneNextText, milestoneProgress, normalizeBond, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
+import { bondPhaseText, cleanMemoryText, closeness, markMilestone, memoryKey, milestoneLabel, milestoneNextText, milestoneProgress, normalizeBond, migrateRelationship, preferenceKey, preferences, readBond, relationshipKey, trackingEnabled } from './bond'
 import type { Entry } from './album'
 import type { Lang } from './words'
 import { accountLabel, ensureLocalAccount, readAccount, readDeviceId } from './account'
@@ -15,7 +15,7 @@ import { buildRelationshipTimeline } from './relationship-events'
 import { detectMemoryConflicts, layerLabel, layerMemories } from './memory-layers'
 import { availableMemories, inferMemoryLanguage } from './memory-recall'
 import { preferencePrompt, readConversationPreferences, saveConversationPreferences, type ConversationPreferences } from './conversation-preferences'
-import { clearProductData, dailyStreak, productEventCount, readDailyCheckins, readOnboardingProfile, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed } from './product-data'
+import { clearProductData, dailyMoodLabel, dailyMoodId, dailyStreak, productEventCount, readDailyCheckins, readOnboardingProfile, saveDailyCheckin, saveOnboardingProfile, trackProductEvent, type CompanionNeed, type DailyMoodId } from './product-data'
 
 export type ProductKind = 'landing' | 'discover' | 'relationship' | 'memories' | 'daily' | 'account' | 'character' | 'onboarding' | 'settings'
 
@@ -313,11 +313,13 @@ function DailyPage({ lang }: { lang: Lang }) {
   const activePerson = (typeof window !== 'undefined' ? window.localStorage.getItem('weiyu.person') : null) as Person | null || profile?.person || 'nagi'
   const activeProfile = persona(lang, activePerson)
   const [history, setHistory] = useState(() => readDailyCheckins())
-  const [selectedMood, setSelectedMood] = useState<string | null>(null)
+  const [selectedMood, setSelectedMood] = useState<DailyMoodId | null>(null)
   const [done, setDone] = useState(false)
-  const moods = lang === 'ja' ? ['少し疲れた', '安心したい', 'うれしいことがあった'] : lang === 'ko' ? ['조금 지쳤어요', '안심하고 싶어요', '좋은 일이 있었어요'] : lang === 'en' ? ['A little tired', 'I need softness', 'Something good happened'] : ['有点累', '想被安稳地接住', '发生了一件小好事']
+  const moodIds: DailyMoodId[] = ['tired', 'soft', 'good']
+  const moods = moodIds.map((moodId) => ({ id: moodId, label: dailyMoodLabel(lang, moodId) }))
   const streak = dailyStreak(history.filter((entry) => entry.person === activePerson))
   const current = history.find((entry) => entry.date === today && entry.person === activePerson)
+  const currentMoodId = current ? (current.moodId ?? dailyMoodId(current.lang, current.mood)) : null
   const last = [...history].reverse().find((entry) => entry.person === activePerson)
   const lastMemory = availableMemories(readEntries(lang, activePerson))[0]
   const lastMemorySource = lastMemory?.lang && lastMemory.lang !== lang ? ` · ${originalLanguageLabel[lastMemory.lang]} · ${languageNames[lastMemory.lang]}` : ''
@@ -327,17 +329,20 @@ function DailyPage({ lang }: { lang: Lang }) {
     memory: lastMemory?.text ?? '',
   }
   useEffect(() => {
-    setSelectedMood(current?.mood ?? null)
+    setSelectedMood(currentMoodId)
     setDone(!!current)
-  }, [current])
-  function markDone(mood: string) {
-    const entry = { date: today, lang, person: activePerson, mood }
+  }, [currentMoodId, current])
+  function markDone(moodId: DailyMoodId) {
+    const mood = dailyMoodLabel(lang, moodId)
+    const entry = { date: today, lang, person: activePerson, mood, moodId }
     saveDailyCheckin(entry)
     localStorage.setItem(`weiyu.daily.${today}`, '1')
+    const bondKey = relationshipKey(activePerson)
+    if (trackingEnabled(bondKey)) markMilestone(bondKey, 'shared_ritual')
     setHistory(readDailyCheckins())
-    setSelectedMood(mood)
+    setSelectedMood(moodId)
     setDone(true)
-    if (!current || current.mood !== mood) trackProductEvent('daily_completed', { language: lang, mood, person: entry.person })
+    if (!current || (current.moodId ?? dailyMoodId(current.lang, current.mood)) !== moodId) trackProductEvent('daily_completed', { language: lang, mood: moodId, person: entry.person })
   }
   const labels = {
     streak: lang === 'ja' ? '連続した日数' : lang === 'ko' ? '연속으로 돌아온 날' : lang === 'en' ? 'day streak' : '连续陪伴',
@@ -345,7 +350,7 @@ function DailyPage({ lang }: { lang: Lang }) {
     tomorrow: lang === 'ja' ? '明日、ここから続きを話せます。' : lang === 'ko' ? '내일 여기서 이어서 이야기할 수 있어요.' : lang === 'en' ? 'Tomorrow, we can start from this feeling.' : '明天可以从这份心情继续说。',
     saved: lang === 'ja' ? '今日の気持ちを受け取りました。' : lang === 'ko' ? '오늘의 마음을 잘 받아 두었어요.' : lang === 'en' ? 'I’ll keep this feeling close for tomorrow.' : '我已经替你把今天的心情留好了。',
   }
-  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div>{lastMemory && <div className="daily-return"><p className="product-eyebrow">{returnLabels.eyebrow}</p><p>{returnLabels.body}</p><blockquote>“{returnLabels.memory}”{lastMemorySource}</blockquote><a className="text-link" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<ArrowRight size={14} /></a></div>}<div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood} className={selectedMood === mood ? 'is-done' : ''} onClick={() => markDone(mood)}><span>0{index + 1}</span>{mood}{selectedMood === mood && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<MessageCircle size={17} /></a></div></section>
+  return <section className="product-section page-section"><div className="page-heading"><p className="product-eyebrow"><Moon size={15} /> {t.eyebrow}</p><h1>{t.title}</h1><p>{t.lead}</p></div><div className="daily-card"><div className="daily-card-icon"><Moon size={24} /></div><p className="product-eyebrow">{t.ritual}</p><h2>{t.ritualBody}</h2><small className="daily-companion">{lang === 'ja' ? `今夜は${activeProfile.name}と` : lang === 'ko' ? `오늘 밤은 ${activeProfile.name}와` : lang === 'en' ? `Tonight with ${activeProfile.name}` : `今晚和${activeProfile.name}`}</small><div className="daily-stats"><span><strong>{streak}</strong>{labels.streak}</span><span><strong>{last ? '•' : '—'}</strong>{labels.last}</span></div>{lastMemory && <div className="daily-return"><p className="product-eyebrow">{returnLabels.eyebrow}</p><p>{returnLabels.body}</p><blockquote>“{returnLabels.memory}”{lastMemorySource}</blockquote><a className="text-link" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<ArrowRight size={14} /></a></div>}<div className="mood-grid">{moods.map((mood, index) => <button type="button" key={mood.id} className={selectedMood === mood.id ? 'is-done' : ''} onClick={() => markDone(mood.id)}><span>0{index + 1}</span>{mood.label}{selectedMood === mood.id && <Check size={15} />}</button>)}</div><p className="daily-status">{done ? `${t.done} · ${labels.saved}` : t.mark}</p>{done && <p className="daily-tomorrow">{labels.tomorrow}</p>}<a className="button-primary" href={href(`/?view=chat&person=${activePerson}`, lang)}>{t.chat}<MessageCircle size={17} /></a></div></section>
 }
 const onboardingNeeds: Record<Lang, { id: CompanionNeed; label: string; description: string }[]> = {
   ja: [
