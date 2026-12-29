@@ -71,6 +71,7 @@ test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '오, 뭔가 기대됐나 봐요. 들으면 듣고 싶어요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '어떤 좋은 일인데, 들어보고 싶어요 해요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '여기 있으면 편하게 말해 해요.').flags.includes('awkward-korean'))
+  assert.ok(evaluateLanguage('ko', '그 마음 잘 이해가 돼요. 오늘은 조용히 쉬어요.').flags.includes('awkward-korean'))
   assert.deepEqual(evaluateLanguage('ko', '좋네요. 저도 그런 순간이 좋아요.').flags, [])
 })
 test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {
@@ -485,6 +486,32 @@ test('reply does not turn an ordinary purchase into a psychological diagnosis', 
   assert.match(result, /プリン|面接/)
 })
 
+test('reply rejects Korean purchase-based psychological inference and repairs it', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    calls.push(prompt)
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가장 최근 얘기에 대한 구체적인 반응')) {
+      return Response.json({ choices: [{ message: { content: '면접 걱정과 사 온 푸딩, 오늘 밤은 둘 다 그대로 둘게요.' } }] })
+    }
+    return Response.json({ choices: [{ message: { content: '푸딩을 샀다니, 그거 꽤 괜찮은 판단이에요.' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '내일 면접이 걱정되지만 돌아오는 길에 푸딩을 샀어요. 오늘은 조용히 있고 싶어요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'seo',
+  )
+  assert.match(result, /면접|푸딩/)
+  assert.doesNotMatch(result, /괜찮다는 뜻|그 정도 여유|챙길 수 있다는 건|괜찮은 판단/)
+  assert.ok(calls.length >= 2)
+})
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(
