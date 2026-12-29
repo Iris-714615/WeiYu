@@ -337,7 +337,7 @@ function DailyPage({ lang }: { lang: Lang }) {
     setHistory(readDailyCheckins())
     setSelectedMood(mood)
     setDone(true)
-    trackProductEvent('daily_completed', { language: lang, mood, person: entry.person })
+    if (!current || current.mood !== mood) trackProductEvent('daily_completed', { language: lang, mood, person: entry.person })
   }
   const labels = {
     streak: lang === 'ja' ? '連続した日数' : lang === 'ko' ? '연속으로 돌아온 날' : lang === 'en' ? 'day streak' : '连续陪伴',

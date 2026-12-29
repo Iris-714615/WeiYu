@@ -2,7 +2,7 @@ import { feeling } from './reactions'
 import type { Person } from './cast'
 import type { Lang } from './words'
 
-export type VoiceMood = 'everyday' | 'comfort' | 'joy' | 'night'
+export type VoiceMood = 'everyday' | 'comfort' | 'joy' | 'spark' | 'night'
 
 // Read the conversation locally. Only the resulting scene name goes to the voice service.
 const distress = /つら[いく]|辛い|悲し|涙|泣[いきけ]|눈물|苦し|不安|寂し|怖い|傷つ|死にたい|消えたい|혼자라|힘들|슬프|슬펐|울었|울고|외롭|불안|무서|속상|괴로|죽고 싶|难过|委屈|伤心|失落|崩溃|孤独|害怕|焦虑|痛苦|想哭|不想活|自杀|\b(?:sad|cried|crying|hurt|overwhelmed|worried|scared|lonely|anxious|devastated|heartbroken)\b/i
@@ -14,6 +14,7 @@ export function voiceMood(text: string, previousUser = ''): VoiceMood {
   if (mood === 'tired' || mood === 'disappointed' || mood === 'isolated' || distress.test(conversation) || distress.test(text)) return 'comfort'
   if (goodnight.test(text) || goodnight.test(previousUser)) return 'night'
   if (mood === 'joy' || feeling(text) === 'joy' || celebration.test(text)) return 'joy'
+  if (mood === 'crush' || feeling(text) === 'crush') return 'spark'
   return 'everyday'
 }
 

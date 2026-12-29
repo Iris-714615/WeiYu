@@ -15,6 +15,7 @@ export function voiceProfile(id: Person, lang: Lang, mood: VoiceMood): VoiceProf
   const base = { ...profiles[id][lang] }
   if (mood === 'comfort') return { ...base, speed: Math.max(.82, base.speed - .06), pauseMs: base.pauseMs + 80 }
   if (mood === 'joy') return { ...base, speed: Math.min(1.12, base.speed + .04), pauseMs: Math.max(80, base.pauseMs - 30) }
+  if (mood === 'spark') return { ...base, speed: Math.min(1.08, base.speed + (id === 'yul' ? .03 : .01)), pauseMs: Math.max(100, base.pauseMs - 12) }
   if (mood === 'night') return { ...base, speed: Math.max(.82, base.speed - .08), pauseMs: base.pauseMs + 100 }
   return base
 }

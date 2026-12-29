@@ -3,6 +3,7 @@ import test from 'node:test'
 import { cleanMemoryText, closeness, conversationFacts, meet, recall, remembered, trackingEnabled, suggestsMemory } from '../../src/bond.ts'
 import { fallback, feeling, finishedWork, personalReaction } from '../../src/reactions.ts'
 import { voiceMood, cloudVoiceText, playbackTrim } from '../../src/voice-delivery.ts'
+import { voiceProfile } from '../../src/voice-profiles.ts'
 import { auditionText, auditionMoods } from '../../src/voice-audition.ts'
 
 const store = new Map()
@@ -127,6 +128,9 @@ test('English speech selects comfort and celebration from the current message', 
   assert.equal(voiceMood('Take your time.', 'I’m really overwhelmed.'), 'comfort')
   assert.equal(voiceMood('That’s brilliant!', 'I passed my exam!'), 'joy')
   assert.equal(voiceMood('Sleep well.'), 'night')
+  assert.equal(voiceMood('You make me nervous in a good way.', 'I think I have a crush.'), 'spark')
+  assert.equal(voiceProfile('seo', 'ja', 'spark').pauseMs < voiceProfile('seo', 'ja', 'everyday').pauseMs, true)
+  assert.equal(voiceProfile('nagi', 'ja', 'spark').speed > voiceProfile('nagi', 'ja', 'comfort').speed, true)
 })
 
 import { checkInReply, clearCheckIn, makeCheckIn, promiseKey, readCheckIn } from '../../src/check-in.ts'

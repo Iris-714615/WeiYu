@@ -290,9 +290,10 @@ export async function reply(
   let anchor = ''
   let anchorNoun = ''
   const focus = {
-    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', isolated: 'Notice the feeling of being the only one behind without turning it into a verdict about their worth.', unseen: 'Name the wish to be noticed without making it needy or dramatic.', joy: 'Share the specific small joy they just told you about.', listen: '' },
+    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', crush: 'Treat the attraction as a live feeling, not a problem to solve. Notice one detail without forcing a confession.', isolated: 'Notice the feeling of being the only one behind without turning it into a verdict about their worth.', unseen: 'Name the wish to be noticed without making it needy or dramatic.', joy: 'Share the specific small joy they just told you about.', listen: '' },
     ja: {
       tired: '疲れを軽く扱わない。疲れた理由を決めつけず、相手が話したことだけを受け止める。',
+      crush: '気になる相手への気持ちを急いで告白や結論にしない。話し方の変化や一つの細部だけを拾う。',
       disappointed: '予定を取りやめた相手への落胆に寄り添う。',
       isolated: '自分だけ遅れているような孤独を、能力や価値の判定にしない。',
       unseen: '気づいてほしかったという願いを、わがままや大げさな話にしない。',
@@ -301,6 +302,7 @@ export async function reply(
     },
     ko: {
       tired: '피곤한 이유를 짐작하지 말고 상대가 직접 말한 사정을 받아줘요. 보상이나 농담으로 포장하지 않아요.',
+      crush: '마음이 가는 사람에 대한 감정을 고백이나 결론으로 몰아가지 않아요. 말투가 달라진 작은 순간 하나만 알아봐요.',
       disappointed: '약속이 깨져서 아쉬운 마음을 알아줘요.',
       isolated: '나만 뒤처진 것 같은 외로움을 알아보되, 사람의 가치에 대한 판정으로 만들지 않아요.',
       unseen: '알아줬으면 했다는 마음을 과한 요구나 드라마로 만들지 않아요.',
@@ -309,6 +311,7 @@ export async function reply(
     },
     zh: {
       tired: '接住她说的疲惫与真实细节，不擅自推断原因，收起玩笑。',
+      crush: '把心动当成正在发生的感觉，不急着逼出告白或结论。只抓住她语气里一个细节。',
       disappointed: '在意她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
       isolated: '接住她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
       unseen: '接住她想被注意到的愿望，不把它说成依赖或矫情。',
@@ -390,6 +393,12 @@ export async function reply(
       seo: /一首|返场|爵士|节拍|曲子|明亮/,
     },
   }[lang][id]
+  const crushTexture = {
+    en: { nagi: /spark|soft|quiet|name|feeling/i, ren: /conclusion|detail|care|rush/i, yul: /happy|bright|exciting|smile/i, seo: /wit|light|sincere|chemistry/i },
+    ja: { nagi: /気になる|心|静か|急|甘い/, ren: /結論|細部|急が|気持ち/, yul: /嬉し|明る|心が|やった/, seo: /軽|本音|心|余韻/ },
+    ko: { nagi: /설레|조용|마음|서두르/, ren: /결론|작은|재촉|감정/, yul: /기쁘|밝|설레|웃/, seo: /농담|진심|여운|마음/ },
+    zh: { nagi: /心动|安静|暧昧|急/, ren: /结论|细节|逼|心意/, yul: /开心|明亮|心动|笑/, seo: /轻轻|认真|暧昧|余韵/ },
+  }[lang][id]
   const system = [
     prompt,
     {
@@ -399,6 +408,12 @@ export async function reply(
       zh: '两个人在异地发消息。不要假装亲历对方的事情。',
     }[lang],
     focus,
+    mood === 'crush' ? {
+      en: 'There is a spark in what they shared. Stay adult and subtle. Do not make a promise, claim mutual feelings, or push a confession.',
+      ja: '心が動いた話。大人っぽく、含みを残す。両想いだと決めつけず、告白を急かさない。',
+      ko: '설레는 이야기예요. 어른스럽고 은근하게 답해요. 서로의 마음을 단정하거나 고백을 재촉하지 않아요.',
+      zh: '这是心动话题。保持成年人的克制和暧昧，不替她确认对方心意，也不催告白。',
+    }[lang] : '',
     roleTexture,
     languageQualityHint(lang, id),
     relationshipGuidance,
@@ -426,10 +441,10 @@ export async function reply(
     }[lang] : '',
     fresh,
     {
-      ja: { nagi: '一呼吸おいて、相手の言葉にある具体的な細部を拾う。例えば努力や時間。比喩で別の出来事に置き換えない。優しい相づちだけで終わらない。', ren: '何が理不尽だったか、何をやり遂げたかを具体的に言う。短く、落ち着いて。', yul: '小さな発見や嬉しさに一緒に乗る。落ち込んでいる時は明るさを押しつけない。', seo: '穏やかな機転と余裕。つらい話では冗談も比喩も避ける。' },
-      ko: { nagi: '상대의 말에 담긴 작은 여운을 짚고 편안한 존댓말로 이어가요. 맞장구만 치지 않아요.', ren: '무엇이 부당했는지, 무엇을 해냈는지 구체적으로 짚어요. 담백하고 짧게 말해요.', yul: '작은 발견과 기쁨을 자연스럽게 함께 즐겨요. 힘든 마음에 억지로 밝음을 강요하지 않아요.', seo: '가볍고 여유 있는 재치를 쓰되, 힘든 이야기에 농담이나 비유를 얹지 않아요.' },
-      en: { nagi: 'Notice a feeling beneath one concrete detail. Leave a little silence.', ren: 'Name the effort or unfairness with one crisp observation and stop.', yul: 'Be openly expressive, with specific encouragement. Slow down when it hurts and never make their choices sound like their fault.', seo: 'Use a dry aside only about the situation when appropriate. Be direct and gently sincere when it hurts. Never accuse them of letting someone down.' },
-      zh: { nagi: '拾起她话里的余味，温柔但不要只有附和。', ren: '具体指出她做到的事或处境中的不合理之处，简洁克制。', yul: '认真分享小发现与小成就，低落时收起强行活跃气氛。', seo: '轻松有分寸的机智，遇到痛苦话题就放下调侃和比喻。' },
+      ja: { nagi: '一呼吸おいて、相手の言葉にある具体的な細部を拾う。例えば努力や時間。比喩で別の出来事に置き換えない。優しい相づちだけで終わらない。心が動いた話では、静かな含みを一つ残す。', ren: '何が理不尽だったか、何をやり遂げたかを具体的に言う。短く、落ち着いて。心が動いた話でも、断定や告白を急がせない。', yul: '小さな発見や嬉しさに一緒に乗る。落ち込んでいる時は明るさを押しつけない。心が動いた話では、嬉しさを少しだけ大きくする。', seo: '穏やかな機転と余裕。つらい話では冗談も比喩も避ける。心が動いた話では、軽い一言のあとに本音を置く。' },
+      ko: { nagi: '상대의 말에 담긴 작은 여운을 짚고 편안한 존댓말로 이어가요. 맞장구만 치지 않아요. 설레는 이야기에는 조용한 여운을 하나 남겨요.', ren: '무엇이 부당했는지, 무엇을 해냈는지 구체적으로 짚어요. 담백하고 짧게 말해요. 마음이 가는 이야기에서도 결론을 재촉하지 않아요.', yul: '작은 발견과 기쁨을 자연스럽게 함께 즐겨요. 힘든 마음에 억지로 밝음을 강요하지 않아요. 설레는 이야기에는 기쁨을 조금 더 크게 나눠요.', seo: '가볍고 여유 있는 재치를 쓰되, 힘든 이야기에 농담이나 비유를 얹지 않아요. 설레는 이야기에는 짧은 농담 뒤에 진심을 둬요.' },
+      en: { nagi: 'Notice a feeling beneath one concrete detail. Leave a little silence. When there is a spark, keep one quiet aftertaste.', ren: 'Name the effort or unfairness with one crisp observation and stop. Do not push a tender feeling toward a conclusion.', yul: 'Be openly expressive, with specific encouragement. Slow down when the user hurts and let a happy spark get a little brighter.', seo: 'Use a dry aside only about the situation when appropriate. Drop banter when the user hurts, and put sincerity after one light turn when there is chemistry.' },
+      zh: { nagi: '拾起她话里的余味，温柔但不要只有附和。遇到心动，留一点安静的暧昧。', ren: '具体指出她做到的事或处境中的不合理之处，简洁克制。遇到心动，不逼她给结论。', yul: '认真分享小发现与小成就，低落时收起强行活跃气氛。遇到心动，把开心自然放大一点。', seo: '轻松有分寸的机智，遇到痛苦话题就放下调侃和比喻。遇到心动，轻轻逗一句再认真接住。' },
     }[lang][id],
     sketch
       ? {
@@ -599,6 +614,8 @@ export async function reply(
     }[lang][id]
     if (mood === 'unseen' && effective === 0 && !unseenTexture.test(candidate)) return false
     if (mood === 'isolated' && effective === 0 && !isolatedTexture.test(candidate)) return false
+    if (mood === 'crush' && effective === 0 && !crushTexture.test(candidate)) return false
+    if (mood === 'crush' && !prefs?.friend && /我也喜欢你|好きだよ|좋아해요|I love you|両想い|우리 마음|definitely likes you/i.test(candidate)) return false
     if (
       !candidate ||
       candidate.length > (lang === 'en' ? (voice || effective === 2 ? 260 : 210) : (voice || effective === 2 ? 125 : 68)) ||

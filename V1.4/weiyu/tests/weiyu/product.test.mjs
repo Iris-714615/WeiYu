@@ -9,6 +9,7 @@ import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
+import { dailyStreak, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
 
 const data = new Map()
 const storage = {
@@ -436,4 +437,32 @@ test('reply does not invent private voice or habit details', async t => {
     'nagi',
   )
   assert.doesNotMatch(result, /목소리|달라지잖아요/)
+})
+
+
+test('heart-flutter detection gives four distinct adult responses in every locale', () => {
+  for (const [lang, text] of [
+    ['ja', '最近、あの人のことが少し気になる。話すとドキドキする。'],
+    ['ko', '요즘 그 사람이 신경 쓰여요. 얘기하면 조금 설레요.'],
+    ['zh', '我好像有点心动了，和她说话会紧张。'],
+    ['en', 'I think I have a crush. I get butterflies when we talk.'],
+  ]) {
+    assert.equal(feeling(text), 'crush', lang)
+    const replies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback(lang, id, [{ role: 'user', content: text }], ''))
+    assert.equal(new Set(replies).size, 4, lang)
+    assert.ok(replies.every((reply) => reply && reply.length > 18), lang)
+  }
+})
+
+test('daily check-in replaces one companion day across interface languages', () => {
+  data.clear()
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ja', person: 'nagi', mood: '静かにいたい' })
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'nagi', mood: '조용히 있고 싶어요' })
+  const entries = readDailyCheckins()
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].lang, 'ko')
+  assert.equal(dailyStreak(entries, new Date('2026-12-30T20:00:00+09:00')), 1)
+  saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'ren', mood: '생각을 정리하고 싶어요' })
+  assert.equal(readDailyCheckins().length, 2)
+  data.clear()
 })

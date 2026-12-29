@@ -9,6 +9,7 @@ const reactions = {
     isolated: ['It is a lonely feeling when everyone seems to be moving and you are the only one standing still.', 'You were in that room too, even if your words did not come out. Falling behind is a feeling, not a verdict.', 'That “only me” feeling can make the whole walk home heavier than it was.', 'The rhythm around you got loud. It does not mean you have lost your own.'],
     unseen: ['Wanting someone to notice is not asking for too much. I see that you were holding this quietly.', 'You did not need a performance, just one person to notice the quiet. I am here now.', 'That wish to be seen can sit beside the silence for a while. You do not have to make it louder.', 'You were hoping the room would turn toward you for a second. I am turning toward you now.'],
     joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
+    crush: ['That little spark is showing. You do not have to name it too quickly.', 'You sound softer when you talk about them. I noticed.', 'A crush can be exciting and a little inconvenient at the same time.', 'Keep the feeling close for a moment. It does not need a verdict tonight.'],
     listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
   },
   ja: {
@@ -36,6 +37,12 @@ const reactions = {
       'それはよかった。今日の難所を一つ越えたんだな。',
       'やった！ その報告、花束にして飾りたいくらい。',
       'いい知らせだね。今夜の一曲、少し明るくしておくよ。',
+    ],
+    crush: [
+      'その人の話になると、声の温度が少し変わるね。急いで名前をつけなくていいよ。',
+      '気になる気持ちは、ちゃんと気になるまま置いておいてもいいと思う。',
+      'それ、少し心が跳ねる話だね。今夜はそのまま大事にしよっか。',
+      '好きかも、の手前にある時間って、いちばん静かに甘いよね。',
     ],
     listen: [
       'うん。もう少し、ここにいるよ。',
@@ -70,6 +77,12 @@ const reactions = {
       '와, 그 소식은 꽃다발로 만들어 주고 싶어요!',
       '좋은 소식이네요. 오늘 연주는 한 박자 밝게 가도 되겠어요.',
     ],
+    crush: [
+      '그 사람 얘기를 할 때 목소리의 온도가 조금 달라져요. 서둘러 이름 붙이지 않아도 돼요.',
+      '신경 쓰이는 마음은 그냥 신경 쓰이는 채로 잠깐 두어도 괜찮아요.',
+      '그거, 마음이 살짝 뛰는 이야기네요. 오늘은 그 감정을 그대로 아껴 둬요.',
+      '좋아하는 것 같다는 말 앞의 시간이 제일 조용하고 달콤할 때도 있어요.',
+    ],
     listen: [
       '네, 저 여기 있어요.',
       '듣고 있어요.',
@@ -103,6 +116,12 @@ const reactions = {
       '哇，我也跟着开心起来了！',
       '今天我也跟着沾了点光。',
     ],
+    crush: [
+      '你一说起那个人，语气就变软了一点。不用急着给它下结论。',
+      '在意一个人的心情，可以先让它保持在“在意”这里。',
+      '这听起来像是心里轻轻跳了一下。今晚先把它好好放着。',
+      '“好像喜欢上了”的前面，总有一段安静又甜的时间。',
+    ],
     listen: ['嗯，我在。', '听着呢。', '嗯，慢慢说呀。', '这会儿轮到我听了。'],
   },
 }
@@ -124,6 +143,10 @@ export function feeling(text: string) {
     /気づいてほし|見てほし|わかってほし|誰も.*(?:気づいて|わかって)|気づいてくれない|見てくれない|알아줬으면|알아봐 줬|봐 줬으면|나를 봐|아무도.*(?:알아주지|알아보지|봐주지)|마음.*알아주지|알아주지 않|被看见|有人注意|注意到我|想被看见|希望有人懂|没人.*(?:理解|看见|注意)|没有人.*(?:懂|看见|在意)|心里.*没人|\b(?:notice me|see me|want someone to notice|wish someone would see|no one (?:sees|notices|understands) me|nobody.*(?:see|saw|notice|understand))\b/i.test(text)
   )
     return 'unseen'
+  if (
+    /ドキドキ|気になる人|好きかも|惹かれ|설레|마음이 가|좋아하는 사람|썸|心动|暧昧|喜欢上|在意他|在意她|\b(?:crush|butterflies|falling for|into them|flirting|someone I like)\b/i.test(text)
+  )
+    return 'crush'
   if (
     /気に入っ|嬉し|うれし|やった|優勝|마음에 들|신난|기뻐|좋은 일이 있었|좋은 소식|해냈|开心|好事|好消息|太好了|\b(?:good news|something good happened|a good thing happened|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
     !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)

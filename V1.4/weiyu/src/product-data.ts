@@ -110,7 +110,9 @@ export function readLatestDailyCheckinForPerson(person: Person) {
 
 export function saveDailyCheckin(entry: DailyCheckin) {
   if (typeof window === 'undefined') return
-  const entries = readDailyCheckins().filter((item) => !(item.date === entry.date && item.lang === entry.lang && item.person === entry.person))
+  // A daily ritual belongs to the companion and calendar day, even if the user changes UI language.
+  // Replacing the existing row keeps streaks and the next-day prompt from double counting one return.
+  const entries = readDailyCheckins().filter((item) => !(item.date === entry.date && item.person === entry.person))
   window.localStorage.setItem(dailyKey, JSON.stringify([...entries, entry].slice(-120)))
 }
 
