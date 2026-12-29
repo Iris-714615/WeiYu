@@ -153,7 +153,7 @@ import type { Person } from './cast'
 
 function polishReply(text: string, lang: Lang) {
   if (lang === 'ja') {
-    const normalized = text.replace(/デビュジー|ドビュジー/g, 'ドビュッシー').replace(/惊/g, '驚').replace(/升進/g, '昇進')
+    const normalized = text.replace(/デビュジー|ドビュジー/g, 'ドビュッシー').replace(/惊/g, '驚').replace(/升進/g, '昇進').replace(/静にすれば/g, '静かにすれば').replace(/気力分かつやつ/g, '気力を分けてくれるやつ')
     return normalized.includes('ドビュッシー') ? normalized.replace(/「月光」/g, '「月の光」') : normalized
   }
   if (lang === 'en') return text.replace(/\*{1,2}([^*]+)\*{1,2}/g, '$1')
@@ -417,8 +417,22 @@ export async function reply(
       anchorNoun = noun
     }
   }
+  const mixedEveryday = !letter && !voice && effective !== 2 &&
+    /不安|心配|緊張|面接|걱정|불안|긴장|면접|焦虑|担心|紧张|面试|\b(?:anxious|nervous|worried|interview)\b/i.test(last) &&
+    /買|買え|プリン|作った|샀|구했|만들|구웠|买|买到|做了|烤|bought|picked up|made|baked/i.test(last)
+    ? (() => {
+        const item = anchorNoun || ({ ja: '小さなもの', ko: '작은 것', zh: '小东西', en: 'small thing' }[lang])
+        const lines = {
+          ja: { nagi: '面接の不安と、買ってきた' + item + '。今夜はどちらもそのままでいいよ。', ren: '面接の不安を抱えたままでも、' + item + 'は買えたんだな。今日はここで止めていい。', yul: '面接は不安でも、' + item + 'を選べたんだね。今夜はその小さな良さを残そう。', seo: '面接の不安に、' + item + 'を一つ添えた夜か。今日は静かなほうにしよう。' },
+          ko: { nagi: '면접 걱정과 사 온 ' + item + '이 오늘 같이 있네요. 오늘 밤은 둘 다 그대로 둘게요.', ren: '면접이 걱정돼도 ' + item + '은 챙겼네요. 오늘은 여기서 멈춰도 돼요.', yul: '면접은 불안하지만 ' + item + '을 골랐네요. 오늘은 그 작은 기쁨을 남겨 둘게요.', seo: '면접 걱정 옆에 ' + item + ' 하나를 놓은 밤이네요. 오늘은 조용히 갈게요.' },
+          zh: { nagi: '面试的焦虑和买回来的' + item + '，都是今晚真实的一层。先一起放在这里。', ren: '一边担心面试，一边还是买了' + item + '。今天到这里就够了。', yul: '面试让你不安，但你也给自己带回了' + item + '。今晚留住这点小小的好。', seo: '面试的焦虑旁边，给自己添了' + item + '。今晚走安静路线。' },
+          en: { nagi: 'The interview worry and the ' + item + ' you brought home can both stay here tonight.', ren: 'You were worried about the interview and still picked up ' + item + '. You can stop here for today.', yul: 'The interview feels scary, and you still chose ' + item + '. Let that count tonight.', seo: 'Interview nerves, plus ' + item + '. Let’s keep tonight quiet.' },
+        }[lang][id]
+        return { object: item, line: lines }
+      })()
+    : null
   const safe = fallback(lang, id, lines, avoid, relationship?.phase ?? phase, relationship?.arc?.kind ?? 'steady')
-  const sketch = mixedCompletion?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
+  const sketch = mixedCompletion?.line || mixedEveryday?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
   const nickname = prefs?.name.trim()
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
   const fresh = {
@@ -486,6 +500,12 @@ export async function reply(
       ko: '실제 메신저에서 보내는 한 통처럼 자연스럽게 써요. 장면 설명, 카메라나 조명 묘사, 내레이션처럼 들리는 문장은 쓰지 말고 상대에게 바로 답해요.',
       en: 'Write like one real text message. Do not narrate a scene or mention cameras, lighting, a narrator, or an imagined setting. Reply directly to the person.',
       zh: '写成真实聊天中的一条消息。不要写镜头、灯光、旁白、场景调度或小说式描写，直接对她说话。',
+    }[lang],
+    {
+      ja: '一つの行動から隠れた心理や理由を推測しない。買い物や食事をしたことを、不安の強さや余裕の証拠にしない。',
+      ko: '한 행동만 보고 숨은 심리나 이유를 추측하지 않아요. 무엇을 샀거나 먹었다는 사실을 불안의 정도나 여유의 증거로 만들지 않아요.',
+      en: 'Do not infer hidden motives from one ordinary action. Buying or eating something is not proof of how anxious, strong, or fine they are.',
+      zh: '不要从一个普通动作推断隐藏原因。买了或吃了东西，不代表她更焦虑、更坚强或已经没事。',
     }[lang],
     languageQualityHint(lang, id),
     relationshipGuidance,
@@ -578,7 +598,13 @@ export async function reply(
       zh: /镜头|灯光|旁白|场景调度|画面切换/,
       en: /camera|lighting|narrator|scene direction|cut to|the room goes dark/i,
     }[lang]
-    if (stageDirection.test(candidate)) return false
+    const unsupportedInference = {
+      ja: /ってことは|ということは|随分不安が強い方|余裕があるってこと|プリン.{0,12}(?:選べる|買えた).{0,8}くらい|不安のまま.{0,12}持ち込|不安なまま.{0,12}プリン|不安のまま.{0,12}プリン|結構なことだと思う/,
+      ko: /그러니까|그만큼.*것 같|인 거죠|여유가 있다는 뜻|푸딩.{0,12}(?:고를|살).{0,8}만큼|불안한 채로.{0,12}보냈/,
+      zh: /说明你|可见你|看来你一定|这证明|买了.{0,8}(?:说明|证明)|焦虑.{0,10}(?:带着|说明)/,
+      en: /that means you|which proves|you must be|proof that you|buying.{0,12}(?:means|proves)|anxious.{0,12}(?:all day|therefore)/i,
+    }[lang]
+    if (stageDirection.test(candidate) || unsupportedInference.test(candidate)) return false
     if ((lang === 'ja' || lang === 'ko') && candidate.length > 90) return false
     if (lang === 'zh' && candidate.length > 100) return false
     if (lang === 'en' && candidate.length > 180) return false
@@ -586,6 +612,7 @@ export async function reply(
     if (anchorNoun && !candidate.includes(anchorNoun)) return false
     if (moodMismatch(candidate)) return false
     if (completedDetail && !candidate.includes(completedDetail.object)) return false
+    if (mixedEveryday && (!candidate.includes(mixedEveryday.object) || !/(?:不安|心配|緊張|面接|걱정|불안|긴장|면접|焦虑|担心|紧张|面试|anxious|nervous|worried|interview)/i.test(candidate))) return false
     if (mixedCompletion && (
       !candidate.includes(mixedCompletion.object) ||
       !({ en: /coworker|silence|reaction|hollow|letdown|applause/i, ja: /同僚|ひと言|寂し|がっかり|無音/, ko: /동료|한마디|허전|서운|조용/, zh: /同事|回应|落空|失落|安静|掌声/ }[lang].test(candidate))

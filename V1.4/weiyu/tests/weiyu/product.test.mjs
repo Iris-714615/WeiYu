@@ -464,6 +464,27 @@ test('reply rejects third-person self references and repairs Japanese shape vari
   const ja = await reply([{ role: 'user', content: '升進が決まった。' }], 'ja', 0, '', new AbortController().signal, [], false, 'ren')
   assert.doesNotMatch(ja, /升進/)
 })
+
+
+test('model outage keeps both worry and a small comfort in the fallback', async t => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline') })
+  const result = await reply([{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。' }], 'ja', 0, '', new AbortController().signal, [], false, 'ren')
+  assert.match(result, /面接/)
+  assert.match(result, /小さなもの|プリン/)
+})
+
+test('reply does not turn an ordinary purchase into a psychological diagnosis', async t => {
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    if (request.messages[0].content.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    const count = request.messages[0].content.includes('短く返し') ? 'プリンを買ったんだね。面接のことは今夜そのままでいいよ。' : 'プリンまで買ったってことは、随分不安が強い方なんだな。'
+    return Response.json({ choices: [{ message: { content: count } }] })
+  })
+  const result = await reply([{ role: 'user', content: '明日の面接が不安だけど、帰りにプリンを買った。' }], 'ja', 2, '', new AbortController().signal, [], false, 'ren')
+  assert.doesNotMatch(result, /ってことは|随分不安が強い方/)
+  assert.match(result, /プリン|面接/)
+})
+
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(
