@@ -83,6 +83,7 @@ test('voice delivery uses private user context for the scene and prioritizes dis
   for (const bedtime of ['おやすみ。','잘 자요.','晚安。']) assert.equal(voiceMood(bedtime),'night')
   assert.equal(voiceMood('今夜も、ここにいるよ。'),'everyday')
   assert.equal(voiceMood('晚安。','我好难过，想哭。'),'comfort')
+  assert.equal(voiceMood('괜찮아질 거예요.', '나만 뒤처진 것 같았어.'), 'comfort')
 })
 
 

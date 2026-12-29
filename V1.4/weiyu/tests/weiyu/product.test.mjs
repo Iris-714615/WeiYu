@@ -6,7 +6,7 @@ import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
-import { personalReaction, feeling, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
+import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 
@@ -316,4 +316,35 @@ test('completed objects receive a grounded response instead of a generic listeni
   assert.equal(reply?.object, '陶艺杯')
   assert.match(reply?.line ?? '', /陶艺杯/)
   assert.notEqual(reply?.line, '嗯，我在。')
+})
+
+test('isolated and left-behind feelings receive a specific companion response', () => {
+  const cases = [
+    ['ja', '今日は会議で何も言えなくて、自分だけ遅れている気がした。'],
+    ['ko', '오늘 회의에서 아무 말도 못 해서 나만 뒤처진 것 같았어.'],
+    ['ko', '퇴근할 때까지 나만 제자리인 것 같아서 말없이 걸어왔어.'],
+    ['zh', '大家都在往前走，好像只有我落后了。'],
+    ['en', 'Everyone seems to be moving and I feel left behind.'],
+  ]
+  for (const [lang, text] of cases) {
+    assert.equal(feeling(text), 'isolated')
+    const replies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback(lang, id, [{ role: 'user', content: text }], ''))
+    assert.equal(new Set(replies).size, 4)
+    assert.ok(replies.every((reply) => reply && reply.length > 15))
+  }
+})
+
+test('model outage keeps a grounded companion reply available', async t => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline') })
+  const result = await reply(
+    [{ role: 'user', content: '오늘 회의에서 아무 말도 못 해서 나만 뒤처진 것 같았어.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'ren',
+  )
+  assert.match(result, /뒤처진|말이|다른/)
 })

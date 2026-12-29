@@ -11,7 +11,7 @@ const celebration = /おめでとう|すごいね|よくやった|축하|정말 
 export function voiceMood(text: string, previousUser = ''): VoiceMood {
   const conversation = previousUser || text
   const mood = feeling(conversation)
-  if (mood === 'tired' || mood === 'disappointed' || distress.test(conversation) || distress.test(text)) return 'comfort'
+  if (mood === 'tired' || mood === 'disappointed' || mood === 'isolated' || distress.test(conversation) || distress.test(text)) return 'comfort'
   if (goodnight.test(text) || goodnight.test(previousUser)) return 'night'
   if (mood === 'joy' || feeling(text) === 'joy' || celebration.test(text)) return 'joy'
   return 'everyday'

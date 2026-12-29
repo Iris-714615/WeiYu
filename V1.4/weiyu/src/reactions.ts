@@ -6,6 +6,7 @@ const reactions = {
   en: {
     tired: ['You kept the day moving while pretending it was fine. You can set that down here.', 'You held it together all day. You do not have to keep performing now.', 'You made it through the day while carrying that. I’m putting one small flower beside the effort.', 'You spent all day being the okay one. I saved your seat for the version of you that can stop.'],
     disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
+    isolated: ['It is a lonely feeling when everyone seems to be moving and you are the only one standing still.', 'You were in that room too, even if your words did not come out. Falling behind is a feeling, not a verdict.', 'That “only me” feeling can make the whole walk home heavier than it was.', 'The rhythm around you got loud. It does not mean you have lost your own.'],
     joy: ['I’m smiling just hearing that.', 'That’s good news. You earned a moment to enjoy it.', 'You did it! I’m so happy for you.', 'That bit deserves an encore.'],
     listen: ['Mm. Take your time.', 'I’m listening.', 'Hey, you can tell me however it comes out.', 'I’ve got time. Go on.'],
   },
@@ -21,6 +22,12 @@ const reactions = {
       'そのために空けてた時間だもんな。',
       'ええ…。せっかくの予定だったのに。',
       '予定が消えても、楽しみにしてた気持ちは急には消えないよね。',
+    ],
+    isolated: [
+      'みんなが先に進んで、自分だけ止まっているみたいな夜ってあるよね。',
+      '言葉が出なかったことと、遅れている人だということは別だよ。',
+      '帰り道まで「自分だけ」がついてきたんだね。',
+      '周りのリズムが大きく聞こえた日も、君の歩幅まで消えたわけじゃない。',
     ],
     joy: [
       'ふふ。聞いてる僕まで、ちょっとうれしい。',
@@ -48,6 +55,12 @@ const reactions = {
       '아… 모처럼 잡은 약속인데 제가 다 아쉬워요.',
       '약속은 취소해도 기대하던 마음까지 취소되진 않죠.',
     ],
+    isolated: [
+      '다들 앞으로 가는 것 같은데 나만 멈춘 기분, 꽤 외롭죠.',
+      '그 자리에서 말이 안 나온 것과 뒤처진 사람이라는 건 다른 일이에요.',
+      '집에 오는 길에도 “나만”이라는 느낌이 따라왔군요.',
+      '주변의 박자가 크게 들린 날에도 당신의 속도까지 사라진 건 아니에요.',
+    ],
     joy: [
       '듣고 있으니 저도 살짝 웃게 되네요.',
       '좋네요. 저도 그런 순간이 좋아요.',
@@ -74,6 +87,12 @@ const reactions = {
       '啊，好不容易约好的呀。',
       '约定能取消，期待可没法说收就收。',
     ],
+    isolated: [
+      '大家都在往前走，只有自己像停在原地的那种感觉，很孤单。',
+      '当时没说出话，和你就是落后的人，是两回事。',
+      '“好像只有我”的感觉，一路跟你回家了。',
+      '周围的节奏变得很响，也不代表你的步子就不算数。',
+    ],
     joy: [
       '听着听着，我也笑了。',
       '挺好。我也喜欢这样的时刻。',
@@ -91,6 +110,8 @@ export function feeling(text: string) {
     return 'tired'
   if (/ドタキャン|キャンセルされた|直前.*キャンセル|期待.*外れ|ぽつん|寂し|바람맞|약속.*취소|허전|서운|기대.*어긋|爽约|放鸽子|失落|落空|没人.*说|一句话都没说|没.*回应|\b(?:stood me up|bailed on me|cancel(?:l)?ed (?:on me|at the last minute)|felt let down|feel let down|no one said anything)\b/i.test(text))
     return 'disappointed'
+  if (/取り残され|自分だけ遅れ|足踏み|置いていかれ|追いつけない|나만.*(?:늦|뒤처|제자리)|뒤처진 것 같|따라가지 못|혼자 남|只有我|落后|跟不上|原地|被落下|赶不上|\b(?:left behind|falling behind|the only one|stuck|can’t keep up|can't keep up)\b/i.test(text))
+    return 'isolated'
   if (
     /気に入っ|嬉し|やった|優勝|うれし|마음에 들|신난|기뻐|해냈|开心|太好了|\b(?:good news|so happy|thrilled|I did it|I passed|got the job|I won)\b/i.test(text) &&
     !/けど.*悲|泣い|울었|속상|难过|\b(?:but .* (?:sad|cried|hurt|lonely)|I cried)\b/i.test(text)

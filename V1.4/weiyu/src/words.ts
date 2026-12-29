@@ -174,22 +174,27 @@ function nearDuplicate(left: string, right: string) {
 }
 
 async function complete(messages: LineWithSystem[], signal: AbortSignal, temperature: number, tokenLimit = 150) {
-  const response = await fetch('/api/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal,
-    body: JSON.stringify({
-      messages,
-      stream: false,
-      max_tokens: tokenLimit,
-      temperature,
-      chat_template_kwargs: { enable_thinking: false },
-    }),
-  })
-  if (!response.ok) throw Error('unavailable')
-  const content = (await response.json()).choices[0].message.content.trim() as string
-  if (!content) throw Error('empty response')
-  return content
+  try {
+    const response = await fetch('/api/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        messages,
+        stream: false,
+        max_tokens: tokenLimit,
+        temperature,
+        chat_template_kwargs: { enable_thinking: false },
+      }),
+    })
+    if (!response.ok) return ''
+    const payload = await response.json().catch(() => null) as { choices?: Array<{ message?: { content?: unknown } }> } | null
+    const content = typeof payload?.choices?.[0]?.message?.content === 'string' ? payload.choices[0].message.content.trim() : ''
+    return content
+  } catch (error) {
+    if (signal.aborted) throw error
+    return ''
+  }
 }
 type LineWithSystem = { role: 'user' | 'assistant' | 'system'; content: string }
 export async function reply(
@@ -245,22 +250,25 @@ export async function reply(
   let anchor = ''
   let anchorNoun = ''
   const focus = {
-    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', joy: 'Share the specific small joy they just told you about.', listen: '' },
+    en: { tired: 'Respond to the cause they actually mentioned. Keep the tone quiet.', disappointed: 'Recognize what they had been looking forward to.', isolated: 'Notice the feeling of being the only one behind without turning it into a verdict about their worth.', joy: 'Share the specific small joy they just told you about.', listen: '' },
     ja: {
       tired: '疲れを軽く扱わない。疲れた理由を決めつけず、相手が話したことだけを受け止める。',
       disappointed: '予定を取りやめた相手への落胆に寄り添う。',
+      isolated: '自分だけ遅れているような孤独を、能力や価値の判定にしない。',
       joy: '本人の小さな喜びに乗る。',
       listen: '',
     },
     ko: {
       tired: '피곤한 이유를 짐작하지 말고 상대가 직접 말한 사정을 받아줘요. 보상이나 농담으로 포장하지 않아요.',
       disappointed: '약속이 깨져서 아쉬운 마음을 알아줘요.',
+      isolated: '나만 뒤처진 것 같은 외로움을 알아보되, 사람의 가치에 대한 판정으로 만들지 않아요.',
       joy: '기쁜 소식에 함께 기뻐해요.',
       listen: '',
     },
     zh: {
       tired: '接住她说的疲惫与真实细节，不擅自推断原因，收起玩笑。',
-      disappointed: '在意她被爽约的失落。',
+      disappointed: '在意她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
+      isolated: '接住她觉得只有自己落后的孤单，不把它说成能力或价值的结论。',
       joy: '分享她的开心。',
       listen: '',
     },
@@ -460,7 +468,7 @@ export async function reply(
     )
       return false
     if (
-      (mood === 'tired' || mood === 'disappointed') &&
+      (mood === 'tired' || mood === 'disappointed' || mood === 'isolated') &&
       /勝|ご褒美|報酬|救われ|美味し|十分|むしろ|最高|맛있|달콤|최고|충분|행복|보상|犒劳|奖励/.test(candidate)
     )
       return false
@@ -499,6 +507,13 @@ export async function reply(
       zh: { nagi: /放下来|留白|安静/, ren: /下班|撑住|角色/, yul: /小花|小小|一朵/, seo: /座位|玩笑|真正的你/ },
     }[lang][id]
     if (mood === 'tired' && effective === 0 && !tiredTexture.test(candidate)) return false
+    const isolatedTexture = {
+      en: { nagi: /lonely|standing still|quiet/, ren: /room|words|verdict|behind/, yul: /only one|walk home|heavy/, seo: /rhythm|seat|own/ },
+      ja: { nagi: /止まって|夜|歩幅/, ren: /言葉|遅れて|別/, yul: /帰り道|自分だけ|重/, seo: /リズム|歩幅|席/ },
+      ko: { nagi: /멈춘|외롭|속도/, ren: /말이|뒤처|다른/, yul: /집에 오는 길|나만|무겁/, seo: /박자|속도|자리/ },
+      zh: { nagi: /停在原地|孤单|步子/, ren: /没说出话|落后|两回事/, yul: /只有自己|回家|沉重|重/, seo: /节奏|步子|算数/ },
+    }[lang][id]
+    if (mood === 'isolated' && effective === 0 && !isolatedTexture.test(candidate)) return false
     if (
       !candidate ||
       candidate.length > (lang === 'en' ? (voice || effective === 2 ? 260 : 210) : (voice || effective === 2 ? 125 : 68)) ||
