@@ -56,6 +56,11 @@ import { BookOpen, Mail, RefreshCw, BookmarkPlus } from 'lucide-react'
 import { resolveEntitlements } from './entitlements'
 import { canSaveDeepMemory, canUseVoiceLetter, readMembership } from './membership'
 
+function roomHref(path: string, lang: Lang) {
+  const separator = path.includes('?') ? '&' : '?'
+  return `${path}${separator}lang=${lang}`
+}
+
 const voiceNotes: Record<Lang, Record<Person, string>> = {
   en: { nagi: 'Soft and unhurried', ren: 'Low, steady, and clear', yul: 'Bright and youthful', seo: 'Warm and relaxed, with a hint of a smile' },
   zh: { nagi: '温润轻柔，舒缓留白', ren: '沉稳低缓，利落克制', yul: '清透明快，年轻有朝气', seo: '醇厚松弛，语尾带笑意' },
@@ -1318,8 +1323,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <small>{membershipCopy.title}</small>
               <p>{membershipCopy.body}</p>
             </article>
-            <a className="main" href="/plans" target="_blank" rel="noopener" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
-            <a href="/memories" target="_blank" rel="noopener">{a.book}</a>
+            <a className="main" href={roomHref('/plans', lang)} target="_blank" rel="noopener" onClick={() => trackProductEvent('membership_gate_opened', { language: lang, person: id })}>{membershipCopy.action}<ArrowRight /></a>
+            <a href={roomHref('/memories', lang)} target="_blank" rel="noopener">{a.book}</a>
             <button type="button" onClick={() => {
               if (limited === 'fact') setPanel('fact')
               else if (letter) setPanel('letter')
@@ -1380,9 +1385,9 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   {t.clear}
                 </button>
                 <div className="after-chat-links">
-                  <a href="/daily">{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
-                  <a href="/relationship">{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
-                  {readMembership().status === 'free' && <a className="soft-link" href="/plans">{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
+                  <a href={roomHref('/daily', lang)}>{{ en: 'Leave one feeling for tomorrow', ja: '明日のために、今日の気持ちを残す', ko: '내일을 위해 오늘의 감정을 남기기', zh: '为明天留下一种心情' }[lang]}</a>
+                  <a href={roomHref('/relationship', lang)}>{{ en: 'See how your relationship is growing', ja: 'ふたりの関係の続きを見る', ko: '우리 관계의 성장을 보기', zh: '看看你们的关系走到哪一步' }[lang]}</a>
+                  {readMembership().status === 'free' && <a className="soft-link" href={roomHref('/plans', lang)}>{{ en: 'See what deeper companionship includes', ja: 'もう少し深い会員体験を見る', ko: '더 깊은 멤버십을 보기', zh: '看看更深的陪伴体验' }[lang]}</a>}
                 </div>
               </>
             )

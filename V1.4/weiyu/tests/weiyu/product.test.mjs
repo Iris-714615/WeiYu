@@ -55,6 +55,10 @@ test('milestones survive reload and do not acquire fictitious dates', () => {
   assert.equal(timeline.length, 1)
   assert.match(timeline[0].title, /[가-힣]/)
 })
+test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {
+  assert.ok(evaluateLanguage('ja', '静かな店里で、少し休もう。').flags.includes('non-japanese'))
+  assert.deepEqual(evaluateLanguage('ja', '静かな店で、少し休もう。').flags, [])
+})
 test('localized conversation checks preserve natural words and catch repetitions', () => {
   assert.deepEqual(evaluateLanguage('ja', 'それ、心配だったね。').flags, [])
   assert.ok(evaluateLanguage('ko', '공감합니다.').flags.includes('translationese'))
