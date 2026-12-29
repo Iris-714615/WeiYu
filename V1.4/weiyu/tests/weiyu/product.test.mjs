@@ -61,6 +61,7 @@ test('milestones survive reload and do not acquire fictitious dates', () => {
 test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '오, 뭔가 기대됐나 봐요. 들으면 듣고 싶어요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '어떤 좋은 일인데, 들어보고 싶어요 해요.').flags.includes('awkward-korean'))
+  assert.ok(evaluateLanguage('ko', '여기 있으면 편하게 말해 해요.').flags.includes('awkward-korean'))
   assert.deepEqual(evaluateLanguage('ko', '좋네요. 저도 그런 순간이 좋아요.').flags, [])
 })
 test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {

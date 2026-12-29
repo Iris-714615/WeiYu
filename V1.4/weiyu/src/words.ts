@@ -156,7 +156,13 @@ function polishReply(text: string, lang: Lang) {
     return normalized.includes('ドビュッシー') ? normalized.replace(/「月光」/g, '「月の光」') : normalized
   }
   if (lang === 'en') return text.replace(/\*{1,2}([^*]+)\*{1,2}/g, '$1')
-  if (lang === 'ko') return text.replace(/곡이예요/g, '곡이에요')
+  if (lang === 'ko') return text
+    .replace(/곡이예요/g, '곡이에요')
+    .replace(/말해 해요/g, '말해도 돼요')
+    .replace(/들어 줄게 해요/g, '들어 줄게요')
+    .replace(/해도 돼 해요/g, '해도 돼요')
+    .replace(/기억해 둘게 해요/g, '기억해 둘게요')
+    .replace(/기억해 두고 싶어요 해요/g, '기억해 두고 싶어요')
   return text
 }
 
