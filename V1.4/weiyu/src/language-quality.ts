@@ -1,0 +1,38 @@
+import type { Lang } from './words'
+import type { Person } from './cast'
+
+export type LanguageQuality = { score: number; checks: string[]; flags: string[] }
+
+export function evaluateJapanese(text: string): LanguageQuality {
+  const checks: string[] = []
+  const flags: string[] = []
+  if (/[。！？]/.test(text)) checks.push('punctuation')
+  if (!/あなた|君|ちゃん|です|ます|だよ|よね/.test(text)) checks.push('pronoun-safe')
+  if (/笑|w|ちゃんと|つまり|要するに|心/.test(text)) flags.push('template-or-explanation')
+  if (text.length > 80) flags.push('too-long')
+  if (!/[ぁ-ゖァ-ヺ]/.test(text)) flags.push('non-japanese')
+  return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }
+}
+
+export function evaluateKorean(text: string): LanguageQuality {
+  const checks: string[] = []
+  const flags: string[] = []
+  if (/[.!?。！？]/.test(text)) checks.push('punctuation')
+  if (/(요|어요|아요|죠|네요|돼요|할게요)[.!?。！？]?$/u.test(text.trim())) checks.push('haeyo-ending')
+  if (/당신|그 감정|공감합니다|인용/.test(text)) flags.push('translationese')
+  if (text.length > 70) flags.push('too-long')
+  if (!/[가-힣]/.test(text)) flags.push('non-korean')
+  return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }
+}
+
+export function evaluateLanguage(lang: Lang, text: string): LanguageQuality {
+  if (lang === 'ja') return evaluateJapanese(text)
+  if (lang === 'ko') return evaluateKorean(text)
+  return { score: text.length > 0 ? 80 : 0, checks: text ? ['non-empty'] : [], flags: [] }
+}
+
+export function languageQualityHint(lang: Lang, person: Person) {
+  if (lang === 'ja') return person === 'nagi' ? '短く、余白を残す。丁寧すぎないLINE口調。' : person === 'ren' ? '短い文で、観察した一点を返す。' : person === 'yul' ? '明るさは具体的な一箇所に置く。' : '軽い機知は一度だけ、すぐ本音へ。'
+  if (lang === 'ko') return person === 'nagi' ? '말을 줄이고 여백을 남겨요.' : person === 'ren' ? '짧고 정확하게 한 가지를 짚어요.' : person === 'yul' ? '구체적으로 칭찬하고 과장하지 않아요.' : '장난은 한 번만, 바로 진심으로 돌아와요.'
+  return ''
+}
