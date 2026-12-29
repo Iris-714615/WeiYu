@@ -19,6 +19,7 @@ import { words, reply, type Lang, type Line } from './words'
 import { isRepetitive } from './reply-quality'
 import { buildReturnOpener } from './return-opener'
 import { buildRecallBundle, recallPrompt } from './memory-recall'
+import { saveVoiceLetter } from './voice-letters'
 import './room.css'
 import { copy, today, record, type Entry } from './album'
 import {
@@ -411,6 +412,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
     }
     update([entry, ...all.filter((e) => e.id !== entry.id && !(e.kind === kind && e.text === entry.text))])
     if (kind === 'fact') setBond(markMilestone(bondKey, 'remembered_detail'))
+    if (kind === 'letter') saveVoiceLetter({ id: entry.id, person: id, lang, text: entry.text, mood: 'night' })
     setEditing('')
     setDraft('')
     record(lang, id, kind)
