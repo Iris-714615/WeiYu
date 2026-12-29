@@ -92,7 +92,11 @@ const text: Record<Lang, {
 function detectLang(_kind?: ProductKind): Lang {
   if (typeof window === 'undefined') return 'ja'
   const query = new URLSearchParams(window.location.search).get('lang') as Lang | null
-  if (query && languages.includes(query)) return query
+  if (query && languages.includes(query)) {
+    window.localStorage.setItem('weiyu.lang', query)
+    window.localStorage.setItem('weiyu.language', query)
+    return query
+  }
   const stored = (window.localStorage.getItem('weiyu.lang') || window.localStorage.getItem('weiyu.language')) as Lang | null
   if (stored && languages.includes(stored)) return stored
   const browser = navigator.language.toLowerCase()
