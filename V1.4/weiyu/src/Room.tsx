@@ -998,7 +998,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
             </div>
           ))
         )}
-        {!pending && !tracking && !trackingPromptDismissed && lines.some((line) => line.role === 'user') && (
+        {!pending && !tracking && !trackingPromptDismissed && lines.filter((line) => line.role === 'user').length >= 2 && (
           <aside className="relationship-optin">
             <strong>{lang === 'ja' ? 'ふたりの時間を残す？' : lang === 'ko' ? '우리의 시간을 남겨 둘까요?' : lang === 'en' ? 'Keep the thread between you?' : '要不要把这段关系留下来？'}</strong>
             <p>{lang === 'ja' ? '相手ごとに、会った日・会話の回数・節目だけを保存します。本文は保存しません。' : lang === 'ko' ? '상대별로 만난 날, 대화 횟수와 관계의 장면만 저장해요. 대화 원문은 저장하지 않아요.' : lang === 'en' ? 'We save the nights you returned, conversation count, and shared milestones per companion. Chat text stays out of this record.' : '只按角色记录回来过的日期、互动次数和关系节点，不保存聊天原文。'}</p>
