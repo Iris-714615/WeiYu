@@ -205,25 +205,25 @@ const everydayDetailResponses: Record<Lang, Record<Person, (detail: string) => s
     nagi: (detail) => detail + 'を見かけたんだね。写真がなくても、その小さな嬉しさは残るよ。',
     ren: (detail) => detail + 'を見かけて、少し嬉しかった。今日はその事実だけでいい。',
     yul: (detail) => detail + 'に会えたんだね。写真がなくても、その嬉しさはちゃんと残るよ。',
-    seo: (detail) => detail + 'の一瞬を、カメラは取り逃がしたか。少し嬉しかったなら、それで十分いい夜だね。',
+    seo: (detail) => detail + 'を写真に残せなかったか。少し嬉しかったなら、それで今夜は十分だね。',
   },
   ko: {
     nagi: (detail) => detail + koreanObjectParticle(detail) + ' 만난 얘기, 사진이 없어도 그 작은 기쁨은 남아 있어요.',
     ren: (detail) => detail + koreanObjectParticle(detail) + ' 보고 조금 기뻤다는 사실이면 충분해요.',
     yul: (detail) => detail + koreanObjectParticle(detail) + ' 만났네요. 사진보다 그 순간이 먼저 남아도 좋아요.',
-    seo: (detail) => detail + ' 한 장면을 카메라가 놓쳤군요. 그래도 조금 기뻤다면 좋은 밤이죠.',
+    seo: (detail) => detail + koreanObjectParticle(detail) + ' 만난 순간을 사진으로 못 남겼어도, 조금 기뻤다면 그걸로 됐죠.',
   },
   zh: {
     nagi: (detail) => '路上遇到' + detail + '了。就算没拍下来，这点小开心也已经留下来了。',
     ren: (detail) => '看到' + detail + '，有一点开心。记住这个事实就够了。',
     yul: (detail) => '遇到' + detail + '啦。照片没留下也没关系，那一刻的开心还在。',
-    seo: (detail) => detail + '的那一幕被相机放过了。既然有一点开心，今晚就算赚到。',
+    seo: (detail) => '没拍下' + detail + '，但那一点开心已经够今晚留住了。',
   },
   en: {
     nagi: (detail) => 'You ran into a ' + detail + '. Even without a photo, that small bright moment can stay.',
     ren: (detail) => 'You saw a ' + detail + ' and felt a little glad. That detail is enough for tonight.',
     yul: (detail) => 'You met a ' + detail + '. The photo can be missing and the good moment can still count.',
-    seo: (detail) => 'The camera missed the ' + detail + ' scene. A little joy still makes it a good night.',
+    seo: (detail) => 'No photo of the ' + detail + ', but that little joy still counts tonight.',
   },
 }
 

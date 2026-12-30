@@ -693,6 +693,13 @@ test('joy replies keep the concrete everyday detail and companion voice', async 
   const fallbacks = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback('ja', id, lines, ''))
   assert.equal(new Set(fallbacks).size, 4)
   assert.ok(fallbacks.every((reply) => reply.includes('子猫')))
+  assert.ok(fallbacks.every((reply) => !reply.includes('カメラ')))
+
+  const koLines = [{ role: 'user', content: '퇴근길에 고양이를 봤어요. 사진은 못 찍었지만 조금 기뻤어요.' }]
+  const koReplies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback('ko', id, koLines, ''))
+  assert.equal(new Set(koReplies).size, 4)
+  assert.ok(koReplies.every((reply) => reply.includes('고양이')))
+  assert.ok(koReplies.every((reply) => !reply.includes('카메라')))
 
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: 'それはよかった。今日の難所を一つ越えたんだな。' } }] }))
   const result = await reply(lines, 'ja', 0, '', new AbortController().signal, [], false, 'ren')
