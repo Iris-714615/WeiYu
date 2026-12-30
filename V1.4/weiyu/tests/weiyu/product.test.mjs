@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { availableMemories, buildRecallBundle, inferMemoryLanguage } from '../../src/memory-recall.ts'
-import { meet, normalizeBond, markMilestone } from '../../src/bond.ts'
+import { meet, normalizeBond, markMilestone, relationshipPromptKey, relationshipPromptDismissed, clearRelationshipPrompt } from '../../src/bond.ts'
 import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
 import { evaluateLanguage } from '../../src/language-quality.ts'
@@ -702,6 +702,15 @@ test('joy replies keep the concrete everyday detail and companion voice', async 
 
 test('Korean past-tense joy is detected as joy', () => {
   assert.equal(feeling('퇴근길에 고양이를 봤어요. 사진은 못 찍었지만 조금 기뻤어요.'), 'joy')
+})
+
+test('relationship opt-in dismissal persists per companion', () => {
+  data.clear()
+  localStorage.setItem(relationshipPromptKey('nagi'), '1')
+  assert.equal(relationshipPromptDismissed('nagi'), true)
+  assert.equal(relationshipPromptDismissed('ren'), false)
+  clearRelationshipPrompt('nagi')
+  assert.equal(relationshipPromptDismissed('nagi'), false)
 })
 
 test('first-stage replies do not invent a shared relationship', async t => {

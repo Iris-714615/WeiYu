@@ -22,6 +22,18 @@ export function preferenceKey(id: Person) {
   return `${relationshipKey(id)}.preferences`
 }
 
+export function relationshipPromptKey(id: Person) {
+  return `${relationshipKey(id)}.prompt-dismissed`
+}
+
+export function relationshipPromptDismissed(id: Person) {
+  return localStorage.getItem(relationshipPromptKey(id)) === '1'
+}
+
+export function clearRelationshipPrompt(id: Person) {
+  localStorage.removeItem(relationshipPromptKey(id))
+}
+
 function readJson(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null')

@@ -42,6 +42,9 @@ import {
   migrateRelationship,
   preferenceKey,
   relationshipKey,
+  relationshipPromptKey,
+  relationshipPromptDismissed,
+  clearRelationshipPrompt,
 } from './bond'
 import { Voice, Dictate } from './voice'
 import { voiceMood, type VoiceMood } from './voice-delivery'
@@ -617,6 +620,7 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
       }
       else if (settings.friend) setMode((current) => current === 1 ? 0 : current)
       setTracking(enabled)
+      setTrackingPromptDismissed(relationshipPromptDismissed(id))
     }
     if (!lines.length) sync(true)
     function changed(event: StorageEvent) {
@@ -1002,13 +1006,13 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
               <button type="button" onClick={() => {
                 localStorage.setItem(bondKey + '.on', '1')
                 localStorage.removeItem(bondKey + '.off')
-                localStorage.removeItem(bondKey + '.prompt-dismissed')
+                clearRelationshipPrompt(id)
                 setTracking(true)
                 encounter('visit', mode)
                 setTrackingPromptDismissed(true)
               }}>{lang === 'ja' ? '残す' : lang === 'ko' ? '남길게요' : lang === 'en' ? 'Keep our progress' : '开启相处记录'}</button>
               <button type="button" className="quiet" onClick={() => {
-                localStorage.setItem(bondKey + '.prompt-dismissed', '1')
+                localStorage.setItem(relationshipPromptKey(id), '1')
                 setTrackingPromptDismissed(true)
               }}>{lang === 'ja' ? '今はしない' : lang === 'ko' ? '지금은 괜찮아요' : lang === 'en' ? 'Maybe later' : '暂时不用'}</button>
             </div>
@@ -1210,6 +1214,8 @@ function Chat({ lang, id, active, activation }: { lang: Lang; id: Person; active
                   if (confirm(bt.clear + '?')) {
                     if (tracking) localStorage.setItem(bondKey + '.on', '1')
                     localStorage.removeItem(bondKey)
+                    clearRelationshipPrompt(id)
+                    setTrackingPromptDismissed(false)
                     setBond(readBond(bondKey))
                     setMode(0)
                   }
