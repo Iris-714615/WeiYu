@@ -9,7 +9,7 @@ import { isRepetitive } from '../../src/reply-quality.ts'
 import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
-import { dailyMoodLabel, dailyMoodId, dailyStreak, normalizedDailyMood, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
+import { clearProductData, dailyMoodLabel, dailyMoodId, dailyStreak, normalizedDailyMood, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
 
 const data = new Map()
 const storage = {
@@ -805,6 +805,26 @@ test('daily check-in replaces one companion day across interface languages', () 
   assert.equal(dailyStreak(entries, new Date('2026-12-30T20:00:00+09:00')), 1)
   saveDailyCheckin({ date: '2026-12-30', lang: 'ko', person: 'ren', mood: dailyMoodLabel('ko', 'tired'), moodId: 'tired' })
   assert.equal(readDailyCheckins().length, 2)
+  data.clear()
+})
+
+test('clearProductData removes every WeiYu local record, including sync and voice-letter state', () => {
+  data.clear()
+  for (const key of [
+    'weiyu.profile.v1',
+    'weiyu.conversation.ja.nagi',
+    'weiyu.album.ja.nagi',
+    'weiyu.voice-letters.v1',
+    'weiyu.account.v1',
+    'weiyu.account-sync.enabled',
+    'weiyu.account-sync.account-id',
+    'weiyu.membership.v1',
+    'weiyu.membership.server.v1.account',
+    'weiyu.product-events.v1',
+  ]) data.set(key, 'present')
+  data.set('starter.language', 'ko')
+  clearProductData()
+  assert.deepEqual([...data.keys()], ['starter.language'])
   data.clear()
 })
 
