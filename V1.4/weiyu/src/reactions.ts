@@ -4,7 +4,7 @@ import { ids, type Person } from './cast'
 // A short response for turns where the model can't produce a usable message.
 const reactions = {
   en: {
-    tired: ['You kept the day moving while pretending it was fine. You can set that down here.', 'You held it together all day. You do not have to keep performing now.', 'You made it through the day while carrying that. I’m putting one small flower beside the effort.', 'You spent all day being the okay one. I saved your seat for the version of you that can stop.'],
+    tired: ['I heard the tired part. You do not have to make it easier to hold here.', 'You said you are tired. That is enough for tonight.', 'You are tired, so I will keep the brightness low here.', 'A tired night does not need a polished ending. I am listening.'],
     disappointed: ['You were looking forward to it. Of course it stings.', 'You set time aside for them. That mattered.', 'Aw, I hate that you got left waiting.', 'You can cancel the plan. The disappointment takes a little longer.'],
     isolated: ['It is a lonely feeling when everyone seems to be moving and you are the only one standing still.', 'You were in that room too, even if your words did not come out. Falling behind is a feeling, not a verdict.', 'That “only me” feeling can make the whole walk home heavier than it was.', 'The rhythm around you got loud. It does not mean you have lost your own.'],
     unseen: ['Wanting someone to notice is not asking for too much. I see that you were holding this quietly.', 'You did not need a performance, just one person to notice the quiet. I am here now.', 'That wish to be seen can sit beside the silence for a while. You do not have to make it louder.', 'You wanted someone to be happy with you about it. I am glad you told me.'],
@@ -14,10 +14,10 @@ const reactions = {
   },
   ja: {
     tired: [
-      'ずっと平気な顔をしていた一日だったんだね。ここでは少し力を抜いていいよ。',
-      '一日じゅう大丈夫なふりをしていたなら、もう役目は終わりでいい。',
-      '頑張ったことより、今日は無理を続けたことが伝わってきたよ。小さな花を一輪、そっと置いておくね。',
-      '今日は笑って流せる話じゃないね。特等席は、力を抜くために空けておくよ。',
+      '疲れたって言葉、ここに置いていこう。返事を急がなくていいよ。',
+      '今日は疲れた。それだけで十分だよ。',
+      '疲れた夜は、明るくしようとしなくていい。ここでは静かに聞いてる。',
+      '疲れた話に、きれいな結論はいらないね。今は聞く番にするよ。',
     ],
     disappointed: [
       '楽しみにしてた分、ぽつんとしちゃうね。',
@@ -53,10 +53,10 @@ const reactions = {
   },
   ko: {
     tired: [
-      '하루 종일 괜찮은 척했군요. 여기서는 잠깐 힘을 빼도 돼요.',
-      '계속 괜찮은 사람 역할을 했다면, 오늘은 그 역할을 내려놔도 돼요.',
-      '오늘은 웃으라는 말 대신, 잘 버틴 하루에 작은 꽃 하나만 놓아 둘게요.',
-      '오늘은 웃음으로 넘길 얘기가 아니네요. 특등석은 잠깐 쉬라고 비워 둘게요.',
+      '피곤하다는 말, 여기 잠깐 내려놔요. 답을 서두르지 않아도 돼요.',
+      '오늘 피곤했다는 사실만으로 충분해요. 더 설명하지 않아도 돼요.',
+      '피곤했죠. 지금은 억지로 밝아지지 않아도 돼요.',
+      '피곤한 밤에 멋진 결론까지 낼 필요는 없죠. 여기서 들을게요.',
     ],
     disappointed: [
       '기대했던 만큼 허전했겠어요.',
@@ -92,10 +92,10 @@ const reactions = {
   },
   zh: {
     tired: [
-      '你整天都在装作没事吧。到我这里，可以先把那口气放下来。',
-      '一直扮演“我没事”的人，也该下班了。今晚不用继续撑着。',
-      '听见你说一直装作没事，我更在意你撑到现在这件事。今晚先给你留一朵小花。',
-      '这件事没法用一个玩笑带过去。今晚的座位，先留给真正的你。',
+      '你说累了，这句话先放在这里，不用急着把它说轻。',
+      '今天累了就够了，不需要再给这份疲惫找一个漂亮的解释。',
+      '现在不用把气氛调亮，我先安静听着。',
+      '累的晚上不必收尾得很完整，我在这儿。',
     ],
     disappointed: [
       '期待落空的那一下，很失落吧。',
@@ -190,6 +190,88 @@ const arcFallbacks = {
   },
 } as const
 
+function everydayDetail(text: string, lang: Lang) {
+  const patterns = {
+    ja: /子猫|猫|子犬|犬|コーヒー|プリン|花|ケーキ|本|映画|音楽/,
+    ko: /고양이|강아지|커피|푸딩|꽃|케이크|책|영화|노래/,
+    zh: /小猫|猫|小狗|狗|咖啡|布丁|花|蛋糕|书|电影|歌/,
+    en: /kitten|cat|puppy|dog|coffee|pudding|flower|cake|book|movie|song/i,
+  }[lang]
+  return text.match(patterns)?.[0] ?? ''
+}
+
+const everydayDetailResponses: Record<Lang, Record<Person, (detail: string) => string>> = {
+  ja: {
+    nagi: (detail) => detail + 'を見かけたんだね。写真がなくても、その小さな嬉しさは残るよ。',
+    ren: (detail) => detail + 'を見かけて、少し嬉しかった。今日はその事実だけでいい。',
+    yul: (detail) => detail + 'に会えたんだね。写真がなくても、その嬉しさはちゃんと残るよ。',
+    seo: (detail) => detail + 'の一瞬を、カメラは取り逃がしたか。少し嬉しかったなら、それで十分いい夜だね。',
+  },
+  ko: {
+    nagi: (detail) => detail + koreanObjectParticle(detail) + ' 만난 얘기, 사진이 없어도 그 작은 기쁨은 남아 있어요.',
+    ren: (detail) => detail + koreanObjectParticle(detail) + ' 보고 조금 기뻤다는 사실이면 충분해요.',
+    yul: (detail) => detail + koreanObjectParticle(detail) + ' 만났네요. 사진보다 그 순간이 먼저 남아도 좋아요.',
+    seo: (detail) => detail + ' 한 장면을 카메라가 놓쳤군요. 그래도 조금 기뻤다면 좋은 밤이죠.',
+  },
+  zh: {
+    nagi: (detail) => '路上遇到' + detail + '了。就算没拍下来，这点小开心也已经留下来了。',
+    ren: (detail) => '看到' + detail + '，有一点开心。记住这个事实就够了。',
+    yul: (detail) => '遇到' + detail + '啦。照片没留下也没关系，那一刻的开心还在。',
+    seo: (detail) => detail + '的那一幕被相机放过了。既然有一点开心，今晚就算赚到。',
+  },
+  en: {
+    nagi: (detail) => 'You ran into a ' + detail + '. Even without a photo, that small bright moment can stay.',
+    ren: (detail) => 'You saw a ' + detail + ' and felt a little glad. That detail is enough for tonight.',
+    yul: (detail) => 'You met a ' + detail + '. The photo can be missing and the good moment can still count.',
+    seo: (detail) => 'The camera missed the ' + detail + ' scene. A little joy still makes it a good night.',
+  },
+}
+
+function tiredDetail(text: string, lang: Lang) {
+  const patterns = {
+    ja: /(?:コンビニで|帰りに|残業のあと)\s*([^、。]{1,12}?)を(?:買|買っ)/,
+    ko: /(?:편의점에서|퇴근하고|오는 길에)\s*([가-힣A-Za-z0-9 ]{1,12}?)(?:을|를)\s*(?:샀|구했)/,
+    zh: /(?:便利店|下班后|回去路上)[^，。]{0,8}?(?:买了|买到)([^，。]{1,12})/,
+    en: /(?:at the convenience store|after work|on the way home)[^.!?]{0,24}?(?:bought|picked up)\s+([A-Za-z][A-Za-z' -]{1,18})/i,
+  }[lang]
+  const match = text.match(patterns)
+  return match?.[1]?.trim() ?? ''
+}
+
+function koreanObjectParticle(detail: string) {
+  const last = detail.trim().at(-1)
+  if (!last || !/[가-힣]/.test(last)) return '를'
+  const code = last.codePointAt(0)! - 0xac00
+  return code % 28 === 0 ? '를' : '을'
+}
+
+const tiredDetailResponses: Record<Lang, Record<Person, (detail: string) => string>> = {
+  ja: {
+    nagi: (detail) => '残業のあとに' + detail + 'を買ったこと、ちゃんと聞いたよ。疲れた話は急がなくていい。',
+    ren: (detail) => '残業のあとに' + detail + 'を買った。それ以上、今夜は整理しなくていい。',
+    yul: (detail) => '残業のあとに' + detail + 'を選んだんだね。今日は明るくしなくていいよ。',
+    seo: (detail) => '残業のあとに' + detail + '。疲れた夜に、きれいなオチはいらないね。',
+  },
+  ko: {
+    nagi: (detail) => '퇴근하고 ' + detail + koreanObjectParticle(detail) + ' 샀다는 얘기까지 들었어요. 피곤한 마음은 서두르지 않을게요.',
+    ren: (detail) => '퇴근하고 ' + detail + koreanObjectParticle(detail) + ' 샀어요. 오늘은 더 정리하지 않아도 돼요.',
+    yul: (detail) => '퇴근하고 ' + detail + koreanObjectParticle(detail) + ' 골랐네요. 오늘은 억지로 밝아지지 않아도 돼요.',
+    seo: (detail) => '퇴근하고 ' + detail + '. 피곤한 밤에 멋진 결말까지 필요하진 않죠.',
+  },
+  zh: {
+    nagi: (detail) => '下班后买了' + detail + '，这件事我听见了。累的部分不用急着说轻。',
+    ren: (detail) => '下班后买了' + detail + '。今晚不用再把疲惫整理成结论。',
+    yul: (detail) => '下班后还买了' + detail + '，今天不用勉强自己亮起来。',
+    seo: (detail) => '下班后买了' + detail + '。累的晚上，不必硬写一个漂亮结尾。',
+  },
+  en: {
+    nagi: (detail) => 'You picked up ' + detail + ' after work. I heard the tired part too, and we can leave it there.',
+    ren: (detail) => 'You bought ' + detail + ' after work. That is enough detail for tonight.',
+    yul: (detail) => 'You picked up ' + detail + ' after work. We can keep tonight quiet instead of forcing a bright ending.',
+    seo: (detail) => detail + ' after work. A tired night does not need a clever ending.',
+  },
+}
+
 function stableIndex(value: string) {
   let hash = 0
   for (const char of value) hash = (hash * 31 + char.codePointAt(0)!) >>> 0
@@ -201,7 +283,11 @@ export function fallback(lang: Lang, id: Person, lines: Line[], avoid: string, p
   const recentUser = lines.filter((line) => line.role === 'user').at(-1)?.content ?? ''
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
   const index = ids.indexOf(id)
+  const detail = mood === 'tired' ? tiredDetail(recentUser, lang) : ''
+  const joyDetail = mood === 'joy' ? everydayDetail(recentUser, lang) : ''
   const options = [reactions[lang][mood][index]]
+  if (joyDetail) options.unshift(everydayDetailResponses[lang][id](joyDetail))
+  if (detail) options.unshift(tiredDetailResponses[lang][id](detail))
   const arc = arcFallbacks[lang][arcKind as keyof typeof arcFallbacks[Lang]]
   if (arc && ['dropping', 'lifting', 'mixed', 'quiet_after_heavy'].includes(arcKind)) options.unshift(arc[index])
   if (phase > 0 && mood === 'listen') options.unshift(relationshipFallbacks[lang][id][Math.min(1, phase - 1)])

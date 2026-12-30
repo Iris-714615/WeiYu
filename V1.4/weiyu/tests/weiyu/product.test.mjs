@@ -643,6 +643,63 @@ test('reply avoids observed-smile and romantic certainty claims in follow-up tur
   assert.match(result, /답장|기대/)
 })
 
+test('reply rejects unsupported performed-calm observations in tired listening turns', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: 'ずっと平気な顔をしていた一日だったんだね。ここでは少し力を抜いていいよ。' } }] }))
+  const result = await reply(
+    [{ role: 'user', content: '今日は残業のあとコーヒーを買った。疲れてるけど、少しだけ聞いてほしい。' }],
+    'ja',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+  )
+  assert.doesNotMatch(result, /平気な顔|大丈夫なふり|無理して笑/)
+  assert.match(result, /疲れ|聞いて|急が|ここ/)
+})
+
+test('Korean tired fallback stays grounded when the model returns role-play narration', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '하루 종일 괜찮은 척했군요. 여기서는 잠깐 힘을 빼도 돼요.' } }] }))
+  const result = await reply(
+    [{ role: 'user', content: '오늘 퇴근하고 커피를 샀어요. 피곤하지만 그냥 들어줘요.' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'nagi',
+  )
+  assert.doesNotMatch(result, /괜찮은 척|아무렇지 않은 척|버텼/)
+  assert.match(result, /피곤|들|서두르|여기/)
+})
+
+test('tired fallbacks keep the concrete object and separate each companion voice', () => {
+  const jaLines = [{ role: 'user', content: '今日は残業のあとコンビニでコーヒーを買った。疲れてるけど、少しだけ聞いてほしい。' }]
+  const jaReplies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback('ja', id, jaLines, ''))
+  assert.equal(new Set(jaReplies).size, 4)
+  assert.ok(jaReplies.every((reply) => reply.includes('コーヒー')))
+
+  const koLines = [{ role: 'user', content: '오늘 퇴근하고 커피를 샀어요. 피곤하지만 그냥 들어줘요.' }]
+  const koReplies = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback('ko', id, koLines, ''))
+  assert.equal(new Set(koReplies).size, 4)
+  assert.ok(koReplies.every((reply) => reply.includes('커피')))
+  assert.ok(koReplies.every((reply) => !reply.includes('커피을')))
+})
+
+test('joy replies keep the concrete everyday detail and companion voice', async t => {
+  const lines = [{ role: 'user', content: '帰り道で子猫を見かけた。写真は撮れなかったけど、少し嬉しかった。' }]
+  const fallbacks = ['nagi', 'ren', 'yul', 'seo'].map((id) => fallback('ja', id, lines, ''))
+  assert.equal(new Set(fallbacks).size, 4)
+  assert.ok(fallbacks.every((reply) => reply.includes('子猫')))
+
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: 'それはよかった。今日の難所を一つ越えたんだな。' } }] }))
+  const result = await reply(lines, 'ja', 0, '', new AbortController().signal, [], false, 'ren')
+  assert.match(result, /子猫/)
+  assert.doesNotMatch(result, /難所を一つ越えた/)
+})
+
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(

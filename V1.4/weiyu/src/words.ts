@@ -325,6 +325,12 @@ export async function reply(
   }[lang]
   const last = recent.at(-1)?.content ?? ''
   const mood = feeling(last)
+  const everydayAnchor = mood === 'joy' ? ({
+    ja: /子猫|猫|子犬|犬|コーヒー|プリン|花|ケーキ|本|映画|音楽/,
+    ko: /고양이|강아지|커피|푸딩|꽃|케이크|책|영화|노래/,
+    zh: /小猫|猫|小狗|狗|咖啡|布丁|花|蛋糕|书|电影|歌/,
+    en: /kitten|cat|puppy|dog|coffee|pudding|flower|cake|book|movie|song/i,
+  }[lang].exec(last)?.[0] ?? '') : ''
   const socialUnseen = mood === 'unseen' && (
     /誰にも.*(?:見せられなかった|見せられなくて|喜んでもらえなかった)/.test(last) ||
     /(?:아무도|아무에게도).*(?:보여주지 못했|기뻐해 주지 않았|축하해 주지 않았)/.test(last) ||
@@ -610,7 +616,13 @@ export async function reply(
       zh: /说明你|可见你|看来你一定|这证明|买了.{0,8}(?:说明|证明)|焦虑.{0,10}(?:带着|说明)/,
       en: /that means you|which proves|you must be|proof that you|buying.{0,12}(?:means|proves)|anxious.{0,12}(?:all day|therefore)/i,
     }[lang]
-    if (stageDirection.test(candidate) || unsupportedInference.test(candidate)) return false
+    const unsupportedObservation = {
+      ja: /平気な顔|大丈夫なふり|無理して笑|何でもないふり|気丈に振る舞|黙って耐え|ずっと耐え/,
+      ko: /괜찮은 척|아무렇지 않은 척|멀쩡한 척|티 안 내고|혼자 버텨|참아 온 하루/,
+      zh: /装作没事|若无其事|假装轻松|一直撑着|默默忍着|强撑着/,
+      en: /kept a brave face|pretended to be fine|acted like nothing was wrong|held it together all day|quietly endured/i,
+    }[lang]
+    if (stageDirection.test(candidate) || unsupportedInference.test(candidate) || (unsupportedObservation.test(candidate) && !source.some((line) => unsupportedObservation.test(line)))) return false
     if ((lang === 'ja' || lang === 'ko') && candidate.length > 90) return false
     if (lang === 'zh' && candidate.length > 100) return false
     if (lang === 'en' && candidate.length > 180) return false
@@ -632,6 +644,7 @@ export async function reply(
       if ([...candidate.matchAll(/[A-Za-z]{2,}/g)].some((match) => !named.has(match[0].toLowerCase()))) return false
     }
     if (mood === 'joy' && !voice && !letter && effective === 0 && !joyTexture.test(candidate)) return false
+    if (mood === 'joy' && !voice && !letter && effective === 0 && everydayAnchor && !candidate.includes(everydayAnchor)) return false
     if ((lang === 'ja' || lang === 'ko') && evaluateLanguage(lang, candidate).flags.length) return false
     if (lang === 'ja' && /(?:凪は|蓮は|ユルは|ソジンは)/.test(candidate)) return false
     if (lang === 'ko' && /(?:나기는|렌은|율은|서진은|말 사이 여백을|말 사이의 여백을)/.test(candidate)) return false
