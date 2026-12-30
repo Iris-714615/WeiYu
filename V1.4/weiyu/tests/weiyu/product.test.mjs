@@ -700,6 +700,18 @@ test('joy replies keep the concrete everyday detail and companion voice', async 
   assert.doesNotMatch(result, /難所を一つ越えた/)
 })
 
+test('Korean past-tense joy is detected as joy', () => {
+  assert.equal(feeling('퇴근길에 고양이를 봤어요. 사진은 못 찍었지만 조금 기뻤어요.'), 'joy')
+})
+
+test('first-stage replies do not invent a shared relationship', async t => {
+  const lines = [{ role: 'user', content: '퇴근길에 고양이를 봤어요. 사진은 못 찍었지만 조금 기뻤어요.' }]
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '이런 작은 이야기도 우리 사이에 남겨 두고 싶어요.' } }] }))
+  const result = await reply(lines, 'ko', 0, '', new AbortController().signal, [], false, 'yul', 0)
+  assert.doesNotMatch(result, /우리 사이|우리만의|우리다운/)
+  assert.match(result, /고양이/)
+})
+
 test('reply does not invent private voice or habit details', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '고양이 이름 부를 때 목소리 조금 달라지잖아요. 그거 알아요.' } }] }))
   const result = await reply(

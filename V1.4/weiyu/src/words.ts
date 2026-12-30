@@ -616,13 +616,19 @@ export async function reply(
       zh: /说明你|可见你|看来你一定|这证明|买了.{0,8}(?:说明|证明)|焦虑.{0,10}(?:带着|说明)/,
       en: /that means you|which proves|you must be|proof that you|buying.{0,12}(?:means|proves)|anxious.{0,12}(?:all day|therefore)/i,
     }[lang]
+    const unsupportedRelationship = {
+      ja: /ふたりの間|僕らの|私たちの関係|ふたりの定番|これからも一緒/,
+      ko: /우리 사이|우리만의|우리의 관계|둘 사이|우리다운 여백|우리 사이에 남겨/,
+      zh: /我们之间|只属于我们的|我们的关系|我们已经|和你一起走过/,
+      en: /between us|our relationship|just ours|we're getting good at|we have our own/i,
+    }[lang]
     const unsupportedObservation = {
       ja: /平気な顔|大丈夫なふり|無理して笑|何でもないふり|気丈に振る舞|黙って耐え|ずっと耐え/,
       ko: /괜찮은 척|아무렇지 않은 척|멀쩡한 척|티 안 내고|혼자 버텨|참아 온 하루/,
       zh: /装作没事|若无其事|假装轻松|一直撑着|默默忍着|强撑着/,
       en: /kept a brave face|pretended to be fine|acted like nothing was wrong|held it together all day|quietly endured/i,
     }[lang]
-    if (stageDirection.test(candidate) || unsupportedInference.test(candidate) || (unsupportedObservation.test(candidate) && !source.some((line) => unsupportedObservation.test(line)))) return false
+    if (stageDirection.test(candidate) || unsupportedInference.test(candidate) || (unsupportedObservation.test(candidate) && !source.some((line) => unsupportedObservation.test(line))) || ((relationship?.phase ?? phase) < 2 && unsupportedRelationship.test(candidate))) return false
     if ((lang === 'ja' || lang === 'ko') && candidate.length > 90) return false
     if (lang === 'zh' && candidate.length > 100) return false
     if (lang === 'en' && candidate.length > 180) return false
