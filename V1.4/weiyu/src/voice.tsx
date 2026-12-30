@@ -22,7 +22,7 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
   const cancel = useRef(() => {})
   useEffect(() => () => cancel.current(), [])
   const audition = { en: 'Preview voice', zh: '试听', ja: '声を聴く', ko: '목소리 듣기' }[lang]
-  const label = state === 'preparing' ? t.reading : state === 'on' ? t.stop : preview ? audition : t.listen
+  const label = state === 'preparing' ? t.reading : state === 'on' ? t.stop : state === 'error' ? t.retry : preview ? audition : t.listen
   async function play() {
     if (state === 'on' || state === 'preparing') {
       cancel.current()

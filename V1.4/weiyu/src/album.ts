@@ -19,7 +19,7 @@ export const copy = {
     clear: 'Clear feedback', done: 'Saved',
     end: 'Ending clears this chat. Saved memories, letters, and check-ins stay on this device.',
     discard: 'Clear this companion’s memories?', again: 'Try another reply',
-    back: 'Back', try: 'Continue from here', reading: 'Getting the audio ready…',
+    back: 'Back', try: 'Continue from here', retry: 'Try again', reading: 'Getting the audio ready…',
   },
   zh: {
     book: '回忆册',
@@ -53,6 +53,7 @@ export const copy = {
     again: '换个说法',
     back: '返回',
     try: '从这里继续',
+     retry: '再试一次',
     reading: '正在准备声音…',
   },
   ja: {
@@ -87,6 +88,7 @@ export const copy = {
     again: '別の言い方で',
     back: '戻る',
     try: 'ここから話す',
+     retry: 'もう一度聴く',
     reading: '音声を準備中…',
   },
   ko: {
@@ -121,6 +123,7 @@ export const copy = {
     again: '다르게 말해 줘',
     back: '돌아가기',
     try: '이어서 얘기하기',
+     retry: '다시 듣기',
     reading: '음성 준비 중…',
   },
 }
