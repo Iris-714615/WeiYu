@@ -21,7 +21,7 @@ export function evaluateKorean(text: string): LanguageQuality {
   if (/[.!?。！？]/.test(text)) checks.push('punctuation')
   if (/(요|어요|아요|죠|네요|돼요|할게요)[.!?。！？]?$/u.test(text.trim())) checks.push('haeyo-ending')
   if (/당신|그 감정|공감합니다|인용/.test(text)) flags.push('translationese')
-  if (/들으면 듣고 싶|기대됐나 봐|제가 다 이해해요|마음이 느껴져요|그 마음(?:을|이)? ?잘 이해가 돼요|마음이 이해돼요|들어보고 싶어요 해요|좋은 일인데.*싶어요 해요|무슨 일인지 궁금해요 해요|말해 해요|들어 줄게 해요|해도 돼 해요|기억해 둘게 해요|기억해 두고 싶어요 해요|기대라는 게 원래|소중해서인 것 같|지금 이 웃음이 진짜|손재주가 좋으시네요|가치해진|한 번 더 가치|가치가 된 하루|가치 있는 하루였/.test(text)) flags.push('awkward-korean')
+  if (/들으면 듣고 싶|기대됐나 봐|제가 다 이해해요|마음이 느껴져요|그 마음(?:을|이)? ?잘 이해가 돼요|마음이 이해돼요|들어보고 싶어요 해요|좋은 일인데.*싶어요 해요|무슨 일인지 궁금해요 해요|말해 해요|들어 줄게 해요|해도 돼 해요|기억해 둘게 해요|기억해 두고 싶어요 해요|기대라는 게 원래|소중해서인 것 같|지금 이 웃음이 진짜|손재주가 좋으시네요|가치해진|한 번 더 가치|가치가 된 하루|가치 있는 하루였|편한 고리|고리가 됐/.test(text)) flags.push('awkward-korean')
   if (text.length > 70) flags.push('too-long')
   if (!/[가-힣]/.test(text) || /[ぁ-ゖァ-ヺ]|那种|这样|那个|这个/.test(text)) flags.push('non-korean')
   return { score: Math.max(0, Math.min(100, 55 + checks.length * 15 - flags.length * 18)), checks, flags }

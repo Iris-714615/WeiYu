@@ -145,7 +145,7 @@ export const words = {
 export type Lang = keyof typeof words
 export type Line = { role: 'user' | 'assistant'; content: string }
 import { guidance, boundaryReply } from './dialogue'
-import { feeling, fallback, personalReaction, nostalgic, finishedWork, mixedFinishedWork } from './reactions'
+import { feeling, fallback, personalReaction, nostalgic, finishedWork, mixedFinishedWork, smallCareReaction } from './reactions'
 import type { Preferences } from './bond'
 import { subtext } from './subtext'
 import type { ConversationArc } from './conversation-arc'
@@ -357,6 +357,7 @@ export async function reply(
   )
   const completedWork = !letter && effective !== 2 && /焼き上がった|完成した|다 구워졌|완성했|완성됐|终于做完|烧好了|\b(?:finally finished|finished making)\b/i.test(last)
   const completedDetail = completedWork && !listen ? finishedWork(lang, id, last) : null
+  const smallCare = !letter && !voice ? smallCareReaction(lang, id, last) : ''
   const mixedCompletion = completedWork && !listen ? mixedFinishedWork(lang, id, last) : null
   const concreteChoice = !listen && /曲.*選|花.*選|タイトル.*つけ|(?:노래|곡).*골라|꽃.*골라|제목.*붙여|选.*歌|选.*花|取.*标题|\b(?:pick (?:me )?(?:a|one) (?:song|flower|jazz tune)|give today a title|name (?:this|tonight))\b/i.test(last)
   let anchor = ''
@@ -444,7 +445,7 @@ export async function reply(
       })()
     : null
   const safe = fallback(lang, id, lines, avoid, relationship?.phase ?? phase, relationship?.arc?.kind ?? 'steady')
-  const sketch = mixedCompletion?.line || mixedEveryday?.line || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
+  const sketch = mixedCompletion?.line || mixedEveryday?.line || smallCare || anchor || (!listen && !voice && !letter && effective === 0 && mood !== 'listen' ? safe : '')
   const nickname = prefs?.name.trim()
   const previous = lines.filter((l) => l.role === 'assistant').slice(-4)
   const fresh = {
@@ -459,6 +460,32 @@ export async function reply(
     ko: { nagi: '나기는 조용한 여백이나 작은 소리의 감각을 하나만 짚고, 흔한 위로 문장으로 끝내지 않아요.', ren: '렌은 상대가 버틴 구체적인 일이나 부당했던 점 하나를 짚고 담백하게 멈춰요.', yul: '율은 상대가 해낸 작은 행동 하나를 찾아요. 힘든 순간에는 밝음을 낮춰요.', seo: '서진은 차분한 재즈 피아니스트처럼 어른스러운 관찰을 하나만 건네요. 아픈 이야기에는 농담하지 않아요.' },
     zh: { nagi: '凪只拾起一个安静的细节或声音，不用泛泛的“好好休息”收尾。', ren: '蓮具体指出她撑住的一件事或处境里的不公平，然后克制地停住。', yul: '尤尔找出她做成的一件小事，遇到难过时把明亮感放低。', seo: '叙真像放松的爵士钢琴手，只留下一个成熟的观察，痛苦话题里不讲笑话。' },
   }[lang][id]
+  const careTexture = smallCare ? ({
+    en: {
+      nagi: 'For a self-care purchase, name the item once and notice the quiet care behind choosing it. Do not rate it as a good choice.',
+      ren: 'For a self-care purchase, acknowledge the concrete item without treating it as proof of resilience or spare capacity. Keep the reply clean and short.',
+      yul: 'For a self-care purchase, answer the concrete item with uncomplicated warmth and let the small win feel real without overpraising it.',
+      seo: 'For a self-care purchase, use one dry, adult observation about the item. Keep the wit understated and avoid sounding like a wellness coach.',
+    },
+    ja: {
+      nagi: '自分をいたわる買い物では、品物を一度だけ拾い、選んだ小さな気遣いに静かに触れる。「いい選択」と評価して終わらない。',
+      ren: '自分をいたわる買い物を、余裕や強さの証拠にしない。品物の事実を受け止め、短く区切る。',
+      yul: '自分をいたわる買い物では、品物を明るく素直に返し、今日の小さなセルフケアを大げさに褒めずに喜ぶ。',
+      seo: '自分をいたわる買い物では、品物について大人っぽい乾いた一言を置く。軽い機転は控えめにし、健康コーチのように話さない。',
+    },
+    ko: {
+      nagi: '자신을 챙긴 작은 구매에서는 물건을 한 번만 짚고, 고른 마음의 조용한 결을 알아봐요. 좋은 선택이라고 평가하며 끝내지 않아요.',
+      ren: '자신을 챙긴 구매를 여유나 강함의 증거로 만들지 않아요. 물건의 사실을 받아들이고 짧고 단정하게 멈춰요.',
+      yul: '자신을 챙긴 구매에서는 물건을 밝고 솔직하게 받아주고, 작은 셀프케어를 과하게 칭찬하지 않으면서 기뻐해요.',
+      seo: '자신을 챙긴 구매에서는 물건에 대해 어른스럽고 담백한 한마디를 건네요. 재치는 절제하고 웰니스 코치처럼 말하지 않아요.',
+    },
+    zh: {
+      nagi: '回应自我照顾的小购物时，只提一次物品，安静地接住她选择时的心思，不要用“好选择”评价收尾。',
+      ren: '回应自我照顾的小购物时，不把它解释成余力或坚强的证明，接住物品这个事实，短而克制地停住。',
+      yul: '回应自我照顾的小购物时，直接而有一点明亮地接住物品，让这一步小小的照顾成立，但不要夸大。',
+      seo: '回应自我照顾的小购物时，用一句成熟、干净的观察接住物品，机灵感要收着，不要像健康教练。',
+    },
+  }[lang][id]) : ''
   const joyTexture = {
     en: {
       nagi: /record|needle|quiet|small light|smile/i,
@@ -507,6 +534,7 @@ export async function reply(
       zh: '这是心动话题。保持成年人的克制和暧昧，不替她确认对方心意，也不催告白。',
     }[lang] : '',
     roleTexture,
+    careTexture,
     {
       ja: 'チャットの一通として自然に書く。舞台説明、カメラの描写、ナレーション、客席や照明のような場面転換は使わない。相手に直接返す。',
       ko: '실제 메신저에서 보내는 한 통처럼 자연스럽게 써요. 장면 설명, 카메라나 조명 묘사, 내레이션처럼 들리는 문장은 쓰지 말고 상대에게 바로 답해요.',
@@ -536,6 +564,12 @@ export async function reply(
       ja: '作品はもう完成した、という報告。これから出来上がるような返事や質問はせず、出来上がったものに短く反応する。',
       ko: '이미 완성됐다는 말이에요. 앞으로 완성될 일처럼 말하거나 묻지 말고, 완성된 것에 짧게 반응해요.',
       zh: '成品已经做出来了，先接住这件事。不要用还没完成的口气追问。',
+    }[lang] : '',
+    smallCare ? {
+      ja: '仕事帰りに自分を少し大事にするための小さな買い物。品物を具体的に拾い、努力を大げさにせず、その選択が本人にとって少し効いたことに反応する。',
+      ko: '퇴근길에 자신을 조금 챙긴 작은 선택이에요. 물건을 구체적으로 짚고, 과장하지 않으면서 그 선택이 본인에게 조금 도움이 됐다는 점에 반응해요.',
+      en: 'This is a small purchase made to care for themselves after work. Name the concrete item and notice the small act of care without making it grand.',
+      zh: '这是下班后为照顾自己而做的小选择。具体提到物品，注意到她在照顾自己，但不要夸大成励志故事。',
     }[lang] : '',
     concreteChoice ? {
       ja: '今すぐ一つだけ具体的に選んで名前を伝える。好みを質問したり、後で選ぶと言ったりしない。',
@@ -839,6 +873,7 @@ export async function reply(
     if (!isRepetitive(recent, response[id]) && !nearDuplicate(avoid, response[id])) return response[id]
   }
   if (completedDetail && !previous.some((line) => nearDuplicate(line.content, completedDetail.line)) && !nearDuplicate(avoid, completedDetail.line)) return completedDetail.line
+  if (smallCare && !previous.some((line) => nearDuplicate(line.content, smallCare)) && !nearDuplicate(avoid, smallCare)) return smallCare
   if (mixedEveryday?.line && !previous.some((line) => nearDuplicate(line.content, mixedEveryday.line))) return mixedEveryday.line
   if (!listen && !voice && effective !== 2 && sketch && !previous.some((line) => nearDuplicate(line.content, sketch))) return sketch
   if ((!voice || listen) && effective !== 2 && safe && !previous.some((line) => nearDuplicate(line.content, safe))) return safe

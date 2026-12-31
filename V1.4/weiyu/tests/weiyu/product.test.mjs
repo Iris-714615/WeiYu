@@ -6,7 +6,7 @@ import { buildRelationshipTimeline } from '../../src/relationship-events.ts'
 import { saveConversationPreferences, readConversationPreferences } from '../../src/conversation-preferences.ts'
 import { evaluateLanguage } from '../../src/language-quality.ts'
 import { isRepetitive } from '../../src/reply-quality.ts'
-import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork } from '../../src/reactions.ts'
+import { personalReaction, feeling, fallback, finishedWork, mixedFinishedWork, smallCareReaction } from '../../src/reactions.ts'
 import { readMembership, refreshMembershipFromCommerce } from '../../src/membership.ts'
 import { accountSyncEnabled, deleteAccountSync, setAccountSyncEnabled, syncAccountSnapshot } from '../../src/account-sync.ts'
 import { clearProductData, dailyMoodLabel, dailyMoodId, dailyStreak, normalizedDailyMood, readDailyCheckins, saveDailyCheckin } from '../../src/product-data.ts'
@@ -73,6 +73,7 @@ test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '여기 있으면 편하게 말해 해요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '그 마음 잘 이해가 돼요. 오늘은 조용히 쉬어요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '길에서 고양이를 만나다니, 산책이 한 번 더 가치해진 하루였겠어요.').flags.includes('awkward-korean'))
+  assert.ok(evaluateLanguage('ko', '딸기잼 쿠키를 고른 순간이 오늘 제일 편한 고리였을 것 같아요.').flags.includes('awkward-korean'))
   assert.deepEqual(evaluateLanguage('ko', '좋네요. 저도 그런 순간이 좋아요.').flags, [])
 })
 test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {
@@ -310,6 +311,14 @@ test('invalid expiry and abandoned or repeated plan preferences do not grant acc
 test('small purchases receive a concrete companion reaction instead of a generic listening fallback', () => {
   assert.match(personalReaction('ja', 'nagi', '帰りに最後の一つの塩パンを買えたよ。', '塩パン'), /塩パン/)
   assert.match(personalReaction('ko', 'yul', '퇴근길에 마지막 소금빵을 샀어요.', '소금빵'), /소금빵/)
+})
+test('self-care purchases keep the concrete item and each companion voice', () => {
+  const message = '퇴근길에 작은 빵집에서 딸기잼 쿠키를 샀어요. 오늘은 제가 저를 조금 챙긴 느낌이에요.'
+  const replies = ['nagi', 'ren', 'yul', 'seo'].map(id => smallCareReaction('ko', id, message))
+  assert.deepEqual(replies.map(reply => /딸기잼 쿠키/.test(reply)), [true, true, true, true])
+  assert.equal(new Set(replies).size, 4)
+  assert.match(smallCareReaction('ja', 'nagi', '帰りに新しいマグカップを買って、自分を少し大事にできた気がする。'), /マグカップ/)
+  assert.match(smallCareReaction('en', 'seo', 'I picked up a small cake after work and it felt like taking care of myself.'), /cake/)
 })
 test('the real reply path uses personal settings and repairs a mixed-language draft', async t => {
   data.clear()

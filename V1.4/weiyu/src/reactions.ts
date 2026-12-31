@@ -245,6 +245,59 @@ function koreanObjectParticle(detail: string) {
   return code % 28 === 0 ? '를' : '을'
 }
 
+function selfCareItem(text: string, lang: Lang) {
+  const patterns = {
+    ja: /([^、。]{1,20}?)を(?:買|選|手に入れ)/,
+    ko: /(?:퇴근길|오는 길|빵집|편의점)[^,.]*?([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{0,16}?)(?:을|를)\s*(?:샀|골랐|구했)/,
+    zh: /(?:下班后|回家路上|面包店|便利店)[^，。]{0,18}?买了([^，。]{1,16})/,
+    en: /(?:(?:after work|on the way home|at the bakery|at the convenience store)[^.!?]{0,24}?(?:bought|picked up)\s+(?:a|an|some)?\s*([A-Za-z][A-Za-z' -]{1,24})|(?:bought|picked up)\s+(?:a|an|some)?\s*([A-Za-z][A-Za-z' -]{1,24})[^.!?]{0,18}?(?:after work|on the way home))/i,
+  }[lang]
+  const match = text.match(patterns)
+  const value = (match?.[1] || match?.[2] || '').trim().replace(/[，,、。.!?]+$/u, '')
+  if (lang === 'ko') return value.replace(/^.*에서\s+/u, '')
+  if (lang === 'ja') return value.split(/で|に/u).at(-1)?.trim() ?? value
+  return value
+}
+
+export function smallCareReaction(lang: Lang, id: Person, text: string) {
+  const caredForSelf = {
+    ja: /自分を.{0,4}(?:大事|いたわ)|自分に(?:ご褒美|小さなご褒美)/.test(text),
+    ko: /(?:나를|저를)\s*(?:조금\s*)?(?:챙|돌봤)|나에게 작은 선물/.test(text),
+    zh: /(?:照顾自己|对自己好一点|给自己买|犒劳自己)/.test(text),
+    en: /(?:take|taking|took) care of myself|treat myself|looked after myself/i.test(text),
+  }[lang]
+  if (!caredForSelf) return ''
+  const item = selfCareItem(text, lang)
+  if (!item) return ''
+  const lines = {
+    ja: {
+      nagi: `${item}を選んだ、その小さな気遣いまで残ってるね。`,
+      ren: `${item}を買えるくらいの余白は残ってたんだな。今日はそれで十分だ。`,
+      yul: `${item}を選んだんだね。今日は自分を少し大事にできた日だ。`,
+      seo: `${item}が今日の小さなボーナスか。何でもない顔をして、こういうのが効くんだよね。`,
+    },
+    ko: {
+      nagi: `${item}, 오늘은 그걸 고른 마음까지 조용히 남아 있네요.`,
+      ren: `${item} 하나를 챙길 여유는 남겨 뒀네요. 오늘은 그 사실이면 충분해요.`,
+      yul: `${item}${koreanObjectParticle(item)} 골랐네요. 오늘은 나를 조금 챙긴 날이에요.`,
+      seo: `${item} 하나가 오늘의 작은 보너스였네요. 별일 아닌 척해도, 이런 장면은 꽤 오래 남죠.`,
+    },
+    zh: {
+      nagi: `买了${item}，连这点照顾自己的心思也一起留下来了。`,
+      ren: `你给自己买了${item}。今天能照顾到自己一点，这个事实就够了。`,
+      yul: `你挑了${item}呀。今天也有认真照顾自己的一小步。`,
+      seo: `${item}算是今天给自己的小彩蛋。看起来是小事，落在一天里却很有分量。`,
+    },
+    en: {
+      nagi: `You picked up ${item}. I like that small bit of care you gave yourself.`,
+      ren: `You bought ${item} for yourself. That small act of care is enough for tonight.`,
+      yul: `You chose ${item}. That counts as one small way of looking after yourself today.`,
+      seo: `${item} was today’s little bonus. Small on paper, but it can still change the shape of a day.`,
+    },
+  }[lang][id]
+  return lines
+}
+
 const tiredDetailResponses: Record<Lang, Record<Person, (detail: string) => string>> = {
   ja: {
     nagi: (detail) => '残業のあとに' + detail + 'を買ったこと、ちゃんと聞いたよ。疲れた話は急がなくていい。',
