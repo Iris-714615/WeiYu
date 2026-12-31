@@ -5,7 +5,7 @@ import type { Lang } from './words'
 import { copy, record } from './album'
 import { useVoiceProvider } from './voice-settings'
 import { voiceMood, cloudVoiceText, playbackTrim, type VoiceMood } from './voice-delivery'
-import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, recordVoiceSuccess } from './voice-resilience'
+import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, recordVoiceSuccess, voiceFailureMessage, type VoiceFailure } from './voice-resilience'
 
 const transcribing = { en: 'Transcribing…', zh: '正在听写…', ja: '文字に変換中…', ko: '음성 변환 중…' }
 let silence = () => {}
@@ -19,6 +19,7 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
   const { available, label: providerLabel, error: cloudError, unavailable, checking, online, refresh } = useVoiceProvider(uiLang)
   const voiceReady = online && available[lang].includes(id)
   const [state, set] = useState<'off' | 'preparing' | 'on' | 'error'>('off')
+  const [failure, setFailure] = useState<VoiceFailure | null>(null)
   const cancel = useRef(() => {})
   useEffect(() => () => cancel.current(), [])
   const audition = { en: 'Preview voice', zh: '试听', ja: '声を聴く', ko: '목소리 듣기' }[lang]
@@ -42,13 +43,15 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
       }
       set('off')
     }
-    function fail() {
+    function fail(reason: VoiceFailure = 'playback') {
       if (live) {
         stop()
+        setFailure(reason)
         set('error')
       }
     }
     silence = cancel.current = stop
+    setFailure(null)
     set('preparing')
     const key = `${id}-${lang}`
     if (!voiceReady) {
@@ -57,27 +60,35 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
       return
     }
     if (!canTryVoice(key)) {
-      fail()
+      fail('cooldown')
       return
     }
     let transient = true
+    let failureReason: VoiceFailure = 'playback'
+    const timeoutSignal = AbortSignal.timeout(30000)
     try {
       const r = await fetchVoiceWithRetry('/api/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, lang, mood, text: cloudVoiceText(text, lang, id) }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+        signal: AbortSignal.any([controller.signal, timeoutSignal]),
       })
       transient = r.status >= 500 || r.status === 408
-      if (!r.ok) throw Error('voice unavailable')
+      if (!r.ok) {
+        failureReason = r.status === 408 || r.status === 504 ? 'timeout' : r.status >= 500 ? 'server' : 'unavailable'
+        throw Error('voice unavailable')
+      }
       const blob = await r.blob()
-      if (!blob.type.startsWith('audio/') || blob.size <= 44) throw Error('invalid audio')
+      if (!blob.type.startsWith('audio/') || blob.size <= 44) {
+        failureReason = 'invalid_audio'
+        throw Error('invalid audio')
+      }
       if (!live) return
       audio = new Audio(URL.createObjectURL(blob))
       audio.preservesPitch = true
       audio.playbackRate = playbackTrim(lang, id, mood)
       audio.onended = stop
-      audio.onerror = fail
+      audio.onerror = () => fail('playback')
       await audio.play()
       recordVoiceSuccess(key)
       if (live) {
@@ -86,7 +97,7 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
       }
     } catch {
       if (live && transient && !controller.signal.aborted) recordVoiceFailure(key)
-      fail()
+      if (live && !controller.signal.aborted) fail(timeoutSignal.aborted ? 'timeout' : failureReason)
     }
   }
   return (
@@ -103,7 +114,7 @@ function VoicePlayer({ id, lang, uiLang = lang, text, preview = false, mood = vo
         {providerLabel && <small className="voiceProviderLabel">{providerLabel}</small>}
       </button>
       {state === 'error' && (
-        <small role="alert">{cloudError}</small>
+        <small role="alert">{failure ? voiceFailureMessage(uiLang, failure) : cloudError}</small>
       )}
     </>
   )

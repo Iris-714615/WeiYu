@@ -90,7 +90,7 @@ test('localized conversation checks preserve natural words and catch repetitions
 })
 
 import { createSyncSnapshot, validateSyncSnapshot, restoreSyncSnapshot } from '../../src/sync.ts'
-import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure } from '../../src/voice-resilience.ts'
+import { canTryVoice, fetchVoiceWithRetry, recordVoiceFailure, voiceFailureMessage } from '../../src/voice-resilience.ts'
 import { migrateVoiceLetters, letterLanguage } from '../../src/voice-letters.ts'
 import { createVoiceDeliveryPlan } from '../../src/voice-delivery-plan.ts'
 import { memoryKey } from '../../src/bond.ts'
@@ -230,6 +230,13 @@ test('voice cooldown is scoped, bounded and not prolonged by a blocked request',
   recordVoiceFailure('ko-seo', 300)
   assert.equal(canTryVoice('ko-seo', 60100), true)
 })
+test('voice failure messages explain retryable causes in every locale', () => {
+  assert.match(voiceFailureMessage('ko', 'timeout'), /응답이 늦어지고/)
+  assert.match(voiceFailureMessage('ja', 'invalid_audio'), /音声データ/)
+  assert.match(voiceFailureMessage('zh', 'server'), /暂时繁忙/)
+  assert.match(voiceFailureMessage('en', 'cooldown'), /several voice retries/)
+})
+
 test('voice requests skip retry for permanent errors and stop on cancellation', async t => {
   const controller = new AbortController()
   const mock = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 400 }))
