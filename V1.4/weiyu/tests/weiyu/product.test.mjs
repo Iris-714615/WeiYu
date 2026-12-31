@@ -72,6 +72,7 @@ test('Korean quality rejects awkward machine-like connective phrases', () => {
   assert.ok(evaluateLanguage('ko', '어떤 좋은 일인데, 들어보고 싶어요 해요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '여기 있으면 편하게 말해 해요.').flags.includes('awkward-korean'))
   assert.ok(evaluateLanguage('ko', '그 마음 잘 이해가 돼요. 오늘은 조용히 쉬어요.').flags.includes('awkward-korean'))
+  assert.ok(evaluateLanguage('ko', '길에서 고양이를 만나다니, 산책이 한 번 더 가치해진 하루였겠어요.').flags.includes('awkward-korean'))
   assert.deepEqual(evaluateLanguage('ko', '좋네요. 저도 그런 순간이 좋아요.').flags, [])
 })
 test('Japanese quality rejects common Chinese leakage while keeping ordinary kanji', () => {
@@ -474,6 +475,29 @@ test('model outage keeps both worry and a small comfort in the fallback', async 
   assert.match(result, /小さなもの|プリン/)
 })
 
+test('reply repairs a Korean value-calque around an ordinary joy', async t => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body)
+    const prompt = request.messages[0].content
+    calls.push(prompt)
+    if (prompt.startsWith('审查聊天回复')) return Response.json({ choices: [{ message: { content: 'N' } }] })
+    if (prompt.includes('가치해진 같은 번역투')) return Response.json({ choices: [{ message: { content: '산책하다 고양이를 만난 날이네요. 그 장면이 조금 기뻤겠어요.' } }] })
+    return Response.json({ choices: [{ message: { content: '길에서 고양이를 만나다니, 산책이 한 번 더 가치해진 하루였겠어요.' } }] })
+  })
+  const result = await reply(
+    [{ role: 'user', content: '오늘 산책하다가 고양이를 봤어' }],
+    'ko',
+    0,
+    '',
+    new AbortController().signal,
+    [],
+    false,
+    'seo',
+  )
+  assert.equal(result, '산책하다 고양이를 만난 날이네요. 그 장면이 조금 기뻤겠어요.')
+  assert.ok(calls.some((prompt) => prompt.includes('가치해진 같은 번역투')))
+})
 test('reply does not turn an ordinary purchase into a psychological diagnosis', async t => {
   t.mock.method(globalThis, 'fetch', async (_, options) => {
     const request = JSON.parse(options.body)

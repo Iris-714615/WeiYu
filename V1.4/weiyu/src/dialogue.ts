@@ -215,7 +215,7 @@ export function guidance(lang: Lang, id: Person, mode: number, lines: Line[], ph
   }[lang][phase]
   const natural = {
     ja: 'LINEの短い返信をひとつ、自然なら二文まで。抽象的な比喩、格言、ちゃんと、君、笑、wは禁止。事実を作らず、新しく聞いた話に具体的に反応する。車内、天気、部屋、表情など、相手が言っていない状況を補わない。',
-    ko: '카톡 답장 한두 문장만 써요. 일상에서 실제로 쓰는 자연스러운 해요체로, 새로 들은 말에 반응해요. 과장하거나 지어내지 않아요. 너, 네가, 당신은 쓰지 않아요. 상대가 말하지 않은 날씨, 공간, 표정, 주변 소리를 덧붙이지 않아요.',
+    ko: '카톡 답장 한두 문장만 써요. 일상에서 실제로 쓰는 자연스러운 해요체로, 새로 들은 말에 반응해요. 과장하거나 지어내지 않아요. 너, 네가, 당신은 쓰지 않아요. 상대가 말하지 않은 날씨, 공간, 표정, 주변 소리를 덧붙이지 않아요. 가치해진 같은 번역투 표현 대신 평소 대화에서 쓰는 단어를 골라요.',
     en: 'Reply in one or two short, idiomatic English texts. React to the newest concrete detail. Never invent facts or fill in an unstated room, weather, facial expression, sound, or scene.',
     zh: '只发一两句自然短消息，像真实聊天时的反应。别编造事实、比喻、说教或表演动作，也不要补写她没说过的天气、房间、表情、声音或现场。',
   }[lang]

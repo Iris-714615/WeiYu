@@ -800,7 +800,7 @@ export async function reply(
   const repair = {
     en: 'Reply with one conversational English sentence tied to the newest concrete detail. Cut the filler.',
     ja: '直近の話に絞って、一文だけ。助言や励ましの決まり文句は省いて。',
-    ko: '가장 최근 얘기에 대한 구체적인 반응을 한 문장으로만 써요. 반드시 요로 끝내요.',
+    ko: '가장 최근 얘기에 대한 구체적인 반응을 한 문장으로만 써요. 반드시 요로 끝내요. 가치해진 같은 번역투 표현은 쓰지 말고 평소 카톡에서 쓰는 말로 다듬어요.',
     zh: '只回一句，回应她刚说的具体细节，删掉套话。',
   }[lang]
   for (const temperature of [0.35]) {
